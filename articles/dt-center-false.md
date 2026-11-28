@@ -211,7 +211,7 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`simStateSpace`](https://github.com/jeksterslab/simStateSpace)`)`\
-`sim`` ``<-`` `[`SimSSMVARFixed`](https://github.com/jeksterslab/simStateSpace/reference/SimSSMVARFixed.html)`(`\
+`sim`` ``<-`` `[`SimSSMVARFixed`](https://jeksterslab.github.io/simStateSpace//reference/SimSSMVARFixed.html)`(`\
 `  n ``=`` ``n``,`\
 `  time ``=`` ``time``,`\
 `  mu0 ``=`` ``mu0``,`\
@@ -260,7 +260,7 @@ The `FitVARMxID` function fits a DT-VAR model on each individual $`i`$.
 > for parallel processing.
 
 \
-`fit`` ``<-`` `[`FitVARMxID`](https://github.com/jeksterslab/fitVARMxID/reference/FitVARMxID.md)`(`\
+`fit`` ``<-`` `[`FitVARMxID`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)`(`\
 `  data ``=`` ``data``,`\
 `  observed ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"y1"``, ``"y2"``, ``"y3"``)``,`\
 `  id ``=`` ``"id"``,`\
@@ -281,17 +281,31 @@ The `FitVARMxID` function fits a DT-VAR model on each individual $`i`$.
 `#>     center = FALSE, ncores = parallel::detectCores())`\
 `#> `\
 `#> Convergence:`\
-`#> 100.0%`\
+`#> 95.0%`\
+`#> `\
+`#> Cases with the following IDs did not converge:`\
+`#> 22 38 47 59 80`\
 `#> `\
 `#> Means of the estimated paramaters per individual.`\
 `#> alpha[1,1] alpha[2,1] alpha[3,1]  beta[1,1]  beta[2,1]  beta[3,1]  beta[1,2] `\
-`#>     0.9544     0.9524     0.2701     0.7001     0.4990    -0.0991    -0.0022 `\
+`#>     0.9547     0.9549     0.2696     0.7006     0.4981    -0.0981    -0.0023 `\
 `#>  beta[2,2]  beta[3,2]  beta[1,3]  beta[2,3]  beta[3,3]   psi[1,1]   psi[2,1] `\
-`#>     0.5998     0.4038    -0.0051    -0.0022     0.4982     0.0997     0.0004 `\
+`#>     0.6004     0.4035    -0.0052    -0.0028     0.4981     0.0998     0.0004 `\
 `#>   psi[3,1]   psi[2,2]   psi[3,2]   psi[3,3] `\
-`#>    -0.0003     0.0990     0.0005     0.0994`
+`#>    -0.0003     0.0991     0.0004     0.0994`
 
 ## References
+
+Hunter, M. D. (2018). State space modeling in an open source, modular,
+structural equation modeling environment. *Structural Equation Modeling:
+A Multidisciplinary Journal*, *25*(2), 307–324.
+<https://doi.org/10.1080/10705511.2017.1369354>
+
+Neale, M. C., Hunter, M. D., Pritikin, J. N., Zahery, M., Brick, T. R.,
+Kirkpatrick, R. M., Estabrook, R., Bates, T. C., Maes, H. H., & Boker,
+S. M. (2016). OpenMx 2.0: Extended structural equation and statistical
+modeling. *Psychometrika*, *81*(2), 535–549.
+<https://doi.org/10.1007/s11336-014-9435-8>
 
 R Core Team. (2026). *R: A language and environment for statistical
 computing*. R Foundation for Statistical Computing.

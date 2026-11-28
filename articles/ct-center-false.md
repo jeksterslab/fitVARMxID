@@ -196,12 +196,12 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 
 > **Note:** The `SimSSMLinSDEFixed` function uses a different set of
 > parameter names. See
-> [`help(SimSSMLinSDEFixed)`](https://github.com/jeksterslab/simStateSpace/reference/SimSSMLinSDEFixed.html)
+> [`help(SimSSMLinSDEFixed)`](https://jeksterslab.github.io/simStateSpace//reference/SimSSMLinSDEFixed.html)
 > for more details.
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`simStateSpace`](https://github.com/jeksterslab/simStateSpace)`)`\
-`sim`` ``<-`` `[`SimSSMLinSDEFixed`](https://github.com/jeksterslab/simStateSpace/reference/SimSSMLinSDEFixed.html)`(`\
+`sim`` ``<-`` `[`SimSSMLinSDEFixed`](https://jeksterslab.github.io/simStateSpace//reference/SimSSMLinSDEFixed.html)`(`\
 `  n ``=`` ``n``,`\
 `  time ``=`` ``time``,`\
 `  delta_t ``=`` ``0.1``,`\
@@ -254,7 +254,7 @@ The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
 > for parallel processing.
 
 \
-`fit`` ``<-`` `[`FitVARMxID`](https://github.com/jeksterslab/fitVARMxID/reference/FitVARMxID.md)`(`\
+`fit`` ``<-`` `[`FitVARMxID`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)`(`\
 `  data ``=`` ``data``,`\
 `  observed ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"y1"``, ``"y2"``, ``"y3"``)``,`\
 `  id ``=`` ``"id"``,`\
@@ -277,20 +277,28 @@ The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
 `#>     time = "time", ct = TRUE, center = FALSE, ncores = parallel::detectCores())`\
 `#> `\
 `#> Convergence:`\
-`#> 99.0%`\
-`#> `\
-`#> Cases with the following IDs did not converge:`\
-`#> 80`\
+`#> 100.0%`\
 `#> `\
 `#> Means of the estimated paramaters per individual.`\
 `#> alpha[1,1] alpha[2,1] alpha[3,1]  beta[1,1]  beta[2,1]  beta[3,1]  beta[1,2] `\
-`#>     1.1612     1.1240     0.3841    -0.4132     0.7900    -0.4525    -0.0063 `\
+`#>     1.1620     1.1276     0.3912    -0.4118     0.7893    -0.4533    -0.0064 `\
 `#>  beta[2,2]  beta[3,2]  beta[1,3]  beta[2,3]  beta[3,3]   psi[1,1]   psi[2,1] `\
-`#>    -0.5353     0.7518    -0.0141    -0.0187    -0.7396     0.1007     0.0003 `\
+`#>    -0.5344     0.7514    -0.0148    -0.0200    -0.7402     0.1010     0.0001 `\
 `#>   psi[3,1]   psi[2,2]   psi[3,2]   psi[3,3] `\
-`#>    -0.0002     0.0993     0.0003     0.1004`
+`#>    -0.0002     0.0993     0.0004     0.1001`
 
 ## References
+
+Hunter, M. D. (2018). State space modeling in an open source, modular,
+structural equation modeling environment. *Structural Equation Modeling:
+A Multidisciplinary Journal*, *25*(2), 307–324.
+<https://doi.org/10.1080/10705511.2017.1369354>
+
+Neale, M. C., Hunter, M. D., Pritikin, J. N., Zahery, M., Brick, T. R.,
+Kirkpatrick, R. M., Estabrook, R., Bates, T. C., Maes, H. H., & Boker,
+S. M. (2016). OpenMx 2.0: Extended structural equation and statistical
+modeling. *Psychometrika*, *81*(2), 535–549.
+<https://doi.org/10.1007/s11336-014-9435-8>
 
 R Core Team. (2026). *R: A language and environment for statistical
 computing*. R Foundation for Statistical Computing.

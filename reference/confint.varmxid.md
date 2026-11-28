@@ -76,7 +76,8 @@ confint(
 
 - ncores:
 
-  Positive integer. Number of cores to use.
+  Positive integer. Number of cores to use, capped as in
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md).
 
 - ...:
 

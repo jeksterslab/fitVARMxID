@@ -1,6 +1,6 @@
 # fitVARMxID
 
-Ivan Jacob Agaloos Pesigan 2026-09-05
+Ivan Jacob Agaloos Pesigan 2026-11-28
 
 ## Description
 
@@ -28,6 +28,17 @@ documentation.
 
 ## References
 
+Hunter, M. D. (2018). State space modeling in an open source, modular,
+structural equation modeling environment. *Structural Equation Modeling:
+A Multidisciplinary Journal*, *25*(2), 307–324.
+<https://doi.org/10.1080/10705511.2017.1369354>
+
+Neale, M. C., Hunter, M. D., Pritikin, J. N., Zahery, M., Brick, T. R.,
+Kirkpatrick, R. M., Estabrook, R., Bates, T. C., Maes, H. H., & Boker,
+S. M. (2016). OpenMx 2.0: Extended structural equation and statistical
+modeling. *Psychometrika*, *81*(2), 535–549.
+<https://doi.org/10.1007/s11336-014-9435-8>
+
 R Core Team. (2026). *R: A language and environment for statistical
 computing*. R Foundation for Statistical Computing.
 <https://www.R-project.org/>
@@ -36,44 +47,44 @@ computing*. R Foundation for Statistical Computing.
 
 ## Functions
 
-- [`FitVARMxID()`](https://github.com/jeksterslab/fitVARMxID/reference/FitVARMxID.md)
+- [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
   : Fit the First-Order Vector Autoregressive Model by ID
-- [`FitVARMxIDSave()`](https://github.com/jeksterslab/fitVARMxID/reference/FitVARMxIDSave.md)
+- [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md)
   : Fit First-Order Vector Autoregressive Models by ID and Save Results
-- [`LDL()`](https://github.com/jeksterslab/fitVARMxID/reference/LDL.md)
-  [`InvLDL()`](https://github.com/jeksterslab/fitVARMxID/reference/LDL.md)
+- [`LDL()`](https://jeksterslab.github.io/fitVARMxID/reference/LDL.md)
+  [`InvLDL()`](https://jeksterslab.github.io/fitVARMxID/reference/LDL.md)
   : LDL' Decomposition of a Symmetric Positive-Definite Matrix
-- [`Softplus()`](https://github.com/jeksterslab/fitVARMxID/reference/Softplus.md)
-  [`InvSoftplus()`](https://github.com/jeksterslab/fitVARMxID/reference/Softplus.md)
+- [`Softplus()`](https://jeksterslab.github.io/fitVARMxID/reference/Softplus.md)
+  [`InvSoftplus()`](https://jeksterslab.github.io/fitVARMxID/reference/Softplus.md)
   : Softplus and Inverse Softplus Transformations
 
 ## Methods
 
-- [`coef(`*`<varmxid>`*`)`](https://github.com/jeksterslab/fitVARMxID/reference/coef.varmxid.md)
+- [`coef(`*`<varmxid>`*`)`](https://jeksterslab.github.io/fitVARMxID/reference/coef.varmxid.md)
   : Parameter Estimates
 
-- [`confint(`*`<varmxid>`*`)`](https://github.com/jeksterslab/fitVARMxID/reference/confint.varmxid.md)
+- [`confint(`*`<varmxid>`*`)`](https://jeksterslab.github.io/fitVARMxID/reference/confint.varmxid.md)
   : Confidence Intervals for the Parameter Estimates
 
-- [`converged()`](https://github.com/jeksterslab/fitVARMxID/reference/converged.md)
+- [`converged()`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)
   : Check Model Convergence
 
-- [`plot(`*`<varmxid>`*`)`](https://github.com/jeksterslab/fitVARMxID/reference/plot.varmxid.md)
+- [`plot(`*`<varmxid>`*`)`](https://jeksterslab.github.io/fitVARMxID/reference/plot.varmxid.md)
   :
 
   Plot Method for an Object of Class `varmxid`
 
-- [`print(`*`<varmxid>`*`)`](https://github.com/jeksterslab/fitVARMxID/reference/print.varmxid.md)
+- [`print(`*`<varmxid>`*`)`](https://jeksterslab.github.io/fitVARMxID/reference/print.varmxid.md)
   :
 
   Print Method for Object of Class `varmxid`
 
-- [`summary(`*`<varmxid>`*`)`](https://github.com/jeksterslab/fitVARMxID/reference/summary.varmxid.md)
+- [`summary(`*`<varmxid>`*`)`](https://jeksterslab.github.io/fitVARMxID/reference/summary.varmxid.md)
   :
 
   Summary Method for Object of Class `varmxid`
 
-- [`vcov(`*`<varmxid>`*`)`](https://github.com/jeksterslab/fitVARMxID/reference/vcov.varmxid.md)
+- [`vcov(`*`<varmxid>`*`)`](https://jeksterslab.github.io/fitVARMxID/reference/vcov.varmxid.md)
   : Sampling Covariance Matrix of the Parameter Estimates
 
 # Articles
@@ -81,15 +92,15 @@ computing*. R Foundation for Statistical Computing.
 ### Examples with Fixed Parameters
 
 - [Discrete-Time Vector Autoregressive Model (center =
-  TRUE)](https://github.com/jeksterslab/fitVARMxID/articles/dt-center-true.md):
+  TRUE)](https://jeksterslab.github.io/fitVARMxID/articles/dt-center-true.md):
 - [Discrete-Time Vector Autoregressive Model (center =
-  FALSE)](https://github.com/jeksterslab/fitVARMxID/articles/dt-center-false.md):
+  FALSE)](https://jeksterslab.github.io/fitVARMxID/articles/dt-center-false.md):
 - [Continuous-Time Vector Autoregressive Model (center =
-  TRUE)](https://github.com/jeksterslab/fitVARMxID/articles/ct-center-true.md):
+  TRUE)](https://jeksterslab.github.io/fitVARMxID/articles/ct-center-true.md):
 - [Continuous-Time Vector Autoregressive Model (center =
-  FALSE)](https://github.com/jeksterslab/fitVARMxID/articles/ct-center-false.md):
+  FALSE)](https://jeksterslab.github.io/fitVARMxID/articles/ct-center-false.md):
 
 ### Session Information
 
 - [fitVARMxID:
-  Session](https://github.com/jeksterslab/fitVARMxID/articles/session.md):
+  Session](https://jeksterslab.github.io/fitVARMxID/articles/session.md):

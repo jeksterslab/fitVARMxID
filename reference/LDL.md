@@ -1,8 +1,8 @@
 # LDL' Decomposition of a Symmetric Positive-Definite Matrix
 
 Performs an LDL' factorization of a symmetric positive-definite matrix
-\\X\\, such that \$\$X = L D L^\prime,\$\$ where \\L\\ is unit
-lower-triangular (ones on the diagonal) and \\D\\ is diagonal.
+\\(X\\), such that \$\$X = L D L^\prime,\$\$ where \\(L\\) is unit
+lower-triangular (ones on the diagonal) and \\(D\\) is diagonal.
 
 ## Usage
 
@@ -17,7 +17,7 @@ InvLDL(s_l, uc_d)
 - x:
 
   Numeric matrix. Assumed symmetric positive-definite (not checked).
-  Note: `LDL()` may error if the implied diagonal entries of \\D\\ are
+  Note: `LDL()` may error if the implied diagonal entries of \\(D\\) are
   not strictly positive.
 
 - epsilon:
@@ -27,26 +27,27 @@ InvLDL(s_l, uc_d)
 
 - s_l:
 
-  Matrix. Strictly lower-triangular part of \\L\\. In `InvLDL()`, only
+  Matrix. Strictly lower-triangular part of \\(L\\). In `InvLDL()`, only
   the strictly lower triangle is used (upper triangle and diagonal are
   ignored).
 
 - uc_d:
 
   Vector. Unconstrained vector such that `Softplus(uc_d) = d`, where `d`
-  are the diagonal entries of \\D\\.
+  are the diagonal entries of \\(D\\).
 
 ## Value
 
 - `LDL()`: a list with components:
 
-  - `l`: a unit lower-triangular matrix \\L\\
+  - `l`: a unit lower-triangular matrix \\(L\\)
 
-  - `s_l`: a strictly lower-triangular part of \\L\\
+  - `s_l`: a strictly lower-triangular part of \\(L\\)
 
-  - `d`: a vector of diagonal entries of \\D\\
+  - `d`: a vector of diagonal entries of \\(D\\)
 
-  - `uc_d`: unconstrained vector with \\\mathrm{softplus}(uc\\d) = d\\
+  - `uc_d`: unconstrained vector with \\(\mathrm{softplus}(uc\\\_d) =
+    d\\)
 
   - `x`: input matrix (with diagonal zeros possibly replaced by
     `epsilon`)
@@ -57,25 +58,25 @@ InvLDL(s_l, uc_d)
 
 ## Details
 
-`LDL()` returns both the unit lower-triangular factor \\L\\ and the
-diagonal factor \\D\\. The strictly lower-triangular part of \\L\\ is
-also provided for convenience. The function additionally computes an
+`LDL()` returns both the unit lower-triangular factor \\(L\\) and the
+diagonal factor \\(D\\). The strictly lower-triangular part of \\(L\\)
+is also provided for convenience. The function additionally computes an
 unconstrained vector `uc_d` such that `Softplus(uc_d) = d`. This uses a
 numerically stable inverse softplus implementation based on
 `log(expm1(d))` (and a large-`d` rewrite), rather than the unstable
-expression \\\log(\exp(d) - 1)\\.
+expression \\(\log(\exp(d) - 1)\\).
 
 `InvLDL()` returns a symmetric positive definite matrix from the
-strictly lower-triangular part of \\L\\ and the unconstrained vector
-`uc_d`. The reconstructed matrix is symmetrized as \\(\Sigma +
-\Sigma^\prime)/2\\ to reduce numerical asymmetry.
+strictly lower-triangular part of \\(L\\) and the unconstrained vector
+`uc_d`. The reconstructed matrix is symmetrized as \\((\Sigma +
+\Sigma^\prime)/2\\) to reduce numerical asymmetry.
 
 ## See also
 
 Other VAR Functions:
-[`FitVARMxID()`](https://github.com/jeksterslab/fitVARMxID/reference/FitVARMxID.md),
-[`FitVARMxIDSave()`](https://github.com/jeksterslab/fitVARMxID/reference/FitVARMxIDSave.md),
-[`Softplus()`](https://github.com/jeksterslab/fitVARMxID/reference/Softplus.md)
+[`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md),
+[`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md),
+[`Softplus()`](https://jeksterslab.github.io/fitVARMxID/reference/Softplus.md)
 
 ## Examples
 
