@@ -65,7 +65,8 @@ lapply(
       id = "id",
       center = FALSE,
       robust = FALSE,
-      seed = 42
+      seed = 42,
+      silent = TRUE
     )
     if (ci) {
       print(fit)

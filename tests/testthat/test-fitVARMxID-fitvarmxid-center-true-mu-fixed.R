@@ -69,7 +69,8 @@ lapply(
       mu_fixed = TRUE,
       mu_values = mu,
       robust = TRUE,
-      seed = 42
+      seed = 42,
+      silent = TRUE
     )
     if (ci) {
       print(fit)

@@ -100,7 +100,8 @@ lapply(
         ncol = 2
       ),
       robust = FALSE,
-      seed = 42
+      seed = 42,
+      silent = TRUE
     )
     testthat::test_that(
       paste(text, "converged"),

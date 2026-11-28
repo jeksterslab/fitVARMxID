@@ -92,7 +92,8 @@ lapply(
       mu0_fixed = FALSE,
       mu0_values = mu0,
       robust = FALSE,
-      seed = 42
+      seed = 42,
+      silent = TRUE
     )
     if (ci) {
       print(fit)
@@ -127,6 +128,46 @@ lapply(
         )
         testthat::expect_true(
           converged(fit, prop = TRUE) == 1
+        )
+      }
+    )
+    testthat::test_that(
+      paste(text, "mu0 not reported"),
+      {
+        testthat::skip_on_cran()
+        testthat::expect_false(
+          any(
+            grepl(
+              pattern = "^mu0",
+              x = names(coef(fit)[[1]])
+            )
+          )
+        )
+        testthat::expect_false(
+          any(
+            grepl(
+              pattern = "^mu0",
+              x = rownames(vcov(fit)[[1]])
+            )
+          )
+        )
+        testthat::expect_true(
+          any(
+            grepl(
+              pattern = "^nu\\[",
+              x = names(coef(fit)[[1]])
+            )
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      paste(text, "FitVARMxID and FitVARMxIDSave"),
+      {
+        testthat::skip_on_cran()
+        testthat::expect_equal(
+          unname(coef(fit)),
+          unname(coef(sav))
         )
       }
     )

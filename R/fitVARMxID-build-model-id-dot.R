@@ -63,14 +63,10 @@
                                     sigma0_l_free,
                                     sigma0_l_values,
                                     sigma0_l_lbound,
-                                    sigma0_l_ubound,
-                                    ncores,
-                                    fork) {
-  if (isFALSE(fork)) {
-    ncores <- 1L
-  }
+                                    sigma0_l_ubound) {
+  # serial: building the models is cheap
   ids <- sort(
-    unique(data[, id])
+    unique(data[[id]])
   )
   n <- length(ids)
   k <- length(observed)
@@ -117,494 +113,239 @@
   if (isFALSE(is.list(sigma0_l_values))) {
     sigma0_l_values <- list(sigma0_l_values)
   }
-  if (ncores > 1) {
-    # nocov start
-    data <- parallel::mclapply(
-      X = ids,
-      FUN = function(i) {
-        data[which(data[, id] == i), , drop = FALSE]
-      },
-      mc.cores = ncores
-    )
-    # TODO:
-    # forking causes issues with simStateSpace::ProjectToStability
-    # use single core until issue is resolved
-    beta <- lapply(
-      X = rep(x = beta_values, length.out = n),
-      FUN = function(beta_values) {
-        .FitVARMxIDBeta(
+  data <- lapply(
+    X = ids,
+    FUN = function(i) {
+      data[which(data[[id]] == i), , drop = FALSE]
+    }
+  )
+  beta <- lapply(
+    X = rep(x = beta_values, length.out = n),
+    FUN = function(beta_values) {
+      .FitVARMxIDBeta(
+        k = k,
+        statenames = statenames,
+        beta_fixed = beta_fixed,
+        beta_free = beta_free,
+        beta_values = beta_values,
+        beta_lbound = beta_lbound,
+        beta_ubound = beta_ubound,
+        ct = ct
+      )
+    }
+  )
+  if (mu) {
+    mean_str <- lapply(
+      X = rep(x = mu_values, length.out = n),
+      FUN = function(mu_values) {
+        .FitVARMxIDMu(
           k = k,
           statenames = statenames,
-          beta_fixed = beta_fixed,
-          beta_free = beta_free,
-          beta_values = beta_values,
-          beta_lbound = beta_lbound,
-          beta_ubound = beta_ubound,
+          mu_fixed = mu_fixed,
+          mu_free = mu_free,
+          mu_values = mu_values,
+          mu_lbound = mu_lbound,
+          mu_ubound = mu_ubound,
           ct = ct
         )
       }
     )
-    if (mu) {
-      mean_str <- parallel::mclapply(
-        X = rep(x = mu_values, length.out = n),
-        FUN = function(mu_values) {
-          .FitVARMxIDMu(
-            k = k,
-            statenames = statenames,
-            mu_fixed = mu_fixed,
-            mu_free = mu_free,
-            mu_values = mu_values,
-            mu_lbound = mu_lbound,
-            mu_ubound = mu_ubound,
-            ct = ct
-          )
-        },
-        mc.cores = ncores
-      )
-    } else {
-      mean_str <- parallel::mclapply(
-        X = rep(x = alpha_values, length.out = n),
-        FUN = function(alpha_values) {
-          .FitVARMxIDAlpha(
-            k = k,
-            statenames = statenames,
-            alpha_fixed = alpha_fixed,
-            alpha_free = alpha_free,
-            alpha_values = alpha_values,
-            alpha_lbound = alpha_lbound,
-            alpha_ubound = alpha_ubound,
-            ct = ct
-          )
-        },
-        mc.cores = ncores
-      )
-    }
-    lambda <- parallel::mclapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDLambda(
-          k = k,
-          observed = observed,
-          statenames = statenames
-        )
-      },
-      mc.cores = ncores
-    )
-    nu <- parallel::mclapply(
-      X = rep(x = nu_values, length.out = n),
-      FUN = function(nu_values) {
-        .FitVARMxIDNu(
-          k = k,
-          observed = observed,
-          nu_fixed = nu_fixed,
-          nu_free = nu_free,
-          nu_values = nu_values,
-          nu_lbound = nu_lbound,
-          nu_ubound = nu_ubound
-        )
-      },
-      mc.cores = ncores
-    )
-    psi <- parallel::mcmapply(
-      psi_d_values = rep(x = psi_d_values, length.out = n),
-      psi_l_values = rep(x = psi_l_values, length.out = n),
-      FUN = function(psi_d_values,
-                     psi_l_values) {
-        .FitVARMxIDPsi(
-          k = k,
-          statenames = statenames,
-          psi_diag = psi_diag,
-          psi_fixed = psi_fixed,
-          psi_d_free = psi_d_free,
-          psi_d_values = psi_d_values,
-          psi_d_lbound = psi_d_lbound,
-          psi_d_ubound = psi_d_ubound,
-          psi_d_equal = psi_d_equal,
-          psi_l_free = psi_l_free,
-          psi_l_values = psi_l_values,
-          psi_l_lbound = psi_l_lbound,
-          psi_l_ubound = psi_l_ubound
-        )
-      },
-      SIMPLIFY = FALSE,
-      mc.cores = ncores
-    )
-    theta <- parallel::mcmapply(
-      theta_d_values = rep(x = theta_d_values, length.out = n),
-      theta_l_values = rep(x = theta_l_values, length.out = n),
-      FUN = function(theta_d_values,
-                     theta_l_values) {
-        .FitVARMxIDTheta(
-          k = k,
-          observed = observed,
-          theta_diag = theta_diag,
-          theta_fixed = theta_fixed,
-          theta_d_free = theta_d_free,
-          theta_d_values = theta_d_values,
-          theta_d_lbound = theta_d_lbound,
-          theta_d_ubound = theta_d_ubound,
-          theta_d_equal = theta_d_equal,
-          theta_l_free = theta_l_free,
-          theta_l_values = theta_l_values,
-          theta_l_lbound = theta_l_lbound,
-          theta_l_ubound = theta_l_ubound
-        )
-      },
-      SIMPLIFY = FALSE,
-      mc.cores = ncores
-    )
-    mu0 <- parallel::mclapply(
-      X = rep(x = mu0_values, length.out = n),
-      FUN = function(mu0_values) {
-        .FitVARMxIDMu0(
-          k = k,
-          statenames = statenames,
-          mu0_fixed = mu0_fixed,
-          mu0_func = mu0_func,
-          mu0_free = mu0_free,
-          mu0_values = mu0_values,
-          mu0_lbound = mu0_lbound,
-          mu0_ubound = mu0_ubound,
-          ct = ct
-        )
-      },
-      mc.cores = ncores
-    )
-    sigma0 <- parallel::mcmapply(
-      sigma0_d_values = rep(x = sigma0_d_values, length.out = n),
-      sigma0_l_values = rep(x = sigma0_l_values, length.out = n),
-      FUN = function(sigma0_d_values,
-                     sigma0_l_values) {
-        .FitVARMxIDSigma0(
-          k = k,
-          statenames = statenames,
-          sigma0_diag = sigma0_diag,
-          sigma0_fixed = sigma0_fixed,
-          sigma0_func = sigma0_func,
-          sigma0_d_free = sigma0_d_free,
-          sigma0_d_values = sigma0_d_values,
-          sigma0_d_lbound = sigma0_d_lbound,
-          sigma0_d_ubound = sigma0_d_ubound,
-          sigma0_d_equal = sigma0_d_equal,
-          sigma0_l_free = sigma0_l_free,
-          sigma0_l_values = sigma0_l_values,
-          sigma0_l_lbound = sigma0_l_lbound,
-          sigma0_l_ubound = sigma0_l_ubound,
-          ct = ct
-        )
-      },
-      SIMPLIFY = FALSE,
-      mc.cores = ncores
-    )
-    covariate <- parallel::mclapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDX()
-      },
-      mc.cores = ncores
-    )
-    sigma <- parallel::mclapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDSigma(
-          k = k,
-          statenames = statenames,
-          ct = ct
-        )
-      },
-      mc.cores = ncores
-    )
-    algebras <- parallel::mclapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDAlgebras(
-          k = k
-        )
-      },
-      mc.cores = ncores
-    )
-    matrices <- parallel::mclapply(
-      X = idx,
-      FUN = function(i) {
-        list(
-          id = ids[i],
-          data = data[[i]],
-          beta = beta[[i]],
-          mean_str = mean_str[[i]],
-          lambda = lambda[[i]],
-          nu = nu[[i]],
-          psi = psi[[i]],
-          theta = theta[[i]],
-          mu0 = mu0[[i]],
-          sigma0 = sigma0[[i]],
-          covariate = covariate[[i]],
-          sigma = sigma[[i]],
-          algebras = algebras[[i]]
-        )
-      },
-      mc.cores = ncores
-    )
-    model <- parallel::mclapply(
-      X = seq_len(n),
-      FUN = function(i) {
-        mat <- matrices[[i]]
-        .FitVARMxIDModelID(
-          id = mat$id,
-          data = mat$data,
-          observed = observed,
-          ct = ct,
-          time = time,
-          beta = mat$beta,
-          mean_str = mat$mean_str,
-          lambda = mat$lambda,
-          nu = mat$nu,
-          psi = mat$psi,
-          theta = mat$theta,
-          mu0 = mat$mu0,
-          sigma0 = mat$sigma0,
-          covariate = mat$covariate,
-          sigma = mat$sigma,
-          algebras = mat$algebras
-        )
-      },
-      mc.cores = ncores
-    )
-    # nocov end
   } else {
-    data <- lapply(
-      X = ids,
-      FUN = function(i) {
-        data[which(data[, id] == i), , drop = FALSE]
-      }
-    )
-    beta <- lapply(
-      X = rep(x = beta_values, length.out = n),
-      FUN = function(beta_values) {
-        .FitVARMxIDBeta(
+    mean_str <- lapply(
+      X = rep(x = alpha_values, length.out = n),
+      FUN = function(alpha_values) {
+        .FitVARMxIDAlpha(
           k = k,
           statenames = statenames,
-          beta_fixed = beta_fixed,
-          beta_free = beta_free,
-          beta_values = beta_values,
-          beta_lbound = beta_lbound,
-          beta_ubound = beta_ubound,
+          alpha_fixed = alpha_fixed,
+          alpha_free = alpha_free,
+          alpha_values = alpha_values,
+          alpha_lbound = alpha_lbound,
+          alpha_ubound = alpha_ubound,
           ct = ct
-        )
-      }
-    )
-    if (mu) {
-      mean_str <- lapply(
-        X = rep(x = mu_values, length.out = n),
-        FUN = function(mu_values) {
-          .FitVARMxIDMu(
-            k = k,
-            statenames = statenames,
-            mu_fixed = mu_fixed,
-            mu_free = mu_free,
-            mu_values = mu_values,
-            mu_lbound = mu_lbound,
-            mu_ubound = mu_ubound,
-            ct = ct
-          )
-        }
-      )
-    } else {
-      mean_str <- lapply(
-        X = rep(x = alpha_values, length.out = n),
-        FUN = function(alpha_values) {
-          .FitVARMxIDAlpha(
-            k = k,
-            statenames = statenames,
-            alpha_fixed = alpha_fixed,
-            alpha_free = alpha_free,
-            alpha_values = alpha_values,
-            alpha_lbound = alpha_lbound,
-            alpha_ubound = alpha_ubound,
-            ct = ct
-          )
-        }
-      )
-    }
-    lambda <- lapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDLambda(
-          k = k,
-          observed = observed,
-          statenames = statenames
-        )
-      }
-    )
-    nu <- lapply(
-      X = rep(x = nu_values, length.out = n),
-      FUN = function(nu_values) {
-        .FitVARMxIDNu(
-          k = k,
-          observed = observed,
-          nu_fixed = nu_fixed,
-          nu_free = nu_free,
-          nu_values = nu_values,
-          nu_lbound = nu_lbound,
-          nu_ubound = nu_ubound
-        )
-      }
-    )
-    psi <- mapply(
-      psi_d_values = rep(x = psi_d_values, length.out = n),
-      psi_l_values = rep(x = psi_l_values, length.out = n),
-      FUN = function(psi_d_values,
-                     psi_l_values) {
-        .FitVARMxIDPsi(
-          k = k,
-          statenames = statenames,
-          psi_diag = psi_diag,
-          psi_fixed = psi_fixed,
-          psi_d_free = psi_d_free,
-          psi_d_values = psi_d_values,
-          psi_d_lbound = psi_d_lbound,
-          psi_d_ubound = psi_d_ubound,
-          psi_d_equal = psi_d_equal,
-          psi_l_free = psi_l_free,
-          psi_l_values = psi_l_values,
-          psi_l_lbound = psi_l_lbound,
-          psi_l_ubound = psi_l_ubound
-        )
-      },
-      SIMPLIFY = FALSE
-    )
-    theta <- mapply(
-      theta_d_values = rep(x = theta_d_values, length.out = n),
-      theta_l_values = rep(x = theta_l_values, length.out = n),
-      FUN = function(theta_d_values,
-                     theta_l_values) {
-        .FitVARMxIDTheta(
-          k = k,
-          observed = observed,
-          theta_diag = theta_diag,
-          theta_fixed = theta_fixed,
-          theta_d_free = theta_d_free,
-          theta_d_values = theta_d_values,
-          theta_d_lbound = theta_d_lbound,
-          theta_d_ubound = theta_d_ubound,
-          theta_d_equal = theta_d_equal,
-          theta_l_free = theta_l_free,
-          theta_l_values = theta_l_values,
-          theta_l_lbound = theta_l_lbound,
-          theta_l_ubound = theta_l_ubound
-        )
-      },
-      SIMPLIFY = FALSE
-    )
-    mu0 <- lapply(
-      X = rep(x = mu0_values, length.out = n),
-      FUN = function(mu0_values) {
-        .FitVARMxIDMu0(
-          k = k,
-          statenames = statenames,
-          mu0_fixed = mu0_fixed,
-          mu0_func = mu0_func,
-          mu0_free = mu0_free,
-          mu0_values = mu0_values,
-          mu0_lbound = mu0_lbound,
-          mu0_ubound = mu0_ubound,
-          ct = ct
-        )
-      }
-    )
-    sigma0 <- mapply(
-      sigma0_d_values = rep(x = sigma0_d_values, length.out = n),
-      sigma0_l_values = rep(x = sigma0_l_values, length.out = n),
-      FUN = function(sigma0_d_values,
-                     sigma0_l_values) {
-        .FitVARMxIDSigma0(
-          k = k,
-          statenames = statenames,
-          sigma0_diag = sigma0_diag,
-          sigma0_fixed = sigma0_fixed,
-          sigma0_func = sigma0_func,
-          sigma0_d_free = sigma0_d_free,
-          sigma0_d_values = sigma0_d_values,
-          sigma0_d_lbound = sigma0_d_lbound,
-          sigma0_d_ubound = sigma0_d_ubound,
-          sigma0_d_equal = sigma0_d_equal,
-          sigma0_l_free = sigma0_l_free,
-          sigma0_l_values = sigma0_l_values,
-          sigma0_l_lbound = sigma0_l_lbound,
-          sigma0_l_ubound = sigma0_l_ubound,
-          ct = ct
-        )
-      },
-      SIMPLIFY = FALSE
-    )
-    covariate <- lapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDX()
-      }
-    )
-    sigma <- lapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDSigma(
-          k = k,
-          statenames = statenames,
-          ct = ct
-        )
-      }
-    )
-    algebras <- lapply(
-      X = idx,
-      FUN = function(i) {
-        .FitVARMxIDAlgebras(
-          k = k
-        )
-      }
-    )
-    matrices <- lapply(
-      X = idx,
-      FUN = function(i) {
-        list(
-          id = ids[i],
-          data = data[[i]],
-          beta = beta[[i]],
-          mean_str = mean_str[[i]],
-          lambda = lambda[[i]],
-          nu = nu[[i]],
-          psi = psi[[i]],
-          theta = theta[[i]],
-          mu0 = mu0[[i]],
-          sigma0 = sigma0[[i]],
-          covariate = covariate[[i]],
-          sigma = sigma[[i]],
-          algebras = algebras[[i]]
-        )
-      }
-    )
-    model <- lapply(
-      X = seq_len(n),
-      FUN = function(i) {
-        mat <- matrices[[i]]
-        .FitVARMxIDModelID(
-          id = mat$id,
-          data = mat$data,
-          observed = observed,
-          ct = ct,
-          time = time,
-          beta = mat$beta,
-          mean_str = mat$mean_str,
-          lambda = mat$lambda,
-          nu = mat$nu,
-          psi = mat$psi,
-          theta = mat$theta,
-          mu0 = mat$mu0,
-          sigma0 = mat$sigma0,
-          covariate = mat$covariate,
-          sigma = mat$sigma,
-          algebras = mat$algebras
         )
       }
     )
   }
+  lambda <- lapply(
+    X = idx,
+    FUN = function(i) {
+      .FitVARMxIDLambda(
+        k = k,
+        observed = observed,
+        statenames = statenames
+      )
+    }
+  )
+  nu <- lapply(
+    X = rep(x = nu_values, length.out = n),
+    FUN = function(nu_values) {
+      .FitVARMxIDNu(
+        k = k,
+        observed = observed,
+        nu_fixed = nu_fixed,
+        nu_free = nu_free,
+        nu_values = nu_values,
+        nu_lbound = nu_lbound,
+        nu_ubound = nu_ubound
+      )
+    }
+  )
+  psi <- mapply(
+    psi_d_values = rep(x = psi_d_values, length.out = n),
+    psi_l_values = rep(x = psi_l_values, length.out = n),
+    FUN = function(psi_d_values,
+                   psi_l_values) {
+      .FitVARMxIDPsi(
+        k = k,
+        statenames = statenames,
+        psi_diag = psi_diag,
+        psi_fixed = psi_fixed,
+        psi_d_free = psi_d_free,
+        psi_d_values = psi_d_values,
+        psi_d_lbound = psi_d_lbound,
+        psi_d_ubound = psi_d_ubound,
+        psi_d_equal = psi_d_equal,
+        psi_l_free = psi_l_free,
+        psi_l_values = psi_l_values,
+        psi_l_lbound = psi_l_lbound,
+        psi_l_ubound = psi_l_ubound
+      )
+    },
+    SIMPLIFY = FALSE
+  )
+  theta <- mapply(
+    theta_d_values = rep(x = theta_d_values, length.out = n),
+    theta_l_values = rep(x = theta_l_values, length.out = n),
+    FUN = function(theta_d_values,
+                   theta_l_values) {
+      .FitVARMxIDTheta(
+        k = k,
+        observed = observed,
+        theta_diag = theta_diag,
+        theta_fixed = theta_fixed,
+        theta_d_free = theta_d_free,
+        theta_d_values = theta_d_values,
+        theta_d_lbound = theta_d_lbound,
+        theta_d_ubound = theta_d_ubound,
+        theta_d_equal = theta_d_equal,
+        theta_l_free = theta_l_free,
+        theta_l_values = theta_l_values,
+        theta_l_lbound = theta_l_lbound,
+        theta_l_ubound = theta_l_ubound
+      )
+    },
+    SIMPLIFY = FALSE
+  )
+  mu0 <- lapply(
+    X = rep(x = mu0_values, length.out = n),
+    FUN = function(mu0_values) {
+      .FitVARMxIDMu0(
+        k = k,
+        statenames = statenames,
+        mu0_fixed = mu0_fixed,
+        mu0_func = mu0_func,
+        mu0_free = mu0_free,
+        mu0_values = mu0_values,
+        mu0_lbound = mu0_lbound,
+        mu0_ubound = mu0_ubound,
+        ct = ct
+      )
+    }
+  )
+  sigma0 <- mapply(
+    sigma0_d_values = rep(x = sigma0_d_values, length.out = n),
+    sigma0_l_values = rep(x = sigma0_l_values, length.out = n),
+    FUN = function(sigma0_d_values,
+                   sigma0_l_values) {
+      .FitVARMxIDSigma0(
+        k = k,
+        statenames = statenames,
+        sigma0_diag = sigma0_diag,
+        sigma0_fixed = sigma0_fixed,
+        sigma0_func = sigma0_func,
+        sigma0_d_free = sigma0_d_free,
+        sigma0_d_values = sigma0_d_values,
+        sigma0_d_lbound = sigma0_d_lbound,
+        sigma0_d_ubound = sigma0_d_ubound,
+        sigma0_d_equal = sigma0_d_equal,
+        sigma0_l_free = sigma0_l_free,
+        sigma0_l_values = sigma0_l_values,
+        sigma0_l_lbound = sigma0_l_lbound,
+        sigma0_l_ubound = sigma0_l_ubound,
+        ct = ct
+      )
+    },
+    SIMPLIFY = FALSE
+  )
+  covariate <- lapply(
+    X = idx,
+    FUN = function(i) {
+      .FitVARMxIDX()
+    }
+  )
+  sigma <- lapply(
+    X = idx,
+    FUN = function(i) {
+      .FitVARMxIDSigma(
+        k = k,
+        statenames = statenames,
+        ct = ct
+      )
+    }
+  )
+  algebras <- lapply(
+    X = idx,
+    FUN = function(i) {
+      .FitVARMxIDAlgebras(
+        k = k
+      )
+    }
+  )
+  matrices <- lapply(
+    X = idx,
+    FUN = function(i) {
+      list(
+        id = ids[i],
+        data = data[[i]],
+        beta = beta[[i]],
+        mean_str = mean_str[[i]],
+        lambda = lambda[[i]],
+        nu = nu[[i]],
+        psi = psi[[i]],
+        theta = theta[[i]],
+        mu0 = mu0[[i]],
+        sigma0 = sigma0[[i]],
+        covariate = covariate[[i]],
+        sigma = sigma[[i]],
+        algebras = algebras[[i]]
+      )
+    }
+  )
+  model <- lapply(
+    X = seq_len(n),
+    FUN = function(i) {
+      mat <- matrices[[i]]
+      .FitVARMxIDModelID(
+        id = mat$id,
+        data = mat$data,
+        observed = observed,
+        ct = ct,
+        time = time,
+        beta = mat$beta,
+        mean_str = mat$mean_str,
+        lambda = mat$lambda,
+        nu = mat$nu,
+        psi = mat$psi,
+        theta = mat$theta,
+        mu0 = mat$mu0,
+        sigma0 = mat$sigma0,
+        covariate = mat$covariate,
+        sigma = mat$sigma,
+        algebras = mat$algebras
+      )
+    }
+  )
   names(model) <- ids
   model
 }

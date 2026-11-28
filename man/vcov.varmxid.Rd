@@ -66,7 +66,8 @@ Option to return standard errors.
 Default value is \code{FALSE}.}
 
 \item{ncores}{Positive integer.
-Number of cores to use.}
+Number of cores to use,
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 
 \item{...}{additional arguments.}
 }

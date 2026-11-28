@@ -4,17 +4,10 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
     set.seed(42)
     testthat::test_that(
       paste(text, "uc_d softplus-transforms back to d"),
       {
-        testthat::skip_on_cran()
         A <- matrix(rnorm(9), 3, 3)
         X <- crossprod(A) + diag(1e-6, 3)
         out <- LDL(X)
@@ -28,7 +21,6 @@ lapply(
     testthat::test_that(
       paste(text, "Softplus and InvSoftplus are numerical inverses"),
       {
-        testthat::skip_on_cran()
         x <- rnorm(100)
         y <- Softplus(x)
         x_rec <- InvSoftplus(y)
@@ -42,7 +34,6 @@ lapply(
     testthat::test_that(
       paste(text, "Softplus output is strictly positive"),
       {
-        testthat::skip_on_cran()
         x <- c(-50, -5, 0, 5, 50)
         y <- Softplus(x)
         testthat::expect_true(
@@ -56,7 +47,6 @@ lapply(
     testthat::test_that(
       paste(text, "Expect error"),
       {
-        testthat::skip_on_cran()
         x <- c(-50, -5, 0, 5, 50)
         testthat::expect_error(
           InvSoftplus(x)
