@@ -227,6 +227,9 @@
 #'   If `mu0_fixed = TRUE` and `mu0_values = NULL`,
 #'   `mu0` is fixed to a zero vector.
 #'   If `FALSE`, `mu0` is estimated.
+#'   With one time series per id, a free `mu0` is weakly identified;
+#'   `mu0` is an initial condition and is not reported by
+#'   `coef()`, `vcov()`, `confint()`, `summary()`, or `plot()`.
 #' @param mu0_func Logical.
 #'   If `TRUE` and `mu0_fixed = TRUE`,
 #'   `mu0` is fixed to the implied stable mean vector.
@@ -332,6 +335,9 @@
 #'   `sigma0` is fixed to the implied stable covariance matrix.
 #'   If `sigma0_fixed = TRUE` and `sigma0_d_values = NULL`,
 #'   `sigma0` is fixed to a diffused matrix.
+#'   With one time series per id, a free `sigma0` is weakly identified;
+#'   `sigma0` is an initial condition and is not reported by
+#'   `coef()`, `vcov()`, `confint()`, `summary()`, or `plot()`.
 #' @param sigma0_func Logical.
 #'   If `TRUE` and `sigma0_fixed = TRUE`, `sigma0` is fixed to
 #'   the implied stable covariance matrix.
@@ -415,7 +421,70 @@
 #'   Ignored if no diagonal elements are free.
 #' @param robust Logical.
 #'   If `TRUE`, calculate robust (sandwich) sampling variance-covariance matrix.
+#' @param method Character string.
+#'   If `"ml"` (the default),
+#'   fit the state space model by maximum likelihood
+#'   with the Kalman filter in OpenMx.
+#'   If `"ols"`, estimate the discrete-time model without measurement error
+#'   in closed form:
+#'   the least squares regression of \eqn{\mathbf{y}_{t}}
+#'   on \eqn{\mathbf{y}_{t - 1}}
+#'   (iterated feasible generalized least squares
+#'   when elements of `beta` are fixed),
+#'   which is maximum likelihood conditional on the first observation.
+#'   Only pairs of rows \eqn{t} and \eqn{t - 1}
+#'   complete on every observed variable are used;
+#'   with missing data, `method = "ml"`, which uses partially observed rows,
+#'   is recommended.
+#'   `method = "ols"` supports `ct = FALSE`, `theta_fixed = TRUE`
+#'   with `theta_d_values = NULL`, `nu_fixed = TRUE`,
+#'   `mu` or `alpha` free or fixed as a whole,
+#'   free or fixed elements of `beta`,
+#'   and a free `psi` (full or diagonal);
+#'   other options stop with an error.
+#'   The sampling covariance matrix is the inverse of the conditional
+#'   information matrix (the delta method for `mu`);
+#'   with `robust = TRUE` or `vcov(robust = TRUE)`,
+#'   the heteroskedasticity-consistent sandwich.
+#'   An `id` is reported as not converged
+#'   when it has fewer than \eqn{k + 2} pairs of complete rows.
+#'   A `beta` estimate that is not stable is reported with a warning.
+#'   The -2 log-likelihood (`-2LL`) is conditional
+#'   and not comparable with that of `method = "ml"`.
+#'   `coef()`, `vcov()`, `confint()`, `summary()`, and `plot()`
+#'   work as with `method = "ml"`.
+#' @param start Character string.
+#'   Starting values of the free parameters
+#'   whose values (`*_values`) are `NULL`.
+#'   If `"data"` (the default),
+#'   each `id` starts from estimates computed from its own data:
+#'   the least squares regression of \eqn{\mathbf{y}_{t}}
+#'   on \eqn{\mathbf{y}_{t - 1}} over pairs of complete rows
+#'   for `beta`, `alpha`, and `psi`,
+#'   the person means for `mu`,
+#'   corrected Yule-Walker estimates when `theta` is estimated,
+#'   and, when `ct = TRUE`, the drift matrix and diffusion matrix
+#'   implied by these estimates and the mean time interval.
+#'   Starting values are projected to the stable region
+#'   and kept inside the bounds.
+#'   An `id` with fewer than \eqn{k + 2} pairs of complete rows,
+#'   where \eqn{k} is the number of observed variables,
+#'   uses the default starting values.
+#'   The fit starts with [OpenMx::mxRun()],
+#'   followed, only if needed, by a short [OpenMx::mxTryHard()]
+#'   and the rescue passes
+#'   (controlled by `tries_explore`, `tries_local`, and `max_attempts`).
+#'   If `"default"`,
+#'   every `id` starts from the same default values
+#'   (see the `*_values` arguments)
+#'   and the fit starts with [OpenMx::mxTryHard()],
+#'   as in fitVARMxID 1.0.6 and earlier.
+#'   Values given in `*_values` are never replaced.
 #' @param seed Random seed for reproducibility.
+#'   Each id sets the seed before each of its fitting passes,
+#'   so the fit of an id does not depend on `ncores`
+#'   or on the other ids in `data`.
+#'   The caller's random number stream is restored on exit.
 #' @param tries_explore Integer.
 #'   Number of extra tries for the wide exploration phase.
 #' @param tries_local Integer.
@@ -427,6 +496,18 @@
 #'   If `TRUE`, suppresses messages during the model fitting stage.
 #' @param ncores Positive integer.
 #'   Number of cores to use.
+#'   Ids are fitted in parallel, one id per worker.
+#'   `ncores` is capped at the number of ids
+#'   and at the number of cores this R process may use
+#'   (its CPU affinity, for example a SLURM or cgroup allocation,
+#'   where available; otherwise all detected cores),
+#'   so that workers do not oversubscribe the allocation.
+#'   With `ncores > 1`, OpenMx uses one thread per worker.
+#'   To avoid nested threading on a cluster,
+#'   also set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1`
+#'   (or the variable of your BLAS) before starting R.
+#'   Parallel fitting uses forking on Linux and macOS
+#'   and a socket cluster on Windows.
 #'
 #' @return Returns an object of class `varmxid` which is
 #'   a list with the following elements:
@@ -435,11 +516,21 @@
 #'     \item{args}{List of function arguments.}
 #'     \item{fun}{Function used ("FitVARMxID").}
 #'     \item{model}{A list of generated OpenMx models.}
-#'     \item{output}{A list of fitted OpenMx models.}
+#'     \item{output}{A list of fitted OpenMx models
+#'         (`method = "ml"`), or a list per `id`
+#'         with the estimates (`coef`), the sampling covariance matrices
+#'         (`vcov`, `vcov_robust`), the conditional -2 log-likelihood
+#'         (`m2ll`), the number of pairs of complete rows (`n`),
+#'         and whether `beta` is stable (`stable`) (`method = "ols"`).}
 #'     \item{converged}{A logical vector indicating converged cases.}
 #'     \item{robust}{A list of output from [OpenMx::imxRobustSE()]
 #'         with argument `details = TRUE` for each `id`
 #'         if `robust = TRUE`.}
+#'     \item{fitting}{A data frame with one row per `id`:
+#'         `step`, the fitting pass that ended the fit
+#'         (`"run"`, `"tryhard"`, `"rescue1"`, or `"rescue2"`;
+#'         see `start`; `"ols"` for `method = "ols"`),
+#'         and `seconds`, the time spent fitting the `id`.}
 #'   }
 #'
 #' @examples
@@ -597,6 +688,8 @@ FitVARMxID <- function(data,
                        sigma0_l_lbound = NULL,
                        sigma0_l_ubound = NULL,
                        robust = FALSE,
+                       method = c("ml", "ols"),
+                       start = c("data", "default"),
                        seed = NULL,
                        tries_explore = 100,
                        tries_local = 100,
@@ -606,170 +699,29 @@ FitVARMxID <- function(data,
   if (isTRUE(center)) {
     if (isFALSE(mu_fixed) && isFALSE(nu_fixed)) {
       stop(
-        "\n`mu` and `nu` cannot be modeled at the same time at the moment."
+        "`mu` and `nu` cannot be modeled at the same time at the moment."
       )
     }
   } else {
     if (isFALSE(alpha_fixed) && isFALSE(nu_fixed)) {
       stop(
-        "\n`alpha` and `nu` cannot be modeled at the same time at the moment."
+        "`alpha` and `nu` cannot be modeled at the same time at the moment."
       )
     }
   }
   if (isTRUE(ct) && is.null(time)) {
     stop(
-      "\nArgument `time` cannot be `NULL` if `ct = TRUE`.\n"
+      "Argument `time` cannot be `NULL` if `ct = TRUE`."
     )
   }
-  args <- list(
-    data = data,
-    observed = observed,
-    id = id,
-    time = time,
-    ct = ct,
-    center = center,
-    mu_fixed = mu_fixed,
-    mu_free = mu_free,
-    mu_values = mu_values,
-    mu_lbound = mu_lbound,
-    mu_ubound = mu_ubound,
-    alpha_fixed = alpha_fixed,
-    alpha_free = alpha_free,
-    alpha_values = alpha_values,
-    alpha_lbound = alpha_lbound,
-    alpha_ubound = alpha_ubound,
-    beta_fixed = beta_fixed,
-    beta_free = beta_free,
-    beta_values = beta_values,
-    beta_lbound = beta_lbound,
-    beta_ubound = beta_ubound,
-    psi_diag = psi_diag,
-    psi_fixed = psi_fixed,
-    psi_d_free = psi_d_free,
-    psi_d_values = psi_d_values,
-    psi_d_lbound = psi_d_lbound,
-    psi_d_ubound = psi_d_ubound,
-    psi_d_equal = psi_d_equal,
-    psi_l_free = psi_l_free,
-    psi_l_values = psi_l_values,
-    psi_l_lbound = psi_l_lbound,
-    psi_l_ubound = psi_l_ubound,
-    nu_fixed = nu_fixed,
-    nu_free = nu_free,
-    nu_values = nu_values,
-    nu_lbound = nu_lbound,
-    nu_ubound = nu_ubound,
-    theta_diag = theta_diag,
-    theta_fixed = theta_fixed,
-    theta_d_free = theta_d_free,
-    theta_d_values = theta_d_values,
-    theta_d_lbound = theta_d_lbound,
-    theta_d_ubound = theta_d_ubound,
-    theta_d_equal = theta_d_equal,
-    theta_l_free = theta_l_free,
-    theta_l_values = theta_l_values,
-    theta_l_lbound = theta_l_lbound,
-    theta_l_ubound = theta_l_ubound,
-    mu0_fixed = mu0_fixed,
-    mu0_func = mu0_func,
-    mu0_free = mu0_free,
-    mu0_values = mu0_values,
-    mu0_lbound = mu0_lbound,
-    mu0_ubound = mu0_ubound,
-    sigma0_fixed = sigma0_fixed,
-    sigma0_func = sigma0_func,
-    sigma0_diag = sigma0_diag,
-    sigma0_d_free = sigma0_d_free,
-    sigma0_d_values = sigma0_d_values,
-    sigma0_d_lbound = sigma0_d_lbound,
-    sigma0_d_ubound = sigma0_d_ubound,
-    sigma0_d_equal = sigma0_d_equal,
-    sigma0_l_free = sigma0_l_free,
-    sigma0_l_values = sigma0_l_values,
-    sigma0_l_lbound = sigma0_l_lbound,
-    sigma0_l_ubound = sigma0_l_ubound,
-    robust = robust,
-    seed = seed,
-    tries_explore = tries_explore,
-    tries_local = tries_local,
-    max_attempts = max_attempts,
-    silent = silent,
-    ncores = ncores
+  method <- match.arg(method)
+  start <- match.arg(start)
+  args <- mget(
+    x = names(formals())
   )
-  output <- .FitVARMxID(
-    data = data,
-    observed = observed,
-    id = id,
-    time = time,
-    ct = ct,
-    center = center,
-    mu_fixed = mu_fixed,
-    mu_free = mu_free,
-    mu_values = mu_values,
-    mu_lbound = mu_lbound,
-    mu_ubound = mu_ubound,
-    alpha_fixed = alpha_fixed,
-    alpha_free = alpha_free,
-    alpha_values = alpha_values,
-    alpha_lbound = alpha_lbound,
-    alpha_ubound = alpha_ubound,
-    beta_fixed = beta_fixed,
-    beta_free = beta_free,
-    beta_values = beta_values,
-    beta_lbound = beta_lbound,
-    beta_ubound = beta_ubound,
-    psi_diag = psi_diag,
-    psi_fixed = psi_fixed,
-    psi_d_free = psi_d_free,
-    psi_d_values = psi_d_values,
-    psi_d_lbound = psi_d_lbound,
-    psi_d_ubound = psi_d_ubound,
-    psi_d_equal = psi_d_equal,
-    psi_l_free = psi_l_free,
-    psi_l_values = psi_l_values,
-    psi_l_lbound = psi_l_lbound,
-    psi_l_ubound = psi_l_ubound,
-    nu_fixed = nu_fixed,
-    nu_free = nu_free,
-    nu_values = nu_values,
-    nu_lbound = nu_lbound,
-    nu_ubound = nu_ubound,
-    theta_diag = theta_diag,
-    theta_fixed = theta_fixed,
-    theta_d_free = theta_d_free,
-    theta_d_values = theta_d_values,
-    theta_d_lbound = theta_d_lbound,
-    theta_d_ubound = theta_d_ubound,
-    theta_d_equal = theta_d_equal,
-    theta_l_free = theta_l_free,
-    theta_l_values = theta_l_values,
-    theta_l_lbound = theta_l_lbound,
-    theta_l_ubound = theta_l_ubound,
-    mu0_fixed = mu0_fixed,
-    mu0_func = mu0_func,
-    mu0_free = mu0_free,
-    mu0_values = mu0_values,
-    mu0_lbound = mu0_lbound,
-    mu0_ubound = mu0_ubound,
-    sigma0_fixed = sigma0_fixed,
-    sigma0_func = sigma0_func,
-    sigma0_diag = sigma0_diag,
-    sigma0_d_free = sigma0_d_free,
-    sigma0_d_values = sigma0_d_values,
-    sigma0_d_lbound = sigma0_d_lbound,
-    sigma0_d_ubound = sigma0_d_ubound,
-    sigma0_d_equal = sigma0_d_equal,
-    sigma0_l_free = sigma0_l_free,
-    sigma0_l_values = sigma0_l_values,
-    sigma0_l_lbound = sigma0_l_lbound,
-    sigma0_l_ubound = sigma0_l_ubound,
-    robust = robust,
-    seed = seed,
-    tries_explore = tries_explore,
-    tries_local = tries_local,
-    max_attempts = max_attempts,
-    silent = silent,
-    ncores = ncores
+  output <- do.call(
+    what = .FitVARMxID,
+    args = args
   )
   out <- list(
     call = match.call(),
@@ -778,7 +730,8 @@ FitVARMxID <- function(data,
     model = output$model,
     output = output$fit,
     converged = output$converged,
-    robust = output$robust
+    robust = output$robust,
+    fitting = output$fitting
   )
   class(out) <- c(
     "varmxid",

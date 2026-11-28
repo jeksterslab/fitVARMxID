@@ -77,7 +77,8 @@ lapply(
       alpha_fixed = TRUE,
       alpha_values = alpha,
       robust = TRUE,
-      seed = 42
+      seed = 42,
+      silent = TRUE
     )
     if (ci) {
       print(fit)

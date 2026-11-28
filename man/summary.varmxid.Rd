@@ -64,7 +64,8 @@ exclude estimates of the \code{theta} matrix.}
 \item{digits}{Integer indicating the number of decimal places to display.}
 
 \item{ncores}{Positive integer.
-Number of cores to use.}
+Number of cores to use,
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 
 \item{...}{further arguments.}
 }

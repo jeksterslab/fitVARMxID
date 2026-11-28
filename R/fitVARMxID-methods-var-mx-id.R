@@ -210,7 +210,8 @@ print.summary.varmxid <- function(x,
 #'   If `theta = FALSE`,
 #'   exclude estimates of the `theta` matrix.
 #' @param ncores Positive integer.
-#'   Number of cores to use.
+#'   Number of cores to use,
+#'   capped as in [FitVARMxID()].
 #' @param ... additional arguments.
 #' @return Returns a list of vectors of parameter estimates.
 #'
@@ -227,105 +228,47 @@ coef.varmxid <- function(object,
                          theta = TRUE,
                          ncores = NULL,
                          ...) {
-  threads <- OpenMx::mxOption(
-    key = "Number of Threads"
-  )
-  on.exit(
-    OpenMx::mxOption(
-      key = "Number of Threads",
-      value = threads
-    ),
-    add = TRUE
+  .CheckConverged(
+    object = object
   )
   fit <- object$output[object$converged]
-  coefs <- OpenMx::mxEvalByName(
-    name = "parameter_vec",
-    model = fit[[1]],
-    compute = TRUE
-  )
-  parnames <- rownames(
-    coefs
-  )
-  idx <- integer(0)
-  if (isTRUE(mu)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^mu",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(alpha)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^alpha",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(beta)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^beta",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(psi)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^psi",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(nu)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^nu",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(theta)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^theta",
-        x = parnames
-      )
-    )
-  }
-  if (is.null(ncores)) {
-    ncores <- 1L
+  if (.FitVARMxIDIsOLS(object)) {
+    parnames <- names(fit[[1]]$coef)
   } else {
-    ncores <- min(
-      as.integer(ncores),
-      parallel::detectCores(),
-      length(fit)
+    coefs <- OpenMx::mxEvalByName(
+      name = "parameter_vec",
+      model = fit[[1]],
+      compute = TRUE
+    )
+    parnames <- rownames(
+      coefs
     )
   }
-  if (ncores > 1) {
-    # nocov start
-    OpenMx::mxOption(
-      key = "Number of Threads",
-      value = 1
+  idx <- .FitVARMxIDParIdx(
+    parnames = parnames,
+    mu = mu,
+    alpha = alpha,
+    beta = beta,
+    nu = nu,
+    psi = psi,
+    theta = theta
+  )
+  if (.FitVARMxIDIsOLS(object)) {
+    # nolint start
+    return(
+      lapply(
+        X = fit,
+        FUN = function(i) {
+          i$coef[idx]
+        }
+      )
     )
-    os_type <- Sys.info()["sysname"]
-    if (os_type == "Darwin") {
-      fork <- TRUE
-    } else if (os_type == "Linux") {
-      fork <- TRUE
-    } else {
-      fork <- FALSE
-    }
-    # nocov end
+    # nolint end
   }
+  ncores <- .FitVARMxIDNCores(
+    ncores = ncores,
+    n = length(fit)
+  )
   foo <- function(i) {
     out <- OpenMx::mxEvalByName(
       name = "parameter_vec",
@@ -336,35 +279,11 @@ coef.varmxid <- function(object,
     names(out) <- parnames[idx]
     out
   }
-  if (ncores > 1) {
-    # nocov start
-    if (fork) {
-      out <- parallel::mclapply(
-        X = fit,
-        FUN = foo,
-        mc.cores = ncores
-      )
-    } else {
-      cl <- parallel::makeCluster(ncores)
-      parallel::clusterEvalQ(cl = cl, library(OpenMx))
-      on.exit(
-        parallel::stopCluster(cl = cl),
-        add = TRUE
-      )
-      out <- parallel::parLapply(
-        cl = cl,
-        X = fit,
-        fun = foo
-      )
-    }
-    # nocov end
-  } else {
-    out <- lapply(
-      X = fit,
-      FUN = foo
-    )
-  }
-  out
+  .FitVARMxIDApply(
+    x = fit,
+    fun = foo,
+    ncores = ncores
+  )
 }
 
 #' Sampling Covariance Matrix of the Parameter Estimates
@@ -396,293 +315,97 @@ vcov.varmxid <- function(object,
                          se = FALSE,
                          ncores = NULL,
                          ...) {
-  threads <- OpenMx::mxOption(
-    key = "Number of Threads"
-  )
-  on.exit(
-    OpenMx::mxOption(
-      key = "Number of Threads",
-      value = threads
-    ),
-    add = TRUE
+  .CheckConverged(
+    object = object
   )
   fit <- object$output[object$converged]
-  coefs <- OpenMx::mxEvalByName(
-    name = "parameter_vec",
-    model = fit[[1]],
-    compute = TRUE
-  )
-  parnames <- rownames(
-    coefs
-  )
-  idx <- integer(0)
-  if (isTRUE(mu)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^mu",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(alpha)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^alpha",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(beta)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^beta",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(psi)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^psi",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(nu)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^nu",
-        x = parnames
-      )
-    )
-  }
-  if (isTRUE(theta)) {
-    idx <- c(
-      idx,
-      grep(
-        pattern = "^theta",
-        x = parnames
-      )
-    )
-  }
-  if (is.null(ncores)) {
-    ncores <- 1L
+  if (.FitVARMxIDIsOLS(object)) {
+    parnames <- names(fit[[1]]$coef)
   } else {
-    ncores <- min(
-      as.integer(ncores),
-      parallel::detectCores(),
-      length(fit)
+    coefs <- OpenMx::mxEvalByName(
+      name = "parameter_vec",
+      model = fit[[1]],
+      compute = TRUE
+    )
+    parnames <- rownames(
+      coefs
     )
   }
-  if (ncores > 1) {
-    # nocov start
-    OpenMx::mxOption(
-      key = "Number of Threads",
-      value = 1
-    )
-    os_type <- Sys.info()["sysname"]
-    if (os_type == "Darwin") {
-      fork <- TRUE
-    } else if (os_type == "Linux") {
-      fork <- TRUE
-    } else {
-      fork <- FALSE
-    }
-    # nocov end
-  }
-  if (ncores > 1) {
-    # nocov start
-    if (fork) {
-      if (isTRUE(robust)) {
-        if (is.null(object$robust)) {
-          fit <- parallel::mclapply(
-            X = fit,
-            FUN = function(i) {
-              utils::capture.output(
-                suppressMessages(
-                  suppressWarnings(
-                    sandwich <- OpenMx::imxRobustSE(
-                      model = i,
-                      details = TRUE
-                    )
-                  )
-                )
-              )
-              i@output$vcov <- sandwich$cov
-              i@output$standardErrors <- sandwich$SE
-              i
-            },
-            mc.cores = ncores
-          )
-        } else {
-          fit <- mapply(
-            FUN = function(i,
-                           sandwich) {
-              i@output$vcov <- sandwich$cov
-              i@output$standardErrors <- sandwich$SE
-              i
-            },
-            SIMPLIFY = FALSE,
-            i = fit,
-            sandwich = object$robust
-          )
-        }
-      }
-      out <- parallel::mclapply(
-        X = fit,
-        FUN = function(i) {
-          out <- OpenMx::mxSE(
-            x = "parameter_vec",
-            model = i,
-            details = TRUE,
-            silent = TRUE
-          )$Cov
-          out <- out[idx, idx]
-          colnames(out) <- rownames(out) <- parnames[idx]
-          out
-        },
-        mc.cores = ncores
-      )
-      if (se) {
-        out <- parallel::mclapply(
-          X = out,
-          FUN = function(i) {
-            sqrt(diag(i))
-          },
-          mc.cores = ncores
-        )
-      }
-    } else {
-      cl <- parallel::makeCluster(ncores)
-      parallel::clusterEvalQ(cl = cl, library(OpenMx))
-      on.exit(
-        parallel::stopCluster(cl = cl),
-        add = TRUE
-      )
-      if (isTRUE(robust)) {
-        if (is.null(object$robust)) {
-          fit <- parallel::parLapply(
-            cl = cl,
-            X = fit,
-            fun = function(i) {
-              utils::capture.output(
-                suppressMessages(
-                  suppressWarnings(
-                    sandwich <- OpenMx::imxRobustSE(
-                      model = i,
-                      details = TRUE
-                    )
-                  )
-                )
-              )
-              i@output$vcov <- sandwich$cov
-              i@output$standardErrors <- sandwich$SE
-              i
-            },
-            mc.cores = ncores
-          )
-        } else {
-          fit <- mapply(
-            FUN = function(i,
-                           sandwich) {
-              i@output$vcov <- sandwich$cov
-              i@output$standardErrors <- sandwich$SE
-              i
-            },
-            SIMPLIFY = FALSE,
-            i = fit,
-            sandwich = object$robust
-          )
-        }
-      }
-      out <- parallel::parLapply(
-        cl = cl,
-        X = fit,
-        fun = function(i) {
-          out <- OpenMx::mxSE(
-            x = "parameter_vec",
-            model = i,
-            details = TRUE,
-            silent = TRUE
-          )$Cov
-          out <- out[idx, idx]
-          colnames(out) <- rownames(out) <- parnames[idx]
-          out
-        }
-      )
-      if (se) {
-        out <- parallel::parLapply(
-          cl = cl,
-          X = out,
-          FUN = function(i) {
-            sqrt(diag(i))
-          }
-        )
-      }
-    }
-    # nocov end
+  idx <- .FitVARMxIDParIdx(
+    parnames = parnames,
+    mu = mu,
+    alpha = alpha,
+    beta = beta,
+    nu = nu,
+    psi = psi,
+    theta = theta
+  )
+  ncores <- .FitVARMxIDNCores(
+    ncores = ncores,
+    n = length(fit)
+  )
+  # pair robust covariance matrices with fits by id, not by position
+  if (isTRUE(robust) && !is.null(object$robust)) {
+    sandwich <- object$robust[names(fit)]
   } else {
-    if (isTRUE(robust)) {
-      if (is.null(object$robust)) {
-        fit <- lapply(
-          X = fit,
-          FUN = function(i) {
-            utils::capture.output(
-              suppressMessages(
-                suppressWarnings(
-                  sandwich <- OpenMx::imxRobustSE(
-                    model = i,
-                    details = TRUE
-                  )
-                )
-              )
-            )
-            i@output$vcov <- sandwich$cov
-            i@output$standardErrors <- sandwich$SE
-            i
-          }
-        )
+    sandwich <- vector(
+      mode = "list",
+      length = length(fit)
+    )
+  }
+  names(sandwich) <- names(fit)
+  foo <- function(i) {
+    if (.FitVARMxIDIsOLS(object)) {
+      # closed form; the robust matrix is always stored
+      if (isTRUE(robust)) {
+        out <- fit[[i]]$vcov_robust
       } else {
-        fit <- mapply(
-          FUN = function(i,
-                         sandwich) {
-            i@output$vcov <- sandwich$cov
-            i@output$standardErrors <- sandwich$SE
-            i
-          },
-          SIMPLIFY = FALSE,
-          i = fit,
-          sandwich = object$robust
-        )
+        out <- fit[[i]]$vcov
       }
-    }
-    out <- lapply(
-      X = fit,
-      FUN = function(i) {
-        out <- OpenMx::mxSE(
-          x = "parameter_vec",
-          model = i,
-          details = TRUE,
-          silent = TRUE
-        )$Cov
-        out <- out[idx, idx]
-        colnames(out) <- rownames(out) <- parnames[idx]
-        out
-      }
-    )
-    if (se) {
-      out <- lapply(
-        X = out,
-        FUN = function(i) {
-          sqrt(diag(i))
-        }
+      out[idx, idx, drop = FALSE]
+    } else {
+      .FitVARMxIDVCov(
+        model = fit[[i]],
+        sandwich = sandwich[[i]],
+        robust = robust,
+        idx = idx,
+        parnames = parnames
       )
     }
+  }
+  out <- .FitVARMxIDApply(
+    x = seq_along(fit),
+    fun = foo,
+    ncores = ncores
+  )
+  names(out) <- names(fit)
+  if (isTRUE(robust)) {
+    failed <- vapply(
+      X = out,
+      FUN = function(i) {
+        length(i) > 0 && all(is.na(i))
+      },
+      FUN.VALUE = logical(1)
+    )
+    if (any(failed)) {
+      warning(
+        "Robust standard errors are not available for ",
+        "the following ids (NA): ",
+        paste(
+          names(out)[failed],
+          collapse = ", "
+        ),
+        "."
+      )
+    }
+  }
+  if (se) {
+    out <- lapply(
+      X = out,
+      FUN = function(i) {
+        sqrt(diag(i))
+      }
+    )
   }
   out
 }
@@ -777,87 +500,24 @@ confint.varmxid <- function(object,
     se = TRUE,
     ncores = ncores
   )
-  if (is.null(ncores)) {
-    ncores <- 1L
-  } else {
-    ncores <- min(
-      as.integer(ncores),
-      parallel::detectCores(),
-      length(coefs)
-    )
-  }
-  if (ncores > 1) {
-    # nocov start
-    os_type <- Sys.info()["sysname"]
-    if (os_type == "Darwin") {
-      fork <- TRUE
-    } else if (os_type == "Linux") {
-      fork <- TRUE
-    } else {
-      fork <- FALSE
-    }
-    # nocov end
-  }
-  if (ncores > 1) {
-    # nocov start
-    if (fork) {
-      out <- parallel::mclapply(
-        X = seq_along(coefs),
-        FUN = function(i) {
-          .CIWald(
-            est = coefs[[i]],
-            se = ses[[i]],
-            theta = 0,
-            alpha = 1 - level,
-            z = TRUE,
-            test = FALSE
-          )
-        },
-        mc.cores = ncores
+  ncores <- .FitVARMxIDNCores(
+    ncores = ncores,
+    n = length(coefs)
+  )
+  out <- .FitVARMxIDApply(
+    x = seq_along(coefs),
+    fun = function(i) {
+      .CIWald(
+        est = coefs[[i]],
+        se = ses[[i]],
+        theta = 0,
+        alpha = 1 - level,
+        z = TRUE,
+        test = FALSE
       )
-    } else {
-      cl <- parallel::makeCluster(ncores)
-      parallel::clusterEvalQ(
-        cl = cl,
-        library(OpenMx),
-        coefs,
-        ses
-      )
-      on.exit(
-        parallel::stopCluster(cl = cl),
-        add = TRUE
-      )
-      out <- parallel::parLapply(
-        cl = cl,
-        X = seq_along(coefs),
-        FUN = function(i) {
-          .CIWald(
-            est = coefs[[i]],
-            se = ses[[i]],
-            theta = 0,
-            alpha = 1 - level,
-            z = TRUE,
-            test = FALSE
-          )
-        }
-      )
-    }
-    # nocov end
-  } else {
-    out <- lapply(
-      X = seq_along(coefs),
-      FUN = function(i) {
-        .CIWald(
-          est = coefs[[i]],
-          se = ses[[i]],
-          theta = 0,
-          alpha = 1 - level,
-          z = TRUE,
-          test = FALSE
-        )
-      }
-    )
-  }
+    },
+    ncores = ncores
+  )
   names(out) <- names(coefs)
   out
 }

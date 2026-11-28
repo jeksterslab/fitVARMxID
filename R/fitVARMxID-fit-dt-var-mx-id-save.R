@@ -37,6 +37,9 @@
 #'     \item{robust}{A list of output from [OpenMx::imxRobustSE()]
 #'       with argument `details = TRUE` for each `id` if `robust = TRUE`;
 #'       otherwise `NULL`.}
+#'     \item{fitting}{A data frame with one row per `id`:
+#'       the fitting pass that ended the fit (`step`)
+#'       and the time in seconds (`seconds`); see [FitVARMxID()].}
 #'   }
 #'   In addition, each individual fit is saved to disk as an \file{.Rds} file.
 #'   If a model fails for a given ID, an error object is saved as
@@ -184,6 +187,8 @@ FitVARMxIDSave <- function(data,
                            sigma0_l_lbound = NULL,
                            sigma0_l_ubound = NULL,
                            robust = FALSE,
+                           method = c("ml", "ols"),
+                           start = c("data", "default"),
                            seed = NULL,
                            tries_explore = 100,
                            tries_local = 100,
@@ -193,146 +198,63 @@ FitVARMxIDSave <- function(data,
   if (isTRUE(center)) {
     if (isFALSE(mu_fixed) && isFALSE(nu_fixed)) {
       stop(
-        "\n`mu` and `nu` cannot be modeled at the same time at the moment."
+        "`mu` and `nu` cannot be modeled at the same time at the moment."
       )
     }
   } else {
     if (isFALSE(alpha_fixed) && isFALSE(nu_fixed)) {
       stop(
-        "\n`alpha` and `nu` cannot be modeled at the same time at the moment."
+        "`alpha` and `nu` cannot be modeled at the same time at the moment."
       )
     }
   }
   if (isTRUE(ct) && is.null(time)) {
     stop(
-      "\nArgument `time` cannot be `NULL` if `ct = TRUE`.\n"
+      "Argument `time` cannot be `NULL` if `ct = TRUE`."
     )
   }
   if (!is.character(path) || length(path) != 1L) {
     stop(
-      "\nArgument `path` must be a character string."
+      "Argument `path` must be a character string."
     )
   }
   if (!dir.exists(path)) {
     stop(
-      "\nDirectory specified in `path` does not exist."
+      "Directory specified in `path` does not exist."
     )
   }
   if (!is.character(prefix) || length(prefix) != 1L) {
     stop(
-      "\nArgument `prefix` must be a character string."
+      "Argument `prefix` must be a character string."
     )
   }
   if (!is.logical(overwrite) || length(overwrite) != 1L) {
     stop(
-      "\nArgument `overwrite` must be a logical value."
+      "Argument `overwrite` must be a logical value."
     )
   }
+  method <- match.arg(method)
+  start <- match.arg(start)
   ids <- sort(
-    unique(data[, id])
+    unique(data[[id]])
   )
   if (length(ids) == 0L) {
     stop(
-      "\nNo IDs found in `data`."
+      "No IDs found in `data`."
     )
   }
-  if (is.null(ncores)) {
-    ncores <- 1L
-  } else {
-    ncores <- min(
-      as.integer(ncores),
-      parallel::detectCores(),
-      length(ids)
-    )
-  }
-  args <- list(
-    data = data,
-    observed = observed,
-    id = id,
-    time = time,
-    ct = ct,
-    center = center,
-    path = path,
-    prefix = prefix,
-    overwrite = overwrite,
-    mu_fixed = mu_fixed,
-    mu_free = mu_free,
-    mu_values = mu_values,
-    mu_lbound = mu_lbound,
-    mu_ubound = mu_ubound,
-    alpha_fixed = alpha_fixed,
-    alpha_free = alpha_free,
-    alpha_values = alpha_values,
-    alpha_lbound = alpha_lbound,
-    alpha_ubound = alpha_ubound,
-    beta_fixed = beta_fixed,
-    beta_free = beta_free,
-    beta_values = beta_values,
-    beta_lbound = beta_lbound,
-    beta_ubound = beta_ubound,
-    psi_diag = psi_diag,
-    psi_fixed = psi_fixed,
-    psi_d_free = psi_d_free,
-    psi_d_values = psi_d_values,
-    psi_d_lbound = psi_d_lbound,
-    psi_d_ubound = psi_d_ubound,
-    psi_d_equal = psi_d_equal,
-    psi_l_free = psi_l_free,
-    psi_l_values = psi_l_values,
-    psi_l_lbound = psi_l_lbound,
-    psi_l_ubound = psi_l_ubound,
-    nu_fixed = nu_fixed,
-    nu_free = nu_free,
-    nu_values = nu_values,
-    nu_lbound = nu_lbound,
-    nu_ubound = nu_ubound,
-    theta_diag = theta_diag,
-    theta_fixed = theta_fixed,
-    theta_d_free = theta_d_free,
-    theta_d_values = theta_d_values,
-    theta_d_lbound = theta_d_lbound,
-    theta_d_ubound = theta_d_ubound,
-    theta_d_equal = theta_d_equal,
-    theta_l_free = theta_l_free,
-    theta_l_values = theta_l_values,
-    theta_l_lbound = theta_l_lbound,
-    theta_l_ubound = theta_l_ubound,
-    mu0_fixed = mu0_fixed,
-    mu0_func = mu0_func,
-    mu0_free = mu0_free,
-    mu0_values = mu0_values,
-    mu0_lbound = mu0_lbound,
-    mu0_ubound = mu0_ubound,
-    sigma0_fixed = sigma0_fixed,
-    sigma0_func = sigma0_func,
-    sigma0_diag = sigma0_diag,
-    sigma0_d_free = sigma0_d_free,
-    sigma0_d_values = sigma0_d_values,
-    sigma0_d_lbound = sigma0_d_lbound,
-    sigma0_d_ubound = sigma0_d_ubound,
-    sigma0_d_equal = sigma0_d_equal,
-    sigma0_l_free = sigma0_l_free,
-    sigma0_l_values = sigma0_l_values,
-    sigma0_l_lbound = sigma0_l_lbound,
-    sigma0_l_ubound = sigma0_l_ubound,
-    robust = robust,
-    seed = seed,
-    tries_explore = tries_explore,
-    tries_local = tries_local,
-    max_attempts = max_attempts,
-    silent = silent,
-    ncores = ncores
+  ncores <- .FitVARMxIDNCores(
+    ncores = ncores,
+    n = length(ids)
   )
-  threads <- OpenMx::mxOption(
-    key = "Number of Threads"
+  args <- mget(
+    x = names(formals())
   )
-  on.exit(
-    OpenMx::mxOption(
-      key = "Number of Threads",
-      value = threads
-    ),
-    add = TRUE
-  )
+  # the arguments of .FitVARMxID for one id (serial within the id)
+  args_id <- args[
+    names(formals(.FitVARMxID))
+  ]
+  args_id["ncores"] <- list(NULL)
   foo <- function(i) {
     outfile <- file.path(
       path,
@@ -355,83 +277,13 @@ FitVARMxIDSave <- function(data,
     tryCatch(
       expr = {
         if (overwrite || !file.exists(outfile)) {
-          out <- .FitVARMxID(
-            data = data[
-              which(data[, id] == i), ,
-              drop = FALSE
-            ],
-            observed = observed,
-            id = id,
-            time = time,
-            ct = ct,
-            center = center,
-            mu_fixed = mu_fixed,
-            mu_free = mu_free,
-            mu_values = mu_values,
-            mu_lbound = mu_lbound,
-            mu_ubound = mu_ubound,
-            alpha_fixed = alpha_fixed,
-            alpha_free = alpha_free,
-            alpha_values = alpha_values,
-            alpha_lbound = alpha_lbound,
-            alpha_ubound = alpha_ubound,
-            beta_fixed = beta_fixed,
-            beta_free = beta_free,
-            beta_values = beta_values,
-            beta_lbound = beta_lbound,
-            beta_ubound = beta_ubound,
-            psi_diag = psi_diag,
-            psi_fixed = psi_fixed,
-            psi_d_free = psi_d_free,
-            psi_d_values = psi_d_values,
-            psi_d_lbound = psi_d_lbound,
-            psi_d_ubound = psi_d_ubound,
-            psi_d_equal = psi_d_equal,
-            psi_l_free = psi_l_free,
-            psi_l_values = psi_l_values,
-            psi_l_lbound = psi_l_lbound,
-            psi_l_ubound = psi_l_ubound,
-            nu_fixed = nu_fixed,
-            nu_free = nu_free,
-            nu_values = nu_values,
-            nu_lbound = nu_lbound,
-            nu_ubound = nu_ubound,
-            theta_diag = theta_diag,
-            theta_fixed = theta_fixed,
-            theta_d_free = theta_d_free,
-            theta_d_values = theta_d_values,
-            theta_d_lbound = theta_d_lbound,
-            theta_d_ubound = theta_d_ubound,
-            theta_d_equal = theta_d_equal,
-            theta_l_free = theta_l_free,
-            theta_l_values = theta_l_values,
-            theta_l_lbound = theta_l_lbound,
-            theta_l_ubound = theta_l_ubound,
-            mu0_fixed = mu0_fixed,
-            mu0_func = mu0_func,
-            mu0_free = mu0_free,
-            mu0_values = mu0_values,
-            mu0_lbound = mu0_lbound,
-            mu0_ubound = mu0_ubound,
-            sigma0_fixed = sigma0_fixed,
-            sigma0_func = sigma0_func,
-            sigma0_diag = sigma0_diag,
-            sigma0_d_free = sigma0_d_free,
-            sigma0_d_values = sigma0_d_values,
-            sigma0_d_lbound = sigma0_d_lbound,
-            sigma0_d_ubound = sigma0_d_ubound,
-            sigma0_d_equal = sigma0_d_equal,
-            sigma0_l_free = sigma0_l_free,
-            sigma0_l_values = sigma0_l_values,
-            sigma0_l_lbound = sigma0_l_lbound,
-            sigma0_l_ubound = sigma0_l_ubound,
-            robust = robust,
-            seed = seed,
-            tries_explore = tries_explore,
-            tries_local = tries_local,
-            max_attempts = max_attempts,
-            silent = silent,
-            ncores = NULL
+          args_id$data <- data[
+            which(data[[id]] == i), ,
+            drop = FALSE
+          ]
+          out <- do.call(
+            what = .FitVARMxID,
+            args = args_id
           )
           saveRDS(
             object = out,
@@ -472,63 +324,11 @@ FitVARMxIDSave <- function(data,
       }
     )
   }
-  fork <- FALSE
-  if (ncores > 1) {
-    # nocov start
-    OpenMx::mxOption(
-      key = "Number of Threads",
-      value = 1
-    )
-    os_type <- Sys.info()["sysname"]
-    if (os_type == "Darwin") {
-      fork <- TRUE
-    } else if (os_type == "Linux") {
-      fork <- TRUE
-    } else {
-      fork <- FALSE
-    }
-    # nocov end
-  }
-  if (ncores > 1) {
-    # nocov start
-    if (isTRUE(fork)) {
-      if (!is.null(seed)) {
-        set.seed(seed)
-      }
-      fit <- parallel::mclapply(
-        X = ids,
-        FUN = foo,
-        mc.cores = ncores
-      )
-    } else {
-      cl <- parallel::makeCluster(ncores)
-      parallel::clusterEvalQ(
-        cl = cl,
-        library(OpenMx)
-      )
-      if (!is.null(seed)) {
-        parallel::clusterSetRNGStream(
-          cl = cl,
-          iseed = seed
-        )
-      }
-      on.exit(
-        parallel::stopCluster(cl = cl),
-        add = TRUE
-      )
-      fit <- parallel::parLapply(
-        cl = cl,
-        X = ids,
-        fun = foo
-      )
-    }
-    # nocov end
-  } else {
-    fit <- lapply(
-      X = ids,
-      FUN = foo
-    )
-  }
+  fit <- .FitVARMxIDApply(
+    x = ids,
+    fun = foo,
+    ncores = ncores
+  )
   fit <- fit[
     !sapply(
       X = fit,
@@ -537,7 +337,7 @@ FitVARMxIDSave <- function(data,
   ]
   if (length(fit) == 0L) {
     stop(
-      "\nNo individual fits completed successfully. ",
+      "No individual fits completed successfully. ",
       "See error files in `path`."
     )
   }
@@ -595,11 +395,30 @@ FitVARMxIDSave <- function(data,
   } else {
     robust_out <- NULL
   }
+  fitting <- do.call(
+    what = "rbind",
+    args = lapply(
+      X = fit,
+      FUN = function(x) {
+        x$fitting
+      }
+    )
+  )
   id_names <- names(output)
   model <- model[id_names]
   converged <- converged[id_names]
   if (!is.null(robust_out)) {
     robust_out <- robust_out[id_names]
+  }
+  if (!is.null(fitting)) {
+    fitting <- fitting[
+      match(
+        x = id_names,
+        table = as.character(fitting$id)
+      ), ,
+      drop = FALSE
+    ]
+    rownames(fitting) <- NULL
   }
   if (!silent) {
     cat(
@@ -617,7 +436,8 @@ FitVARMxIDSave <- function(data,
     model = model,
     output = output,
     converged = converged,
-    robust = robust_out
+    robust = robust_out,
+    fitting = fitting
   )
   class(out) <- c(
     "varmxid",

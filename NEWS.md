@@ -1,3 +1,34 @@
+# fitVARMxID 1.0.6.9003
+
+## Minor
+
+* New argument `start` in `FitVARMxID()` and `FitVARMxIDSave()`. With `start = "data"` (the new default), each id starts from estimates computed from its own data (least squares for `beta`, `alpha`, and `psi`; person means for `mu`; corrected Yule-Walker estimates when `theta` is estimated; the implied drift and diffusion matrices when `ct = TRUE`), and the fit starts with `mxRun()`, followed only if needed by a short `mxTryHard()` and the rescue passes. Fits are faster and reach the same optimum. `start = "default"` gives the earlier starting values and passes. Values given in `*_values` are never replaced.
+* New argument `method` in `FitVARMxID()` and `FitVARMxIDSave()`. `method = "ols"` estimates the discrete-time model without measurement error in closed form (least squares, or iterated feasible GLS when elements of `beta` are fixed), which is maximum likelihood conditional on the first observation, with model-based and robust (sandwich) sampling covariance matrices. `coef()`, `vcov()`, `confint()`, `summary()`, and `plot()` work as with `method = "ml"` (the default).
+* The fitted object has a new element `fitting`: for each id, the fitting pass that ended the fit and the time in seconds.
+
+# fitVARMxID 1.0.6.9002
+
+## Patch
+
+* Internal: one dispatcher for serial, forked, and PSOCK parallel fitting replaces the duplicated branches; each id's fitting passes (first fit, two rescue passes, robust covariance matrix) run in one worker, so a slow id no longer holds up the other ids between passes. Results are unchanged.
+* Tests: the LDL, Softplus, dispatcher, and model-building tests also run on CRAN.
+
+# fitVARMxID 1.0.6.9001
+
+## Patch
+
+* Documentation: the README, the vignettes, and the description cite OpenMx with the current keys of the reference library (`Neale-Hunter-Pritikin-etal-2016`, `Hunter-2018`); the old keys left these references out.
+* Bug fix: with `robust = TRUE`, `vcov()`, `confint()`, and `plot()` paired the robust covariance matrices with the converged fits by position, so one id that did not converge shifted the robust standard errors of every later id. They are now paired by id.
+* An error while fitting one id (for example, a fit that is not finite at the start values) no longer stops the whole call: that id is reported as not converged and the other ids are fitted.
+* `vcov()` with `robust = TRUE` returns an `NA` matrix with a warning for an id whose robust covariance matrix cannot be computed.
+* `coef()` and `vcov()` stop with an informative error when no id converged.
+* Parameters are selected by exact name: `mu = TRUE` no longer selects `mu0`. The initial conditions `mu0` and `sigma0` are not reported.
+* `seed` gives the same fits for any `ncores`: each id sets the seed before each of its fitting passes. The caller's random number stream is restored on exit.
+* Fixed the parallel branches for Windows (PSOCK clusters) in `vcov()` and `confint()`.
+* `ncores` is capped at the cores the R process may use (its CPU affinity, for example a SLURM allocation), not all the cores of the machine, so parallel fitting does not oversubscribe a cluster allocation.
+* Silent fits (`silent = TRUE`) no longer print OpenMx progress.
+* Declared `graphics`, `parallel`, and `utils` in `Imports`.
+
 # fitVARMxID 1.0.6
 
 ## Patch

@@ -72,6 +72,8 @@ FitVARMxID(
   sigma0_l_lbound = NULL,
   sigma0_l_ubound = NULL,
   robust = FALSE,
+  method = c("ml", "ols"),
+  start = c("data", "default"),
   seed = NULL,
   tries_explore = 100,
   tries_local = 100,
@@ -305,7 +307,10 @@ If \code{mu0_fixed = TRUE} and \code{mu0_func = TRUE},
 \code{mu0} is fixed to the implied stable mean vector.
 If \code{mu0_fixed = TRUE} and \code{mu0_values = NULL},
 \code{mu0} is fixed to a zero vector.
-If \code{FALSE}, \code{mu0} is estimated.}
+If \code{FALSE}, \code{mu0} is estimated.
+With one time series per id, a free \code{mu0} is weakly identified;
+\code{mu0} is an initial condition and is not reported by
+\code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, or \code{plot()}.}
 
 \item{mu0_func}{Logical.
 If \code{TRUE} and \code{mu0_fixed = TRUE},
@@ -333,7 +338,10 @@ is fixed using \code{sigma0_d_values} and \code{sigma0_l_values}.
 If \code{sigma0_fixed = TRUE} and \code{sigma0_func = TRUE},
 \code{sigma0} is fixed to the implied stable covariance matrix.
 If \code{sigma0_fixed = TRUE} and \code{sigma0_d_values = NULL},
-\code{sigma0} is fixed to a diffused matrix.}
+\code{sigma0} is fixed to a diffused matrix.
+With one time series per id, a free \code{sigma0} is weakly identified;
+\code{sigma0} is an initial condition and is not reported by
+\code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, or \code{plot()}.}
 
 \item{sigma0_func}{Logical.
 If \code{TRUE} and \code{sigma0_fixed = TRUE}, \code{sigma0} is fixed to
@@ -381,7 +389,72 @@ with upper bounds for \code{sigma0_l}.}
 \item{robust}{Logical.
 If \code{TRUE}, calculate robust (sandwich) sampling variance-covariance matrix.}
 
-\item{seed}{Random seed for reproducibility.}
+\item{method}{Character string.
+If \code{"ml"} (the default),
+fit the state space model by maximum likelihood
+with the Kalman filter in OpenMx.
+If \code{"ols"}, estimate the discrete-time model without measurement error
+in closed form:
+the least squares regression of \eqn{\mathbf{y}_{t}}
+on \eqn{\mathbf{y}_{t - 1}}
+(iterated feasible generalized least squares
+when elements of \code{beta} are fixed),
+which is maximum likelihood conditional on the first observation.
+Only pairs of rows \eqn{t} and \eqn{t - 1}
+complete on every observed variable are used;
+with missing data, \code{method = "ml"}, which uses partially observed rows,
+is recommended.
+\code{method = "ols"} supports \code{ct = FALSE}, \code{theta_fixed = TRUE}
+with \code{theta_d_values = NULL}, \code{nu_fixed = TRUE},
+\code{mu} or \code{alpha} free or fixed as a whole,
+free or fixed elements of \code{beta},
+and a free \code{psi} (full or diagonal);
+other options stop with an error.
+The sampling covariance matrix is the inverse of the conditional
+information matrix (the delta method for \code{mu});
+with \code{robust = TRUE} or \code{vcov(robust = TRUE)},
+the heteroskedasticity-consistent sandwich.
+An \code{id} is reported as not converged
+when it has fewer than \eqn{k + 2} pairs of complete rows.
+A \code{beta} estimate that is not stable is reported with a warning.
+The -2 log-likelihood (\verb{-2LL}) is conditional
+and not comparable with that of \code{method = "ml"}.
+\code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, and \code{plot()}
+work as with \code{method = "ml"}.}
+
+\item{start}{Character string.
+Starting values of the free parameters
+whose values (\verb{*_values}) are \code{NULL}.
+If \code{"data"} (the default),
+each \code{id} starts from estimates computed from its own data:
+the least squares regression of \eqn{\mathbf{y}_{t}}
+on \eqn{\mathbf{y}_{t - 1}} over pairs of complete rows
+for \code{beta}, \code{alpha}, and \code{psi},
+the person means for \code{mu},
+corrected Yule-Walker estimates when \code{theta} is estimated,
+and, when \code{ct = TRUE}, the drift matrix and diffusion matrix
+implied by these estimates and the mean time interval.
+Starting values are projected to the stable region
+and kept inside the bounds.
+An \code{id} with fewer than \eqn{k + 2} pairs of complete rows,
+where \eqn{k} is the number of observed variables,
+uses the default starting values.
+The fit starts with \code{\link[OpenMx:mxRun]{OpenMx::mxRun()}},
+followed, only if needed, by a short \code{\link[OpenMx:mxTryHard]{OpenMx::mxTryHard()}}
+and the rescue passes
+(controlled by \code{tries_explore}, \code{tries_local}, and \code{max_attempts}).
+If \code{"default"},
+every \code{id} starts from the same default values
+(see the \verb{*_values} arguments)
+and the fit starts with \code{\link[OpenMx:mxTryHard]{OpenMx::mxTryHard()}},
+as in fitVARMxID 1.0.6 and earlier.
+Values given in \verb{*_values} are never replaced.}
+
+\item{seed}{Random seed for reproducibility.
+Each id sets the seed before each of its fitting passes,
+so the fit of an id does not depend on \code{ncores}
+or on the other ids in \code{data}.
+The caller's random number stream is restored on exit.}
 
 \item{tries_explore}{Integer.
 Number of extra tries for the wide exploration phase.}
@@ -397,7 +470,19 @@ after the first Hessian computation fails the criteria.}
 If \code{TRUE}, suppresses messages during the model fitting stage.}
 
 \item{ncores}{Positive integer.
-Number of cores to use.}
+Number of cores to use.
+Ids are fitted in parallel, one id per worker.
+\code{ncores} is capped at the number of ids
+and at the number of cores this R process may use
+(its CPU affinity, for example a SLURM or cgroup allocation,
+where available; otherwise all detected cores),
+so that workers do not oversubscribe the allocation.
+With \code{ncores > 1}, OpenMx uses one thread per worker.
+To avoid nested threading on a cluster,
+also set \code{OMP_NUM_THREADS=1} and \code{OPENBLAS_NUM_THREADS=1}
+(or the variable of your BLAS) before starting R.
+Parallel fitting uses forking on Linux and macOS
+and a socket cluster on Windows.}
 }
 \value{
 Returns an object of class \code{varmxid} which is
@@ -407,11 +492,21 @@ a list with the following elements:
 \item{args}{List of function arguments.}
 \item{fun}{Function used ("FitVARMxID").}
 \item{model}{A list of generated OpenMx models.}
-\item{output}{A list of fitted OpenMx models.}
+\item{output}{A list of fitted OpenMx models
+(\code{method = "ml"}), or a list per \code{id}
+with the estimates (\code{coef}), the sampling covariance matrices
+(\code{vcov}, \code{vcov_robust}), the conditional -2 log-likelihood
+(\code{m2ll}), the number of pairs of complete rows (\code{n}),
+and whether \code{beta} is stable (\code{stable}) (\code{method = "ols"}).}
 \item{converged}{A logical vector indicating converged cases.}
 \item{robust}{A list of output from \code{\link[OpenMx:imxRobustSE]{OpenMx::imxRobustSE()}}
 with argument \code{details = TRUE} for each \code{id}
 if \code{robust = TRUE}.}
+\item{fitting}{A data frame with one row per \code{id}:
+\code{step}, the fitting pass that ended the fit
+(\code{"run"}, \code{"tryhard"}, \code{"rescue1"}, or \code{"rescue2"};
+see \code{start}; \code{"ols"} for \code{method = "ols"}),
+and \code{seconds}, the time spent fitting the \code{id}.}
 }
 }
 \description{

@@ -4,17 +4,10 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
     set.seed(42)
     testthat::test_that(
       paste(text, "LDL reconstructs the input matrix"),
       {
-        testthat::skip_on_cran()
         a <- matrix(
           data = rnorm(16),
           nrow = 4,
@@ -36,7 +29,6 @@ lapply(
     testthat::test_that(
       paste(text, "LDL diagonal entries are positive"),
       {
-        testthat::skip_on_cran()
         a <- matrix(rnorm(25), 5, 5)
         x <- crossprod(a) + diag(1e-6, 5)
         out <- LDL(x)

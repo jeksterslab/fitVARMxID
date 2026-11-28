@@ -1,0 +1,155 @@
+## ---- LDL
+x <- crossprod(matrix(rnorm(16), 4, 4)) + diag(1e-6, 4)
+ldl <- LDL(x = x)
+InvLDL(s_l = ldl$s_l, uc_d = ldl$uc_d)
+## ---- Softplus
+y <- Softplus(x = c(-5, 0, 5))
+InvSoftplus(x = y)
+## ---- FitVARMxID
+n <- 5
+time <- 100
+p <- 2
+alpha <- rep(x = 0, times = p)
+beta <- 0.50 * diag(p)
+psi <- 0.001 * diag(p)
+psi_l <- t(chol(psi))
+mu0 <- simStateSpace::SSMMeanEta(beta = beta, alpha = alpha)
+sigma0 <- simStateSpace::SSMCovEta(beta = beta, psi = psi)
+sigma0_l <- t(chol(sigma0))
+sim <- simStateSpace::SimSSMVARFixed(
+  n = n,
+  time = time,
+  mu0 = mu0,
+  sigma0_l = sigma0_l,
+  alpha = alpha,
+  beta = beta,
+  psi_l = psi_l
+)
+data <- as.data.frame(sim)
+grDevices::pdf(file = NULL)
+# DT, center = TRUE
+fit <- FitVARMxID(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  center = TRUE,
+  seed = 42,
+  silent = TRUE,
+  ncores = 1
+)
+print(fit)
+summary(fit)
+coef(fit)
+vcov(fit)
+converged(fit)
+confint(fit)
+plot(fit)
+# DT, center = FALSE, robust standard errors
+fit <- FitVARMxID(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  center = FALSE,
+  robust = TRUE,
+  seed = 42,
+  silent = TRUE,
+  ncores = 1
+)
+summary(fit)
+coef(fit)
+vcov(fit)
+converged(fit)
+confint(fit)
+# DT, start = "default", two workers
+fit <- FitVARMxID(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  start = "default",
+  seed = 42,
+  silent = TRUE,
+  ncores = 2
+)
+summary(fit)
+vcov(fit)
+# DT, method = "ols"
+fit <- FitVARMxID(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  method = "ols",
+  seed = 42,
+  silent = TRUE,
+  ncores = 1
+)
+summary(fit)
+coef(fit)
+vcov(fit)
+confint(fit)
+# CT, center = TRUE
+fit <- FitVARMxID(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  time = "time",
+  ct = TRUE,
+  center = TRUE,
+  seed = 42,
+  silent = TRUE,
+  ncores = 1
+)
+summary(fit)
+coef(fit)
+vcov(fit)
+confint(fit)
+# DT, measurement error
+fit <- FitVARMxID(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  theta_fixed = FALSE,
+  seed = 42,
+  silent = TRUE,
+  ncores = 1
+)
+summary(fit)
+vcov(fit)
+grDevices::dev.off()
+## ---- FitVARMxIDSave
+n <- 5
+time <- 100
+p <- 2
+alpha <- rep(x = 0, times = p)
+beta <- 0.50 * diag(p)
+psi <- 0.001 * diag(p)
+psi_l <- t(chol(psi))
+mu0 <- simStateSpace::SSMMeanEta(beta = beta, alpha = alpha)
+sigma0 <- simStateSpace::SSMCovEta(beta = beta, psi = psi)
+sigma0_l <- t(chol(sigma0))
+sim <- simStateSpace::SimSSMVARFixed(
+  n = n,
+  time = time,
+  mu0 = mu0,
+  sigma0_l = sigma0_l,
+  alpha = alpha,
+  beta = beta,
+  psi_l = psi_l
+)
+data <- as.data.frame(sim)
+path <- tempfile()
+dir.create(path)
+fit <- FitVARMxIDSave(
+  data = data,
+  observed = paste0("y", seq_len(p)),
+  id = "id",
+  center = TRUE,
+  path = path,
+  prefix = "ref",
+  seed = 42,
+  silent = TRUE,
+  ncores = 1
+)
+summary(fit)
+coef(fit)
+vcov(fit)
+converged(fit)

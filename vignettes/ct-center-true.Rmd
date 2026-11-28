@@ -1,13 +1,13 @@
 ---
 title: "Continuous-Time Vector Autoregressive Model (center = TRUE)"
 author: "Ivan Jacob Agaloos Pesigan"
-date: "2026-09-05"
+date: "2026-11-28"
 bibliography: "vignettes.bib"
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
 nocite: |
   @RCoreTeam-2026
-  @Neale-Hunter-Pritikin-etal-2015
-  @Hunter-2017
+  @Neale-Hunter-Pritikin-etal-2016
+  @Hunter-2018
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -314,9 +314,9 @@ summary(
 #>   mu[1,1]   mu[2,1]   mu[3,1] beta[1,1] beta[2,1] beta[3,1] beta[1,2] beta[2,2] 
 #>    2.5623    5.7117    4.7566   -0.4118    0.7893   -0.4533   -0.0064   -0.5344 
 #> beta[3,2] beta[1,3] beta[2,3] beta[3,3]  psi[1,1]  psi[2,1]  psi[3,1]  psi[2,2] 
-#>    0.7514   -0.0148   -0.0200   -0.7402    0.1007    0.0003   -0.0002    0.0993 
+#>    0.7514   -0.0148   -0.0200   -0.7402    0.1010    0.0001   -0.0002    0.0993 
 #>  psi[3,2]  psi[3,3] 
-#>    0.0003    0.1003
+#>    0.0004    0.1001
 ```
 
 ## References

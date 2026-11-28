@@ -1,32 +1,31 @@
 fitVARMxID
 ================
 Ivan Jacob Agaloos Pesigan
-2026-09-05
+2026-11-28
 
 <!-- README.md is generated from .setup/readme/README.Rmd. Please edit that file -->
 
 <!-- badges: start -->
-
-[![CRAN
-Status](https://www.r-pkg.org/badges/version/fitVARMxID)](https://cran.r-project.org/package=fitVARMxID)
-[![R-Universe
-Status](https://jeksterslab.r-universe.dev/badges/fitVARMxID)](https://jeksterslab.r-universe.dev)
-[![Make
-Project](https://github.com/jeksterslab/fitVARMxID/actions/workflows/make.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/make.yml)
-[![R-CMD-check-standard](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-standard.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-standard.yml)
-[![R-CMD-check-oldrel](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-oldrel.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-oldrel.yml)
-[![R Package Test
-Coverage](https://github.com/jeksterslab/fitVARMxID/actions/workflows/test-coverage.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/test-coverage.yml)
-[![Lint R
-Package](https://github.com/jeksterslab/fitVARMxID/actions/workflows/lint.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/lint.yml)
-[![Package Website (GitHub
-Pages)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/pkgdown-gh-pages.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/pkgdown-gh-pages.yml)
-[![Compile
-LaTeX](https://github.com/jeksterslab/fitVARMxID/actions/workflows/latex.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/latex.yml)
-[![Shell
-Check](https://github.com/jeksterslab/fitVARMxID/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/shellcheck.yml)
+[![CRAN Status](https://www.r-pkg.org/badges/version/fitVARMxID)](https://cran.r-project.org/package=fitVARMxID)
+[![R-Universe Status](https://jeksterslab.r-universe.dev/badges/fitVARMxID)](https://jeksterslab.r-universe.dev)
 [![pages-build-deployment](https://github.com/jeksterslab/fitVARMxID/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/pages/pages-build-deployment)
 [![codecov](https://codecov.io/gh/jeksterslab/fitVARMxID/branch/main/graph/badge.svg?token=KVLUET3DJ6)](https://codecov.io/gh/jeksterslab/fitVARMxID)
+[![Make Project (make all)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/make-all.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/make-all.yml)
+[![Make Project](https://github.com/jeksterslab/fitVARMxID/actions/workflows/make.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/make.yml)
+[![R-CMD-check-full](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-full.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-full.yml)
+[![R-CMD-check-oldrel](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-oldrel.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-oldrel.yml)
+[![R-CMD-check-standard](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-standard.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/check-standard.yml)
+[![Compile LaTeX](https://github.com/jeksterslab/fitVARMxID/actions/workflows/latex.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/latex.yml)
+[![Lint R Package](https://github.com/jeksterslab/fitVARMxID/actions/workflows/lint.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/lint.yml)
+[![Non-ASCII Check](https://github.com/jeksterslab/fitVARMxID/actions/workflows/non-ascii-check.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/non-ascii-check.yml)
+[![Package Website (GitHub Pages)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/pkgdown-gh-pages.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/pkgdown-gh-pages.yml)
+[![rhub 1 (essential)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-1-essential.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-1-essential.yml)
+[![rhub 2 (memory)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-2-memory.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-2-memory.yml)
+[![rhub 3 (numerics), review only](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-3-numerics.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-3-numerics.yml)
+[![rhub 4 (compilers), review only](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-4-compilers.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/rhub-4-compilers.yml)
+[![Shell Check](https://github.com/jeksterslab/fitVARMxID/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/shellcheck.yml)
+[![Source Code](https://github.com/jeksterslab/fitVARMxID/actions/workflows/source.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/source.yml)
+[![R Package Test Coverage](https://github.com/jeksterslab/fitVARMxID/actions/workflows/test-coverage.yml/badge.svg)](https://github.com/jeksterslab/fitVARMxID/actions/workflows/test-coverage.yml)
 <!-- badges: end -->
 
 ## Description
@@ -59,6 +58,25 @@ documentation.
 
 <div id="refs" class="references csl-bib-body hanging-indent"
 data-entry-spacing="0" data-line-spacing="2">
+
+<div id="ref-Hunter-2018" class="csl-entry">
+
+Hunter, M. D. (2018). State space modeling in an open source, modular,
+structural equation modeling environment. *Structural Equation Modeling:
+A Multidisciplinary Journal*, *25*(2), 307–324.
+<https://doi.org/10.1080/10705511.2017.1369354>
+
+</div>
+
+<div id="ref-Neale-Hunter-Pritikin-etal-2016" class="csl-entry">
+
+Neale, M. C., Hunter, M. D., Pritikin, J. N., Zahery, M., Brick, T. R.,
+Kirkpatrick, R. M., Estabrook, R., Bates, T. C., Maes, H. H., & Boker,
+S. M. (2016). OpenMx 2.0: Extended structural equation and statistical
+modeling. *Psychometrika*, *81*(2), 535–549.
+<https://doi.org/10.1007/s11336-014-9435-8>
+
+</div>
 
 <div id="ref-RCoreTeam-2026" class="csl-entry">
 

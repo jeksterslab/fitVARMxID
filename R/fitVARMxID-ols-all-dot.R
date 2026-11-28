@@ -1,0 +1,101 @@
+.FitVARMxIDOLSAll <- function(model,
+                              observed,
+                              center,
+                              psi_diag,
+                              robust,
+                              ncores) {
+  # method = "ols" for every id;
+  # the same structure as .FitVARMxID() returns for method = "ml",
+  # with one list per id in `fit` (see .FitVARMxIDOLS)
+  parnames <- rownames(
+    OpenMx::mxEvalByName(
+      name = "parameter_vec",
+      model = model[[1L]],
+      compute = TRUE
+    )
+  )
+  fit <- .FitVARMxIDApply(
+    x = model,
+    fun = function(x) {
+      time0 <- proc.time()[["elapsed"]]
+      out <- .FitVARMxIDOLS(
+        model = x,
+        observed = observed,
+        center = center,
+        psi_diag = psi_diag,
+        parnames = parnames
+      )
+      out$seconds <- proc.time()[["elapsed"]] - time0
+      out
+    },
+    ncores = ncores
+  )
+  model_names <- names(model)
+  names(fit) <- model_names
+  converged <- vapply(
+    X = fit,
+    FUN = function(x) {
+      isTRUE(x$converged)
+    },
+    FUN.VALUE = logical(1)
+  )
+  unstable <- vapply(
+    X = fit,
+    FUN = function(x) {
+      isFALSE(x$stable)
+    },
+    FUN.VALUE = logical(1)
+  )
+  if (any(unstable)) {
+    warning(
+      "The `method = \"ols\"` estimate of `beta` is not stable ",
+      "(an eigenvalue of modulus 1 or more) for the following ids: ",
+      paste(
+        model_names[unstable],
+        collapse = ", "
+      ),
+      "."
+    )
+  }
+  fitting <- data.frame(
+    id = model_names,
+    step = ifelse(
+      test = converged,
+      yes = "ols",
+      no = NA_character_
+    ),
+    seconds = vapply(
+      X = fit,
+      FUN = function(x) {
+        x$seconds
+      },
+      FUN.VALUE = numeric(1)
+    ),
+    stringsAsFactors = FALSE
+  )
+  rownames(fitting) <- NULL
+  if (isTRUE(robust)) {
+    sandwich <- lapply(
+      X = fit,
+      FUN = function(x) {
+        list(
+          cov = x$vcov_robust,
+          SE = if (is.null(x$vcov_robust)) {
+            NULL
+          } else {
+            sqrt(diag(x$vcov_robust))
+          }
+        )
+      }
+    )
+  } else {
+    sandwich <- NULL
+  }
+  list(
+    model = model,
+    fit = fit,
+    converged = converged,
+    robust = sandwich,
+    fitting = fitting
+  )
+}

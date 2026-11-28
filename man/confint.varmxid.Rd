@@ -67,7 +67,8 @@ If \code{TRUE}, use robust (sandwich) sampling variance-covariance matrix.
 If \code{FALSE}, use normal theory sampling variance-covariance matrix.}
 
 \item{ncores}{Positive integer.
-Number of cores to use.}
+Number of cores to use,
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 
 \item{...}{additional arguments.}
 }

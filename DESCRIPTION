@@ -1,6 +1,6 @@
 Package: fitVARMxID
 Title: Fit the Vector Autoregressive Model for Multiple Individuals
-Version: 1.0.6
+Version: 1.0.6.9003
 Authors@R: 
     person(given = "Ivan Jacob Agaloos",
            family = "Pesigan",
@@ -19,10 +19,13 @@ Depends:
     R (>= 4.1.0),
     OpenMx (>= 2.22.10)
 Imports:
+    graphics,
+    parallel,
     stats,
+    utils,
     simStateSpace (>= 1.2.14)
 Suggests:
     knitr,
     rmarkdown,
     testthat
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1.9000

@@ -7,8 +7,8 @@ bibliography: "vignettes.bib"
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
 nocite: |
   @RCoreTeam-2026
-  @Neale-Hunter-Pritikin-etal-2015
-  @Hunter-2017
+  @Neale-Hunter-Pritikin-etal-2016
+  @Hunter-2018
 ---
 
 <!-- README.md is generated from .setup/readme/README.Rmd. Please edit that file -->
