@@ -281,18 +281,15 @@ The `FitVARMxID` function fits a DT-VAR model on each individual $`i`$.
 `#>     center = FALSE, ncores = parallel::detectCores())`\
 `#> `\
 `#> Convergence:`\
-`#> 95.0%`\
-`#> `\
-`#> Cases with the following IDs did not converge:`\
-`#> 22 38 47 59 80`\
+`#> 100.0%`\
 `#> `\
 `#> Means of the estimated paramaters per individual.`\
 `#> alpha[1,1] alpha[2,1] alpha[3,1]  beta[1,1]  beta[2,1]  beta[3,1]  beta[1,2] `\
-`#>     0.9547     0.9549     0.2696     0.7006     0.4981    -0.0981    -0.0023 `\
+`#>     0.9544     0.9524     0.2701     0.7001     0.4990    -0.0991    -0.0022 `\
 `#>  beta[2,2]  beta[3,2]  beta[1,3]  beta[2,3]  beta[3,3]   psi[1,1]   psi[2,1] `\
-`#>     0.6004     0.4035    -0.0052    -0.0028     0.4981     0.0998     0.0004 `\
+`#>     0.5998     0.4038    -0.0051    -0.0022     0.4982     0.0997     0.0004 `\
 `#>   psi[3,1]   psi[2,2]   psi[3,2]   psi[3,3] `\
-`#>    -0.0003     0.0991     0.0004     0.0994`
+`#>    -0.0003     0.0990     0.0005     0.0994`
 
 ## References
 

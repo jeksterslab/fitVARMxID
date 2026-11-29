@@ -499,8 +499,16 @@ FitVARMxID(
   followed, only if needed, by a short
   [`OpenMx::mxTryHard()`](https://rdrr.io/pkg/OpenMx/man/mxTryHard.html)
   and the rescue passes (controlled by `tries_explore`, `tries_local`,
-  and `max_attempts`). If `"default"`, every `id` starts from the same
-  default values (see the `*_values` arguments) and the fit starts with
+  and `max_attempts`). A fit that ends at a boundary solution skips the
+  rescue passes: a parameter sits at a bound that is not an allowed one
+  and that the rescue passes cannot widen, its gradient points out of
+  the admissible region, and the gradient of every other parameter is
+  below `1e-2`. With `ct = TRUE`, this is typically a drift diagonal at
+  its upper bound (`-1e-10`): the data look non-stationary. Such an `id`
+  is reported as not converged (`fitting$boundary` is `TRUE`); its
+  estimates are the constrained maximum, and its standard errors are not
+  valid. If `"default"`, every `id` starts from the same default values
+  (see the `*_values` arguments) and the fit starts with
   [`OpenMx::mxTryHard()`](https://rdrr.io/pkg/OpenMx/man/mxTryHard.html),
   as in fitVARMxID 1.0.6 and earlier. Values given in `*_values` are
   never replaced.
@@ -586,8 +594,13 @@ elements:
 
   A data frame with one row per `id`: `step`, the fitting pass that
   ended the fit (`"run"`, `"tryhard"`, `"rescue1"`, or `"rescue2"`; see
-  `start`; `"ols"` for `method = "ols"`), and `seconds`, the time spent
-  fitting the `id`.
+  `start`; `"ols"` for `method = "ols"`), `criterion`, the test that
+  accepted the fit (`"gradient"`: the largest absolute gradient is below
+  `1e-2`; `"newton"`: the improvement in `-2LL` that a Newton step would
+  still make is below `1e-4`; `NA` if the fit did not converge or for
+  `method = "ols"`), `boundary`, `TRUE` if the fit did not converge
+  because it ended at a boundary solution (see `start`), and `seconds`,
+  the time spent fitting the `id`.
 
 ## Details
 
@@ -725,21 +738,6 @@ fit <- FitVARMxID(
   id = "id",
   center = TRUE
 )
-#> Running DTVAR_ID5 with 9 parameters
-#> 
-#> Beginning initial fit attempt
-#> Running DTVAR_ID5 with 9 parameters
-#> 
-#>  Lowest minimum so far:  -832.354548089474
-#> 
-#> Solution found
-#> 
-
-
-#> 
-#>  Solution found!  Final fit=-832.35455 (started at -832.35455)  (1 attempt(s): 1 valid, 0 errors)
-#>  Start values from best fit:
-#> 0.299058961744909,0.034864410739933,-0.0801678506042913,0.465890733519465,-0.00111114582423205,0.00331563353597815,-0.166420223531025,-6.91180139719656,-7.08998363368585
 print(fit)
 #> Call:
 #> FitVARMxID(data = data, observed = paste0("y", seq_len(p)), id = "id", 
@@ -809,9 +807,9 @@ coef(fit)
 #> 
 #> $`5`
 #>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0011111458  0.0033156335  0.2990589617  0.0348644107 -0.0801678506 
+#> -0.0011103680  0.0033150458  0.2990589774  0.0348644291 -0.0801678505 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.4658907335  0.0009954764 -0.0001656674  0.0008606443 
+#>  0.4658907353  0.0009954764 -0.0001656674  0.0008606443 
 #> 
 vcov(fit)
 #> $`1`
@@ -904,25 +902,25 @@ vcov(fit)
 #> 
 #> $`5`
 #>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]
-#> mu[1,1]    2.115794e-05 -6.312459e-06 -9.374063e-07 -7.440324e-06  2.763478e-07
-#> mu[2,1]   -6.312459e-06  2.876531e-05  3.663401e-08  8.776120e-08 -8.394839e-07
-#> beta[1,1] -9.374063e-07  3.663401e-08  9.209095e-03 -1.527409e-03  1.910675e-03
-#> beta[2,1] -7.440324e-06  8.776120e-08 -1.527409e-03  8.067338e-03 -3.229868e-04
-#> beta[1,2]  2.763478e-07 -8.394839e-07  1.910675e-03 -3.229868e-04  9.374611e-03
-#> beta[2,2] -6.053305e-08 -7.853915e-06 -3.161440e-04  1.665038e-03 -1.546208e-03
-#> psi[1,1]  -1.800953e-10 -2.740547e-11 -6.111815e-08  1.081871e-08 -2.414599e-09
-#> psi[2,1]  -1.077875e-09 -4.446150e-10  1.333156e-08 -2.485810e-08 -2.722598e-08
-#> psi[2,2]   5.203632e-10  2.455664e-10 -7.391209e-10 -7.732057e-09  2.266096e-08
+#> mu[1,1]    2.115795e-05 -6.312472e-06 -9.188275e-07 -7.449681e-06  2.701806e-07
+#> mu[2,1]   -6.312472e-06  2.876534e-05  3.472107e-08  9.724068e-08 -8.259868e-07
+#> beta[1,1] -9.188275e-07  3.472107e-08  9.209112e-03 -1.527449e-03  1.910699e-03
+#> beta[2,1] -7.449681e-06  9.724068e-08 -1.527449e-03  8.067536e-03 -3.230960e-04
+#> beta[1,2]  2.701806e-07 -8.259868e-07  1.910699e-03 -3.230960e-04  9.374424e-03
+#> beta[2,2] -5.845216e-08 -7.868417e-06 -3.159824e-04  1.665046e-03 -1.546000e-03
+#> psi[1,1]  -1.656482e-10 -2.957205e-11 -6.106568e-08  1.078826e-08 -2.332543e-09
+#> psi[2,1]  -1.084749e-09 -4.363321e-10  1.330559e-08 -2.485749e-08 -2.714780e-08
+#> psi[2,2]   5.232117e-10  2.351659e-10 -6.298580e-10 -7.715171e-09  2.274270e-08
 #>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]
-#> mu[1,1]   -6.053305e-08 -1.800953e-10 -1.077875e-09  5.203632e-10
-#> mu[2,1]   -7.853915e-06 -2.740547e-11 -4.446150e-10  2.455664e-10
-#> beta[1,1] -3.161440e-04 -6.111815e-08  1.333156e-08 -7.391209e-10
-#> beta[2,1]  1.665038e-03  1.081871e-08 -2.485810e-08 -7.732057e-09
-#> beta[1,2] -1.546208e-03 -2.414599e-09 -2.722598e-08  2.266096e-08
-#> beta[2,2]  8.178181e-03  1.686564e-09  1.068242e-08 -8.223282e-08
-#> psi[1,1]   1.686564e-09  1.982450e-08 -3.299148e-09  5.501699e-10
-#> psi[2,1]   1.068242e-08 -3.299148e-09  8.842673e-09 -2.854382e-09
-#> psi[2,2]  -8.223282e-08  5.501699e-10 -2.854382e-09  1.481812e-08
+#> mu[1,1]   -5.845216e-08 -1.656482e-10 -1.084749e-09  5.232117e-10
+#> mu[2,1]   -7.868417e-06 -2.957205e-11 -4.363321e-10  2.351659e-10
+#> beta[1,1] -3.159824e-04 -6.106568e-08  1.330559e-08 -6.298580e-10
+#> beta[2,1]  1.665046e-03  1.078826e-08 -2.485749e-08 -7.715171e-09
+#> beta[1,2] -1.546000e-03 -2.332543e-09 -2.714780e-08  2.274270e-08
+#> beta[2,2]  8.178087e-03  1.633293e-09  1.088768e-08 -8.226833e-08
+#> psi[1,1]   1.633293e-09  1.982450e-08 -3.299128e-09  5.501885e-10
+#> psi[2,1]   1.088768e-08 -3.299128e-09  8.842608e-09 -2.854290e-09
+#> psi[2,2]  -8.226833e-08  5.501885e-10 -2.854290e-09  1.481804e-08
 #> 
 converged(fit)
 #>    1    2    3    4    5 
@@ -1018,24 +1016,24 @@ confint(fit)
 #> 
 #> $`5`
 #>                     est           se          z            p          2.5%
-#> mu[1,1]   -0.0011111458 4.599776e-03 -0.2415652 8.091171e-01 -0.0101265405
-#> mu[2,1]    0.0033156335 5.363330e-03  0.6182043 5.364407e-01 -0.0071963000
-#> beta[1,1]  0.2990589617 9.596403e-02  3.1163651 1.830954e-03  0.1109729171
-#> beta[2,1]  0.0348644107 8.981836e-02  0.3881657 6.978934e-01 -0.1411763427
-#> beta[1,2] -0.0801678506 9.682257e-02 -0.8279872 4.076778e-01 -0.2699366083
-#> beta[2,2]  0.4658907335 9.043329e-02  5.1517612 2.580515e-07  0.2886447337
-#> psi[1,1]   0.0009954764 1.407995e-04  7.0701705 1.547435e-12  0.0007195145
-#> psi[2,1]  -0.0001656674 9.403549e-05 -1.7617541 7.811085e-02 -0.0003499736
-#> psi[2,2]   0.0008606443 1.217297e-04  7.0701265 1.547925e-12  0.0006220585
+#> mu[1,1]   -0.0011103680 4.599777e-03 -0.2413961 8.092482e-01 -0.0101257647
+#> mu[2,1]    0.0033150458 5.363332e-03  0.6180944 5.365131e-01 -0.0071968927
+#> beta[1,1]  0.2990589774 9.596412e-02  3.1163625 1.830970e-03  0.1109727658
+#> beta[2,1]  0.0348644291 8.981946e-02  0.3881612 6.978968e-01 -0.1411784844
+#> beta[1,2] -0.0801678505 9.682161e-02 -0.8279954 4.076731e-01 -0.2699347206
+#> beta[2,2]  0.4658907353 9.043278e-02  5.1517907 2.580109e-07  0.2886457510
+#> psi[1,1]   0.0009954764 1.407995e-04  7.0701702 1.547438e-12  0.0007195145
+#> psi[2,1]  -0.0001656674 9.403514e-05 -1.7617606 7.810975e-02 -0.0003499729
+#> psi[2,2]   0.0008606443 1.217294e-04  7.0701455 1.547713e-12  0.0006220592
 #>                  97.5%
-#> mu[1,1]   7.904249e-03
-#> mu[2,1]   1.382757e-02
-#> beta[1,1] 4.871450e-01
-#> beta[2,1] 2.109052e-01
-#> beta[1,2] 1.096009e-01
-#> beta[2,2] 6.431367e-01
+#> mu[1,1]   7.905029e-03
+#> mu[2,1]   1.382698e-02
+#> beta[1,1] 4.871452e-01
+#> beta[2,1] 2.109073e-01
+#> beta[1,2] 1.095990e-01
+#> beta[2,2] 6.431357e-01
 #> psi[1,1]  1.271438e-03
-#> psi[2,1]  1.863876e-05
+#> psi[2,1]  1.863808e-05
 #> psi[2,2]  1.099230e-03
 #> 
 plot(fit)

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.6.9003</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,16 @@
       <small>Source: <a href="https://github.com/jeksterslab/fitVARMxID/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.0.7" id="fitvarmxid-107">fitVARMxID 1.0.7<a class="anchor" aria-label="anchor" href="#fitvarmxid-107"></a></h2>
+<div class="section level3">
+<h3 id="patch-1-0-7">Patch<a class="anchor" aria-label="anchor" href="#patch-1-0-7"></a></h3>
+<ul><li><p>A fit that ends at a boundary solution skips the two rescue passes, which cannot move it: an accepted status, a finite <code>-2LL</code>, the gradient of every parameter off its bounds below <code>1e-2</code>, and at least one parameter at a bound that is not an allowed one and that the rescue passes cannot widen (a bound they would move by less than the bound tolerance, a protected zero lower bound, or an excluded parameter), with its gradient pointing out of the admissible region. Bounds that the rescue passes can widen, such as bounds set by the user, still get the rescue passes. The typical case is a continuous-time drift diagonal at its upper bound (<code>-1e-10</code>): the data look non-stationary for that id. Such a fit is still reported as not converged; its estimates are the constrained maximum and its standard errors are not valid. New column <code>boundary</code> in the element <code>fitting</code>. Converged fits are unchanged.</p></li>
+<li><p><code><a href="../reference/FitVARMxID.html">FitVARMxID()</a></code>, <code><a href="../reference/FitVARMxIDSave.html">FitVARMxIDSave()</a></code>, and the <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> methods stop with a clear message when OpenMx is loaded but not attached (for example, <code><a href="../reference/FitVARMxID.html">fitVARMxID::FitVARMxID()</a></code> without <code><a href="https://github.com/jeksterslab/fitVARMxID" class="external-link">library(fitVARMxID)</a></code>): OpenMx evaluates the covariance algebras (<code><a href="https://rdrr.io/pkg/OpenMx/man/mxAlgebra.html" class="external-link">mxRobustLog()</a></code>) from the search path, so these calls failed later with <code>could not find function "mxRobustLog"</code>.</p></li>
+<li><p>The convergence check also accepts a fit whose largest absolute gradient is above <code>1e-2</code> when the improvement in <code>-2LL</code> that a Newton step would still make is below <code>1e-4</code> (mxHelper 0.0.4). Fits with a variable of near-zero variance no longer go through needless rescue passes and are no longer flagged as not converged at the optimum.</p></li>
+<li><p>The element <code>fitting</code> of the fitted object has a new column <code>criterion</code>: the test that accepted each fit (<code>"gradient"</code> or <code>"newton"</code>).</p></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.6.9003" id="fitvarmxid-1069003">fitVARMxID 1.0.6.9003<a class="anchor" aria-label="anchor" href="#fitvarmxid-1069003"></a></h2>
 <div class="section level3">
