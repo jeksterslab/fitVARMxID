@@ -68,6 +68,7 @@ summary.varmxid <- function(object,
                             digits = 4,
                             ncores = NULL,
                             ...) {
+  .CheckOpenMx()
   convergence <- converged.varmxid(
     object = object,
     prop = FALSE
@@ -228,6 +229,7 @@ coef.varmxid <- function(object,
                          theta = TRUE,
                          ncores = NULL,
                          ...) {
+  .CheckOpenMx()
   .CheckConverged(
     object = object
   )
@@ -315,6 +317,7 @@ vcov.varmxid <- function(object,
                          se = FALSE,
                          ncores = NULL,
                          ...) {
+  .CheckOpenMx()
   .CheckConverged(
     object = object
   )

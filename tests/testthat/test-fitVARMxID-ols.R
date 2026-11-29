@@ -78,6 +78,14 @@ lapply(
           fit$fitting$step,
           c("ols", "ols")
         )
+        testthat::expect_identical(
+          fit$fitting$criterion,
+          c(NA_character_, NA_character_)
+        )
+        testthat::expect_identical(
+          fit$fitting$boundary,
+          c(FALSE, FALSE)
+        )
       }
     )
     testthat::test_that(

@@ -15,12 +15,15 @@
   # a short local mxTryHard(), rescue 1, rescue 2.
   # start = "default": mxTryHard(), rescue 1, rescue 2.
   # Each pass runs only if the fit still needs rescue;
-  # step names the pass that ended the fit.
+  # step names the pass that ended the fit,
+  # criterion the test that accepted it,
+  # boundary whether it ended at a boundary solution.
   time0 <- proc.time()[["elapsed"]]
   needs_rescue <- function(x) {
     .MxHelperNeedsRescue(
       model = x,
       grad_tol = control$grad_tol,
+      nd_tol = control$nd_tol,
       ok_codes = control$ok_codes,
       require_finite_fit = control$require_finite_fit,
       hess_tol_abs = control$hess_tol_abs,
@@ -42,6 +45,7 @@
       tries_local = tries_local,
       max_attempts = max_attempts,
       grad_tol = control$grad_tol,
+      nd_tol = control$nd_tol,
       hess_tol_abs = control$hess_tol_abs,
       hess_tol_rel = control$hess_tol_rel,
       check_condition = control$check_condition,
@@ -68,6 +72,7 @@
       what = .MxHelperRun,
       seed = seed,
       grad_tol = control$grad_tol,
+      nd_tol = control$nd_tol,
       ok_codes = control$ok_codes,
       require_finite_fit = control$require_finite_fit,
       hess_tol_abs = control$hess_tol_abs,
@@ -109,14 +114,24 @@
       x = model
     )
   }
-  if (needs_rescue(fit)) {
+  boundary <- function(x) {
+    .FitVARMxIDBoundary(
+      x = x,
+      control = control,
+      allowed_bounds = allowed_bounds
+    )
+  }
+  # a boundary solution skips the rescue passes:
+  # more tries cannot move it
+  at_boundary <- needs_rescue(fit) && boundary(fit)
+  if (!at_boundary && needs_rescue(fit)) {
     step <- "rescue1"
     fit <- rescue(
       x = fit,
       relax_on_last = control$relax_on_last
     )
   }
-  if (needs_rescue(fit)) {
+  if (!at_boundary && needs_rescue(fit)) {
     step <- "rescue2"
     fit <- rescue(
       x = fit,
@@ -124,6 +139,21 @@
     )
   }
   converged <- inherits(fit, "MxModel") && !needs_rescue(fit)
+  at_boundary <- !converged && boundary(fit)
+  # the test that accepted the fit: "gradient" or "newton"
+  criterion <- NA_character_
+  if (converged) {
+    good_fit <- .MxHelperIsGoodFit(
+      x = fit,
+      grad_tol = control$grad_tol,
+      nd_tol = control$nd_tol,
+      ok_codes = control$ok_codes,
+      require_finite_fit = control$require_finite_fit
+    )
+    if (is.character(attr(x = good_fit, which = "criterion"))) {
+      criterion <- attr(x = good_fit, which = "criterion")
+    }
+  }
   if (isTRUE(robust)) {
     sandwich <- .RobustSE(
       model = fit
@@ -136,6 +166,8 @@
     converged = converged,
     sandwich = sandwich,
     step = step,
+    criterion = criterion,
+    boundary = at_boundary,
     seconds = proc.time()[["elapsed"]] - time0
   )
 }

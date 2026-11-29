@@ -1,3 +1,13 @@
+# fitVARMxID 1.0.7
+
+## Patch
+
+* A fit that ends at a boundary solution skips the two rescue passes, which cannot move it: an accepted status, a finite `-2LL`, the gradient of every parameter off its bounds below `1e-2`, and at least one parameter at a bound that is not an allowed one and that the rescue passes cannot widen (a bound they would move by less than the bound tolerance, a protected zero lower bound, or an excluded parameter), with its gradient pointing out of the admissible region. Bounds that the rescue passes can widen, such as bounds set by the user, still get the rescue passes. The typical case is a continuous-time drift diagonal at its upper bound (`-1e-10`): the data look non-stationary for that id. Such a fit is still reported as not converged; its estimates are the constrained maximum and its standard errors are not valid. New column `boundary` in the element `fitting`. Converged fits are unchanged.
+* `FitVARMxID()`, `FitVARMxIDSave()`, and the `summary()`, `coef()`, and `vcov()` methods stop with a clear message when OpenMx is loaded but not attached (for example, `fitVARMxID::FitVARMxID()` without `library(fitVARMxID)`): OpenMx evaluates the covariance algebras (`mxRobustLog()`) from the search path, so these calls failed later with `could not find function "mxRobustLog"`.
+
+* The convergence check also accepts a fit whose largest absolute gradient is above `1e-2` when the improvement in `-2LL` that a Newton step would still make is below `1e-4` (mxHelper 0.0.4). Fits with a variable of near-zero variance no longer go through needless rescue passes and are no longer flagged as not converged at the optimum.
+* The element `fitting` of the fitted object has a new column `criterion`: the test that accepted each fit (`"gradient"` or `"newton"`).
+
 # fitVARMxID 1.0.6.9003
 
 ## Minor

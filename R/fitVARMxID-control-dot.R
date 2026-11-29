@@ -3,6 +3,7 @@
   # and of the convergence check
   list(
     grad_tol = 1e-2,
+    nd_tol = 1e-4,
     hess_tol_abs = 1e-8,
     hess_tol_rel = 1e-10,
     check_condition = FALSE,

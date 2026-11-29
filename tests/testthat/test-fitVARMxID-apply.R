@@ -81,7 +81,11 @@ lapply(
         control <- fitVARMxID:::.FitVARMxIDControl()
         testthat::expect_length(
           control,
-          18L
+          19L
+        )
+        testthat::expect_identical(
+          control$nd_tol,
+          1e-4
         )
         testthat::expect_true(
           "relax_exclude" %in% names(control)
