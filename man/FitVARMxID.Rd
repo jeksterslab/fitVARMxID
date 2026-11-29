@@ -443,6 +443,17 @@ The fit starts with \code{\link[OpenMx:mxRun]{OpenMx::mxRun()}},
 followed, only if needed, by a short \code{\link[OpenMx:mxTryHard]{OpenMx::mxTryHard()}}
 and the rescue passes
 (controlled by \code{tries_explore}, \code{tries_local}, and \code{max_attempts}).
+A fit that ends at a boundary solution skips the rescue passes:
+a parameter sits at a bound that is not an allowed one
+and that the rescue passes cannot widen,
+its gradient points out of the admissible region,
+and the gradient of every other parameter is below \code{1e-2}.
+With \code{ct = TRUE}, this is typically a drift diagonal
+at its upper bound (\code{-1e-10}): the data look non-stationary.
+Such an \code{id} is reported as not converged
+(\code{fitting$boundary} is \code{TRUE});
+its estimates are the constrained maximum,
+and its standard errors are not valid.
 If \code{"default"},
 every \code{id} starts from the same default values
 (see the \verb{*_values} arguments)
@@ -506,6 +517,13 @@ if \code{robust = TRUE}.}
 \code{step}, the fitting pass that ended the fit
 (\code{"run"}, \code{"tryhard"}, \code{"rescue1"}, or \code{"rescue2"};
 see \code{start}; \code{"ols"} for \code{method = "ols"}),
+\code{criterion}, the test that accepted the fit
+(\code{"gradient"}: the largest absolute gradient is below
+\code{1e-2}; \code{"newton"}: the improvement in \verb{-2LL} that a Newton
+step would still make is below \code{1e-4};
+\code{NA} if the fit did not converge or for \code{method = "ols"}),
+\code{boundary}, \code{TRUE} if the fit did not converge because it
+ended at a boundary solution (see \code{start}),
 and \code{seconds}, the time spent fitting the \code{id}.}
 }
 }

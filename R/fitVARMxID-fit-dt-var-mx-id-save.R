@@ -38,7 +38,9 @@
 #'       with argument `details = TRUE` for each `id` if `robust = TRUE`;
 #'       otherwise `NULL`.}
 #'     \item{fitting}{A data frame with one row per `id`:
-#'       the fitting pass that ended the fit (`step`)
+#'       the fitting pass that ended the fit (`step`),
+#'       the test that accepted it (`criterion`),
+#'       whether it ended at a boundary solution (`boundary`),
 #'       and the time in seconds (`seconds`); see [FitVARMxID()].}
 #'   }
 #'   In addition, each individual fit is saved to disk as an \file{.Rds} file.
@@ -195,6 +197,7 @@ FitVARMxIDSave <- function(data,
                            max_attempts = 10,
                            silent = FALSE,
                            ncores = NULL) {
+  .CheckOpenMx()
   if (isTRUE(center)) {
     if (isFALSE(mu_fixed) && isFALSE(nu_fixed)) {
       stop(

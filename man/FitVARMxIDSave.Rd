@@ -459,6 +459,17 @@ The fit starts with \code{\link[OpenMx:mxRun]{OpenMx::mxRun()}},
 followed, only if needed, by a short \code{\link[OpenMx:mxTryHard]{OpenMx::mxTryHard()}}
 and the rescue passes
 (controlled by \code{tries_explore}, \code{tries_local}, and \code{max_attempts}).
+A fit that ends at a boundary solution skips the rescue passes:
+a parameter sits at a bound that is not an allowed one
+and that the rescue passes cannot widen,
+its gradient points out of the admissible region,
+and the gradient of every other parameter is below \code{1e-2}.
+With \code{ct = TRUE}, this is typically a drift diagonal
+at its upper bound (\code{-1e-10}): the data look non-stationary.
+Such an \code{id} is reported as not converged
+(\code{fitting$boundary} is \code{TRUE});
+its estimates are the constrained maximum,
+and its standard errors are not valid.
 If \code{"default"},
 every \code{id} starts from the same default values
 (see the \verb{*_values} arguments)
@@ -516,7 +527,9 @@ and \code{overwrite}.}
 with argument \code{details = TRUE} for each \code{id} if \code{robust = TRUE};
 otherwise \code{NULL}.}
 \item{fitting}{A data frame with one row per \code{id}:
-the fitting pass that ended the fit (\code{step})
+the fitting pass that ended the fit (\code{step}),
+the test that accepted it (\code{criterion}),
+whether it ended at a boundary solution (\code{boundary}),
 and the time in seconds (\code{seconds}); see \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 }
 In addition, each individual fit is saved to disk as an \file{.Rds} file.

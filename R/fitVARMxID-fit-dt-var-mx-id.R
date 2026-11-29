@@ -474,6 +474,17 @@
 #'   followed, only if needed, by a short [OpenMx::mxTryHard()]
 #'   and the rescue passes
 #'   (controlled by `tries_explore`, `tries_local`, and `max_attempts`).
+#'   A fit that ends at a boundary solution skips the rescue passes:
+#'   a parameter sits at a bound that is not an allowed one
+#'   and that the rescue passes cannot widen,
+#'   its gradient points out of the admissible region,
+#'   and the gradient of every other parameter is below `1e-2`.
+#'   With `ct = TRUE`, this is typically a drift diagonal
+#'   at its upper bound (`-1e-10`): the data look non-stationary.
+#'   Such an `id` is reported as not converged
+#'   (`fitting$boundary` is `TRUE`);
+#'   its estimates are the constrained maximum,
+#'   and its standard errors are not valid.
 #'   If `"default"`,
 #'   every `id` starts from the same default values
 #'   (see the `*_values` arguments)
@@ -530,6 +541,13 @@
 #'         `step`, the fitting pass that ended the fit
 #'         (`"run"`, `"tryhard"`, `"rescue1"`, or `"rescue2"`;
 #'         see `start`; `"ols"` for `method = "ols"`),
+#'         `criterion`, the test that accepted the fit
+#'         (`"gradient"`: the largest absolute gradient is below
+#'         `1e-2`; `"newton"`: the improvement in `-2LL` that a Newton
+#'         step would still make is below `1e-4`;
+#'         `NA` if the fit did not converge or for `method = "ols"`),
+#'         `boundary`, `TRUE` if the fit did not converge because it
+#'         ended at a boundary solution (see `start`),
 #'         and `seconds`, the time spent fitting the `id`.}
 #'   }
 #'
@@ -696,6 +714,7 @@ FitVARMxID <- function(data,
                        max_attempts = 10,
                        silent = FALSE,
                        ncores = NULL) {
+  .CheckOpenMx()
   if (isTRUE(center)) {
     if (isFALSE(mu_fixed) && isFALSE(nu_fixed)) {
       stop(

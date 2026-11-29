@@ -64,6 +64,14 @@
       yes = "ols",
       no = NA_character_
     ),
+    criterion = rep(
+      x = NA_character_,
+      times = length(x = model_names)
+    ),
+    boundary = rep(
+      x = FALSE,
+      times = length(x = model_names)
+    ),
     seconds = vapply(
       X = fit,
       FUN = function(x) {

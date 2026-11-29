@@ -307,7 +307,8 @@
     },
     FUN.VALUE = logical(1)
   )
-  # the pass that ended each id's fit, and its time in seconds
+  # the pass that ended each id's fit, the test that accepted it,
+  # whether it ended at a boundary solution, and its time in seconds
   fitting <- data.frame(
     id = names(model),
     step = vapply(
@@ -320,6 +321,24 @@
         }
       },
       FUN.VALUE = character(1)
+    ),
+    criterion = vapply(
+      X = passes,
+      FUN = function(x) {
+        if (is.list(x) && is.character(x$criterion)) {
+          x$criterion
+        } else {
+          NA_character_
+        }
+      },
+      FUN.VALUE = character(1)
+    ),
+    boundary = vapply(
+      X = passes,
+      FUN = function(x) {
+        is.list(x) && isTRUE(x$boundary)
+      },
+      FUN.VALUE = logical(1)
     ),
     seconds = vapply(
       X = passes,

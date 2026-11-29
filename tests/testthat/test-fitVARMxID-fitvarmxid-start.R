@@ -77,7 +77,7 @@ lapply(
       {
         testthat::expect_identical(
           names(fits[[2]]$fitting),
-          c("id", "step", "seconds")
+          c("id", "step", "criterion", "boundary", "seconds")
         )
         testthat::expect_true(
           all(
@@ -87,6 +87,15 @@ lapply(
         )
         testthat::expect_true(
           all(fits[[1]]$fitting$step != "run")
+        )
+        testthat::expect_true(
+          all(
+            fits[[2]]$fitting$criterion %in%
+              c("gradient", "newton")
+          )
+        )
+        testthat::expect_false(
+          any(fits[[2]]$fitting$boundary)
         )
       }
     )
