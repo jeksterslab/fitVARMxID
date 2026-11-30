@@ -43,7 +43,11 @@ lapply(
     testthat::test_that(
       paste(text, "at most the allocated cores"),
       {
-        available <- length(parallel::mcaffinity())
+        # parallel::mcaffinity() does not exist on Windows
+        available <- tryCatch(
+          length(parallel::mcaffinity()),
+          error = function(e) 0L
+        )
         if (available < 1L) {
           available <- parallel::detectCores()
         }

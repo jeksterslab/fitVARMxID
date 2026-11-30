@@ -1,3 +1,10 @@
+# fitVARMxID 1.0.8
+
+## Patch
+
+* Documentation: page ranges in the references of `FitVARMxID()` use ASCII hyphens (the en dashes failed the non-ASCII check).
+* Tests: the test of the number of cores no longer fails on Windows, where `parallel::mcaffinity()` does not exist.
+
 # fitVARMxID 1.0.7
 
 ## Patch
