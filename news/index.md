@@ -1,5 +1,17 @@
 # Changelog
 
+## fitVARMxID 1.0.8
+
+### Patch
+
+- Documentation: page ranges in the references of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
+  use ASCII hyphens (the en dashes failed the non-ASCII check).
+- Tests: the test of the number of cores no longer fails on Windows,
+  where
+  [`parallel::mcaffinity()`](https://rdrr.io/r/parallel/mcaffinity.html)
+  does not exist.
+
 ## fitVARMxID 1.0.7
 
 ### Patch
