@@ -2,7 +2,7 @@
 #'
 #' Builds an `m` by `n` OpenMx matrix of type `"Full"`
 #' with no free elements.
-#' No input checks: see [MxHelperFullFixed()].
+#' No input checks: see `MxHelperFullFixed()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

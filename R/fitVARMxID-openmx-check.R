@@ -9,5 +9,5 @@
       )
     )
   }
-  invisible(TRUE)
+  invisible(x = TRUE)
 }

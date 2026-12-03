@@ -4,7 +4,7 @@
 #' of a discrete-time vector autoregressive model, projected
 #' so that every eigenvalue is inside the unit circle
 #' (`simStateSpace::ProjectToStability()`).
-#' No input checks: see [MxHelperDTVARBetaValues()].
+#' No input checks: see `MxHelperDTVARBetaValues()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

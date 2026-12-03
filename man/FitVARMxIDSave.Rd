@@ -14,75 +14,21 @@ FitVARMxIDSave(
   path = getwd(),
   prefix = "fitvarmx",
   overwrite = TRUE,
-  mu_fixed = FALSE,
-  mu_free = NULL,
-  mu_values = NULL,
-  mu_lbound = NULL,
-  mu_ubound = NULL,
-  alpha_fixed = FALSE,
-  alpha_free = NULL,
-  alpha_values = NULL,
-  alpha_lbound = NULL,
-  alpha_ubound = NULL,
-  beta_fixed = FALSE,
-  beta_free = NULL,
-  beta_values = NULL,
-  beta_lbound = NULL,
-  beta_ubound = NULL,
-  psi_diag = FALSE,
-  psi_fixed = FALSE,
-  psi_d_free = NULL,
-  psi_d_values = NULL,
-  psi_d_lbound = NULL,
-  psi_d_ubound = NULL,
-  psi_d_equal = FALSE,
-  psi_l_free = NULL,
-  psi_l_values = NULL,
-  psi_l_lbound = NULL,
-  psi_l_ubound = NULL,
-  nu_fixed = TRUE,
-  nu_free = NULL,
-  nu_values = NULL,
-  nu_lbound = NULL,
-  nu_ubound = NULL,
-  theta_diag = TRUE,
-  theta_fixed = TRUE,
-  theta_d_free = NULL,
-  theta_d_values = NULL,
-  theta_d_lbound = NULL,
-  theta_d_ubound = NULL,
-  theta_d_equal = FALSE,
-  theta_l_free = NULL,
-  theta_l_values = NULL,
-  theta_l_lbound = NULL,
-  theta_l_ubound = NULL,
-  mu0_fixed = TRUE,
-  mu0_func = TRUE,
-  mu0_free = NULL,
-  mu0_values = NULL,
-  mu0_lbound = NULL,
-  mu0_ubound = NULL,
-  sigma0_fixed = TRUE,
-  sigma0_func = TRUE,
-  sigma0_diag = FALSE,
-  sigma0_d_free = NULL,
-  sigma0_d_values = NULL,
-  sigma0_d_lbound = NULL,
-  sigma0_d_ubound = NULL,
-  sigma0_d_equal = FALSE,
-  sigma0_l_free = NULL,
-  sigma0_l_values = NULL,
-  sigma0_l_lbound = NULL,
-  sigma0_l_ubound = NULL,
-  robust = FALSE,
+  noise = c("full", "diag"),
+  error = c("none", "diag", "full"),
+  initial = c("stationary", "diffuse", "values", "free"),
+  free = list(),
+  values = list(),
+  lbound = list(),
+  ubound = list(),
+  equal = list(),
+  stable = FALSE,
   method = c("ml", "ols"),
   start = c("data", "default"),
-  seed = NULL,
-  tries_explore = 100,
-  tries_local = 100,
-  max_attempts = 10,
-  silent = FALSE,
-  ncores = NULL
+  se = c("model", "small"),
+  bias_correct = FALSE,
+  control = FitVARMxIDControl(),
+  ...
 )
 }
 \arguments{
@@ -127,283 +73,118 @@ If \code{TRUE}, existing saved fitted model objects from a previous run are
 overwritten. If \code{FALSE}, existing files are left unchanged and are read
 from disk instead.}
 
-\item{mu_fixed}{Logical.
-If \code{TRUE}, the set-point mean vector \code{mu}
-is fixed to \code{mu_values}.
-If \code{mu_fixed = TRUE} and \code{mu_values = NULL},
-\code{mu} is fixed to a zero vector.
-If \code{FALSE}, \code{mu} is estimated.}
+\item{noise}{Character string.
+Structure of the \code{noise} block
+(\eqn{\boldsymbol{\Psi}}: the process noise covariance matrix in DT,
+the diffusion matrix in CT):
+\code{"full"} (the default), a symmetric matrix,
+or \code{"diag"}, a diagonal matrix.}
 
-\item{mu_free}{Logical vector indicating
-which elements of \code{mu} are freely estimated.
-If \code{NULL}, all elements are free.
-Ignored if \code{mu_fixed = TRUE}.}
+\item{error}{Character string.
+Structure of the \code{error} block
+(\eqn{\boldsymbol{\Theta}}: the measurement error covariance matrix):
+\code{"none"} (the default), fixed at zero (no measurement error),
+\code{"diag"}, a diagonal matrix, or \code{"full"}, a symmetric matrix.
+With \code{"diag"} or \code{"full"}, \code{error} is estimated.}
 
-\item{mu_values}{Numeric vector of values for \code{mu}.
-If \code{mu_fixed = TRUE}, these are fixed values.
-If \code{mu_fixed = FALSE}, these are starting values.
-If \code{NULL}, defaults to a vector of zeros.}
+\item{initial}{Character string.
+The initial condition
+(\code{init_mean}, \eqn{\boldsymbol{\mu}_{0}},
+and \code{init_cov}, \eqn{\boldsymbol{\Sigma}_{0}}).
+\code{"stationary"} (the default): the mean and the covariance matrix
+implied by the stationary process.
+\code{"diffuse"}: a zero mean and an identity covariance matrix,
+not implied by the process
+(estimates outside the stationary region are then possible).
+\code{"values"}: fixed at \code{values$init_mean}
+(zero if \code{NULL}) and \code{values$init_cov}.
+\code{"free"}: estimated (weakly identified with a single series;
+starting values from \code{values}).}
 
-\item{mu_lbound}{Numeric vector of lower bounds for \code{mu}.
-Ignored if \code{mu_fixed = TRUE}.}
+\item{free}{Named list by block.
+Which elements of each block are estimated.
+The blocks are
+\code{setpoint} (\eqn{\boldsymbol{\mu}}, with \code{center = TRUE}),
+\code{intercept} (\eqn{\boldsymbol{\alpha}}, with \code{center = FALSE}),
+\code{effects} (\eqn{\boldsymbol{\beta}}: the autoregressive and
+cross-lagged effects in DT, the drift matrix in CT),
+\code{noise} (\eqn{\boldsymbol{\Psi}}),
+\code{obs_intercept} (\eqn{\boldsymbol{\nu}}),
+\code{error} (\eqn{\boldsymbol{\Theta}}),
+\code{init_mean} (\eqn{\boldsymbol{\mu}_{0}}),
+and \code{init_cov} (\eqn{\boldsymbol{\Sigma}_{0}});
+see the notation table in Details.
+Each element is \code{TRUE} or \code{FALSE} for the whole block,
+or a logical vector or matrix of the block's shape.
+\code{FALSE} fixes the block (or the element) at \code{values}.
+A block left out keeps its default:
+\code{setpoint}, \code{intercept}, \code{effects}, and \code{noise} are estimated,
+\code{obs_intercept} is fixed at zero,
+and \code{error}, \code{init_mean}, and \code{init_cov} follow
+\code{error} and \code{initial}.
+For the covariance blocks (\code{noise}, \code{error}, \code{init_cov}),
+\code{free} is a symmetric logical matrix:
+the diagonal frees the variances
+and the lower triangle the elements of the LDL factor.
+All free, diagonal, and all fixed are exact.
+A fixed off-diagonal element fixes the element of the LDL factor
+(at its value in \code{values}), not the covariance,
+unless the earlier variables are uncorrelated.}
 
-\item{mu_ubound}{Numeric vector of upper bounds for \code{mu}.
-Ignored if \code{mu_fixed = TRUE}.}
+\item{values}{Named list by block.
+Starting values of the free elements
+and values of the fixed elements.
+Mean blocks are vectors and \code{effects} is a matrix.
+Covariance blocks are covariance matrices
+(symmetric and positive definite).
+Each element can also be a list with one value per \code{id}.
+A block left out starts from the data (\code{start = "data"})
+or from the defaults:
+zero for the mean blocks,
+a diagonal \code{effects} matrix with 0.001 (DT) or -0.001 (CT),
+and identity covariance matrices
+(\code{softplus(1)} on the diagonal).}
 
-\item{alpha_fixed}{Logical.
-If \code{TRUE},
-the dynamic model intercept vector \code{alpha}
-is fixed to \code{alpha_values}.
-If \code{FALSE}, \code{alpha} is estimated.}
+\item{lbound, ubound}{Named lists by block.
+Lower and upper bounds of the free elements.
+For \code{effects}, the defaults are \code{-2.5} and \code{2.5} in DT;
+in CT, no lower bound and an upper bound of \code{-1e-05}
+on the diagonal.
+For the covariance blocks, the bounds apply to the variances only
+(a vector, or a matrix with \code{NA} off the diagonal);
+they must be positive.}
 
-\item{alpha_free}{Logical vector indicating
-which elements of \code{alpha} are freely estimated.
-If \code{NULL}, all elements are free.
-Ignored if \code{alpha_fixed = TRUE}.}
+\item{equal}{Named list by block.
+\code{equal$noise = TRUE} (or \code{error}, \code{init_cov})
+constrains the free variances of the block
+to be equal, estimated as a single shared parameter.}
 
-\item{alpha_values}{Numeric vector of values for \code{alpha}.
-If \code{alpha_fixed = TRUE}, these are fixed values.
-If \code{alpha_fixed = FALSE}, these are starting values.
-If \code{NULL}, defaults to a vector of zeros.}
-
-\item{alpha_lbound}{Numeric vector of lower bounds for \code{alpha}.
-Ignored if \code{alpha_fixed = TRUE}.}
-
-\item{alpha_ubound}{Numeric vector of upper bounds for \code{alpha}.
-Ignored if \code{alpha_fixed = TRUE}.}
-
-\item{beta_fixed}{Logical.
-If \code{TRUE}, the dynamic model coefficient matrix \code{beta} is fixed.
-If \code{FALSE}, \code{beta} is estimated.}
-
-\item{beta_free}{Logical matrix indicating
-which elements of \code{beta} are freely estimated.
-If \code{NULL}, all elements are free.
-Ignored if \code{beta_fixed = TRUE}.}
-
-\item{beta_values}{Numeric matrix.
-Values for \code{beta}.
-If \code{beta_fixed = TRUE}, these are fixed values;
-if \code{beta_fixed = FALSE}, these are starting values.
-If \code{NULL}, defaults to a diagonal matrix
-with -0.001 when \code{ct = TRUE} and 0.001 when \code{ct = FALSE}.}
-
-\item{beta_lbound}{Numeric matrix.
-Lower bounds for \code{beta}.
-Ignored if \code{beta_fixed = TRUE}.
-If \code{NULL} and \code{ct = FALSE},
-defaults to \code{-2.5}.
-If \code{NULL} and \code{ct = TRUE},
-defaults to \code{NA}.}
-
-\item{beta_ubound}{Numeric matrix.
-Upper bounds for \code{beta}.
-Ignored if \code{beta_fixed = TRUE}.
-If \code{NULL} and \code{ct = FALSE},
-defaults to \code{+2.5}.
-If \code{NULL} and \code{ct = TRUE},
-diagonal upper bounds are set to \code{-1e-05}
-and the off-diagonals are set to \code{NA}.}
-
-\item{psi_diag}{Logical.
-If \code{TRUE}, \code{psi} is diagonal.
-If \code{FALSE}, \code{psi} is symmetric.}
-
-\item{psi_fixed}{Logical.
-If \code{TRUE}, the process noise covariance matrix \code{psi}
-is fixed using \code{psi_d_values} and \code{psi_l_values}.
-If \code{psi_d_values} is \code{NULL} it is fixed to a zero matrix.
-If \code{FALSE}, \code{psi} is estimated.}
-
-\item{psi_d_free}{Logical vector
-indicating free/fixed status of the elements of \code{psi_d}.
-If \code{NULL}, all element of \code{psi_d} are free.}
-
-\item{psi_d_values}{Numeric vector
-with starting values for \code{psi_d}.
-If \code{psi_fixed = TRUE}, these are fixed values.
-If \code{psi_fixed = FALSE}, these are starting values.}
-
-\item{psi_d_lbound}{Numeric vector
-with lower bounds for \code{psi_d}.}
-
-\item{psi_d_ubound}{Numeric vector
-with upper bounds for \code{psi_d}.}
-
-\item{psi_d_equal}{Logical.
-When \code{TRUE}, all free diagonal elements of \code{psi_d} are constrained
-to be equal and estimated as a single shared parameter.
-Ignored if no diagonal elements are free.}
-
-\item{psi_l_free}{Logical matrix
-indicating which strictly-lower-triangular elements of \code{psi_l} are free.
-If \code{NULL}, all element of \code{psi_l} are free.
-Ignored if \code{psi_diag = TRUE}.}
-
-\item{psi_l_values}{Numeric matrix
-of starting values
-for the strictly-lower-triangular elements of \code{psi_l}.}
-
-\item{psi_l_lbound}{Numeric matrix
-with lower bounds for \code{psi_l}.}
-
-\item{psi_l_ubound}{Numeric matrix
-with upper bounds for \code{psi_l}.}
-
-\item{nu_fixed}{Logical.
-If \code{TRUE},
-the measurement model intercept vector \code{nu}
-is fixed to \code{nu_values}.
-If \code{FALSE}, \code{nu} is estimated.}
-
-\item{nu_free}{Logical vector indicating
-which elements of \code{nu} are freely estimated.
-If \code{NULL}, all elements are free.
-Ignored if \code{nu_fixed = TRUE}.}
-
-\item{nu_values}{Numeric vector of values for \code{nu}.
-If \code{nu_fixed = TRUE}, these are fixed values.
-If \code{nu_fixed = FALSE}, these are starting values.
-If \code{NULL}, defaults to a vector of zeros.}
-
-\item{nu_lbound}{Numeric vector of lower bounds for \code{nu}.
-Ignored if \code{nu_fixed = TRUE}.}
-
-\item{nu_ubound}{Numeric vector of upper bounds for \code{nu}.
-Ignored if \code{nu_fixed = TRUE}.}
-
-\item{theta_diag}{Logical.
-If \code{TRUE}, \code{theta} is diagonal.
-If \code{FALSE}, \code{theta} is symmetric.}
-
-\item{theta_fixed}{Logical.
-If \code{TRUE}, the measurement error covariance matrix \code{theta}
-is fixed using \code{theta_d_values} and \code{theta_l_values}.
-If \code{theta_d_values} is \code{NULL} it is fixed to a zero matrix.
-If \code{FALSE}, \code{theta} is estimated.}
-
-\item{theta_d_free}{Logical vector
-indicating free/fixed status of the diagonal parameters \code{theta_d}.
-If \code{NULL}, all element of \code{theta_d} are free.}
-
-\item{theta_d_values}{Numeric vector
-with starting values for \code{theta_d}.
-If \code{theta_fixed = TRUE}, these are fixed values.
-If \code{theta_fixed = FALSE}, these are starting values.}
-
-\item{theta_d_lbound}{Numeric vector
-with lower bounds for \code{theta_d}.}
-
-\item{theta_d_ubound}{Numeric vector
-with upper bounds for \code{theta_d}.}
-
-\item{theta_d_equal}{Logical.
-When \code{TRUE}, all free diagonal elements of \code{theta_d} are constrained
-to be equal and estimated as a single shared parameter.
-Ignored if no diagonal elements are free.}
-
-\item{theta_l_free}{Logical matrix
-indicating which strictly-lower-triangular elements of \code{theta_l} are free.
-If \code{NULL}, all element of \code{theta_l} are free.
-Ignored if \code{theta_diag = TRUE}.}
-
-\item{theta_l_values}{Numeric matrix
-of starting values
-for the strictly-lower-triangular elements of \code{theta_l}.}
-
-\item{theta_l_lbound}{Numeric matrix
-with lower bounds for \code{theta_l}.}
-
-\item{theta_l_ubound}{Numeric matrix
-with upper bounds for \code{theta_l}.}
-
-\item{mu0_fixed}{Logical.
-If \code{TRUE}, the initial mean vector \code{mu0} is fixed.
-If \code{mu0_fixed = TRUE} and \code{mu0_func = TRUE},
-\code{mu0} is fixed to the implied stable mean vector.
-If \code{mu0_fixed = TRUE} and \code{mu0_values = NULL},
-\code{mu0} is fixed to a zero vector.
-If \code{FALSE}, \code{mu0} is estimated.
-With one time series per id, a free \code{mu0} is weakly identified;
-\code{mu0} is an initial condition and is not reported by
-\code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, or \code{plot()}.}
-
-\item{mu0_func}{Logical.
-If \code{TRUE} and \code{mu0_fixed = TRUE},
-\code{mu0} is fixed to the implied stable mean vector.}
-
-\item{mu0_free}{Logical vector indicating
-which elements of \code{mu0} are free.
-Ignored if \code{mu0_fixed = TRUE}.}
-
-\item{mu0_values}{Numeric vector of values for \code{mu0}.
-If \code{mu0_fixed = TRUE}, these are fixed values.
-If \code{mu0_fixed = FALSE}, these are starting values.
-If \code{NULL}, defaults to a vector of zeros.
-Ignored if \code{mu0_fixed = TRUE} and \code{mu0_func = TRUE}.}
-
-\item{mu0_lbound}{Numeric vector of lower bounds for \code{mu0}.
-Ignored if \code{mu0_fixed = TRUE}.}
-
-\item{mu0_ubound}{Numeric vector of upper bounds for \code{mu0}.
-Ignored if \code{mu0_fixed = TRUE}.}
-
-\item{sigma0_fixed}{Logical.
-If \code{TRUE}, the initial condition covariance matrix \code{sigma0}
-is fixed using \code{sigma0_d_values} and \code{sigma0_l_values}.
-If \code{sigma0_fixed = TRUE} and \code{sigma0_func = TRUE},
-\code{sigma0} is fixed to the implied stable covariance matrix.
-If \code{sigma0_fixed = TRUE} and \code{sigma0_d_values = NULL},
-\code{sigma0} is fixed to a diffused matrix.
-With one time series per id, a free \code{sigma0} is weakly identified;
-\code{sigma0} is an initial condition and is not reported by
-\code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, or \code{plot()}.}
-
-\item{sigma0_func}{Logical.
-If \code{TRUE} and \code{sigma0_fixed = TRUE}, \code{sigma0} is fixed to
-the implied stable covariance matrix.}
-
-\item{sigma0_diag}{Logical.
-If \code{TRUE}, \code{sigma0} is diagonal.
-If \code{FALSE}, \code{sigma0} is symmetric.}
-
-\item{sigma0_d_free}{Logical vector
-indicating free/fixed status of the elements of \code{sigma0_d}.
-If \code{NULL}, all element of \code{sigma0_d} are free.}
-
-\item{sigma0_d_values}{Numeric vector
-with starting values for \code{sigma0_d}.
-If \code{sigma0_fixed = TRUE}, these are fixed values.
-If \code{sigma0_fixed = FALSE}, these are starting values.}
-
-\item{sigma0_d_lbound}{Numeric vector
-with lower bounds for \code{sigma0_d}.}
-
-\item{sigma0_d_ubound}{Numeric vector
-with upper bounds for \code{sigma0_d}.}
-
-\item{sigma0_d_equal}{Logical.
-When \code{TRUE}, all free diagonal elements of \code{sigma0_d} are constrained
-to be equal and estimated as a single shared parameter.
-Ignored if no diagonal elements are free.}
-
-\item{sigma0_l_free}{Logical matrix
-indicating which strictly-lower-triangular elements of \code{sigma0_l} are free.
-If \code{NULL}, all element of \code{sigma0_l} are free.
-Ignored if \code{sigma0_diag = TRUE}.}
-
-\item{sigma0_l_values}{Numeric matrix
-of starting values
-for the strictly-lower-triangular elements of \code{sigma0_l}.}
-
-\item{sigma0_l_lbound}{Numeric matrix
-with lower bounds for \code{sigma0_l}.}
-
-\item{sigma0_l_ubound}{Numeric matrix
-with upper bounds for \code{sigma0_l}.}
-
-\item{robust}{Logical.
-If \code{TRUE}, calculate robust (sandwich) sampling variance-covariance matrix.}
+\item{stable}{Logical.
+If \code{TRUE}, every trial value of \code{effects} is stable
+(in discrete time, the eigenvalues of the transition matrix
+are inside the unit circle;
+in continuous time, the eigenvalues of the drift matrix
+have negative real parts),
+so the estimates are stable too.
+\code{effects} is then a function of other parameters:
+with every element free, the reparameterization of
+Ansley and Kohn (discrete time)
+or the Lyapunov form \eqn{(-\boldsymbol{\Psi} / 2 + \boldsymbol{M})
+\boldsymbol{V}^{-1}}, with \eqn{\boldsymbol{V}} positive definite and
+\eqn{\boldsymbol{M}} skew-symmetric (continuous time);
+with a diagonal or triangular pattern in \code{free$effects},
+the diagonal through \eqn{\tanh} (discrete time)
+or \eqn{-\mathrm{softplus}} (continuous time).
+Other patterns, \code{lbound$effects}, \code{ubound$effects},
+and \code{method = "ols"} are errors.
+\code{coef()} and \code{vcov()} report \code{effects} as usual
+(standard errors by the delta method).
+With \code{initial = "stationary"} (the default),
+the estimates are already stable in practice:
+the stationary initial covariance keeps the likelihood
+inside the stable region.
+\code{stable = TRUE} matters with the other \code{initial} options.
+Default: \code{FALSE}.}
 
 \item{method}{Character string.
 If \code{"ml"} (the default),
@@ -411,8 +192,8 @@ fit the state space model by maximum likelihood
 with the Kalman filter in OpenMx.
 If \code{"ols"}, estimate the discrete-time model without measurement error
 in closed form:
-the least squares regression of \eqn{\mathbf{y}_{t}}
-on \eqn{\mathbf{y}_{t - 1}}
+the least squares regression of \eqn{\boldsymbol{y}_{t}}
+on \eqn{\boldsymbol{y}_{t - 1}}
 (iterated feasible generalized least squares
 when elements of \code{beta} are fixed),
 which is maximum likelihood conditional on the first observation.
@@ -428,8 +209,8 @@ and a free \code{psi} (full or diagonal);
 other options stop with an error.
 The sampling covariance matrix is the inverse of the conditional
 information matrix (the delta method for \code{mu});
-with \code{robust = TRUE} or \code{vcov(robust = TRUE)},
-the heteroskedasticity-consistent sandwich.
+with \code{se = "small"},
+the small-sample (HC3-type) sandwich.
 An \code{id} is reported as not converged
 when it has fewer than \eqn{k + 2} pairs of complete rows.
 A \code{beta} estimate that is not stable is reported with a warning.
@@ -440,11 +221,11 @@ work as with \code{method = "ml"}.}
 
 \item{start}{Character string.
 Starting values of the free parameters
-whose values (\verb{*_values}) are \code{NULL}.
+of the blocks not given in \code{values}.
 If \code{"data"} (the default),
 each \code{id} starts from estimates computed from its own data:
-the least squares regression of \eqn{\mathbf{y}_{t}}
-on \eqn{\mathbf{y}_{t - 1}} over pairs of complete rows
+the least squares regression of \eqn{\boldsymbol{y}_{t}}
+on \eqn{\boldsymbol{y}_{t - 1}} over pairs of complete rows
 for \code{beta}, \code{alpha}, and \code{psi},
 the person means for \code{mu},
 corrected Yule-Walker estimates when \code{theta} is estimated,
@@ -458,7 +239,7 @@ uses the default starting values.
 The fit starts with \code{\link[OpenMx:mxRun]{OpenMx::mxRun()}},
 followed, only if needed, by a short \code{\link[OpenMx:mxTryHard]{OpenMx::mxTryHard()}}
 and the rescue passes
-(controlled by \code{tries_explore}, \code{tries_local}, and \code{max_attempts}).
+(see \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}).
 A fit that ends at a boundary solution skips the rescue passes:
 a parameter sits at a bound that is not an allowed one
 and that the rescue passes cannot widen,
@@ -472,44 +253,56 @@ its estimates are the constrained maximum,
 and its standard errors are not valid.
 If \code{"default"},
 every \code{id} starts from the same default values
-(see the \verb{*_values} arguments)
+(see \code{values})
 and the fit starts with \code{\link[OpenMx:mxTryHard]{OpenMx::mxTryHard()}},
 as in fitVARMxID 1.0.6 and earlier.
-Values given in \verb{*_values} are never replaced.}
+Values given in \code{values} are never replaced.}
 
-\item{seed}{Random seed for reproducibility.
-Each id sets the seed before each of its fitting passes,
-so the fit of an id does not depend on \code{ncores}
-or on the other ids in \code{data}.
-The caller's random number stream is restored on exit.}
+\item{se}{Character string.
+The sampling covariance matrix the methods use by default.
+\code{"model"} (the default): the inverse of the information matrix.
+\code{"small"}: for discrete-time models without measurement error,
+with \code{effects} and the \code{setpoint} (or \code{intercept}) free,
+the small-sample (HC3-type) sandwich of the \code{intercept}/\code{setpoint}
+and \code{effects} blocks from the least squares regression of
+\eqn{\boldsymbol{y}_{t}} on \eqn{\boldsymbol{y}_{t - 1}}
+(the delta method for the \code{setpoint});
+the other blocks use \code{"model"}.
+In a simulation (2026; \eqn{k} = 2 and 3,
+\eqn{T} from 20 to 150), the model-based standard errors
+of \code{effects} were too small for short series
+(about .81 to .88 of the empirical standard deviation at
+\eqn{T = 20}), and the HC3-type ones were close
+(.98 to 1.08; Wald coverage .91 to .95).
+\code{"robust"} (the OpenMx sandwich) is deprecated:
+with a single time series it is too small
+(.37 to .72 of the empirical standard deviation in the same study),
+so \code{"model"} is used with a warning.}
 
-\item{tries_explore}{Integer.
-Number of extra tries for the wide exploration phase.}
+\item{bias_correct}{Logical.
+If \code{TRUE}, \code{coef()} returns \code{effects} corrected for the small-sample
+bias of the least squares estimate
+(Nicholls and Pope, 1988; Pope, 1990),
+evaluated at the least squares estimate.
+For the same models as \code{se = "small"}, which pairs with it.
+The correction is \code{NA} for an \code{id} whose estimate,
+or corrected estimate, is not stable
+(\code{converged(fit, details = TRUE)$bias_corrected}).
+In the simulation above, the correction removed
+50 to 100 percent of the bias at little cost in variance.
+Default: \code{FALSE}.}
 
-\item{tries_local}{Integer.
-Number of extra tries for local polishing.}
+\item{control}{List.
+Fitting options from \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}
+(\code{seed}, \code{tries_explore}, \code{tries_local}, \code{max_attempts},
+\code{rescue}, \code{silent}, \code{ncores}).}
 
-\item{max_attempts}{Integer.
-Maximum number of remediation attempts
-after the first Hessian computation fails the criteria.}
-
-\item{silent}{Logical.
-If \code{TRUE}, suppresses messages during the model fitting stage.}
-
-\item{ncores}{Positive integer.
-Number of cores to use.
-Ids are fitted in parallel, one id per worker.
-\code{ncores} is capped at the number of ids
-and at the number of cores this R process may use
-(its CPU affinity, for example a SLURM or cgroup allocation,
-where available; otherwise all detected cores),
-so that workers do not oversubscribe the allocation.
-With \code{ncores > 1}, OpenMx uses one thread per worker.
-To avoid nested threading on a cluster,
-also set \code{OMP_NUM_THREADS=1} and \code{OPENBLAS_NUM_THREADS=1}
-(or the variable of your BLAS) before starting R.
-Parallel fitting uses forking on Linux and macOS
-and a socket cluster on Windows.}
+\item{...}{Deprecated arguments of fitVARMxID 1.0.7 and earlier
+(\code{beta_free}, \code{psi_diag}, \code{psi_d_values}, \code{robust}, \code{seed}, ...).
+They work as before, with a warning
+that names each one and its replacement,
+and are removed in the release after 1.1.0.
+An old and a new argument for the same block is an error.}
 }
 \value{
 Returns an object of class \code{varmxid}, with the same general
@@ -523,9 +316,7 @@ and \code{overwrite}.}
 \item{model}{A list of generated OpenMx models.}
 \item{output}{A list of fitted OpenMx models.}
 \item{converged}{A named logical vector indicating converged cases.}
-\item{robust}{A list of output from \code{\link[OpenMx:imxRobustSE]{OpenMx::imxRobustSE()}}
-with argument \code{details = TRUE} for each \code{id} if \code{robust = TRUE};
-otherwise \code{NULL}.}
+\item{se}{The \code{se} of the fit, the default of the methods.}
 \item{fitting}{A data frame with one row per \code{id}:
 the fitting pass that ended the fit (\code{step}),
 the test that accepted it (\code{criterion}),
@@ -621,7 +412,10 @@ OpenMx 2.0: Extended structural equation and statistical modeling.
 \seealso{
 Other VAR Functions:
 \code{\link[=FitVARMxID]{FitVARMxID()}},
+\code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}},
 \code{\link[=LDL]{LDL()}},
+\code{\link[=Parameters]{Parameters()}},
+\code{\link[=Refit]{Refit()}},
 \code{\link[=Softplus]{Softplus()}}
 }
 \concept{VAR Functions}

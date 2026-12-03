@@ -6,7 +6,7 @@
 #' as `.MxHelperSigmaFromLDLMxMatrix()` does.
 #' The matrices are named `<name>_l` and `<name>_d`;
 #' the model must hold the identity matrix `iden_name`.
-#' No input checks: see [MxHelperSigmaFromLDLFixed()].
+#' No input checks: see `MxHelperSigmaFromLDLFixed()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

@@ -78,7 +78,10 @@ max(abs(x - inv_ldl))
 \seealso{
 Other VAR Functions:
 \code{\link[=FitVARMxID]{FitVARMxID()}},
+\code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}},
 \code{\link[=FitVARMxIDSave]{FitVARMxIDSave()}},
+\code{\link[=Parameters]{Parameters()}},
+\code{\link[=Refit]{Refit()}},
 \code{\link[=Softplus]{Softplus()}}
 }
 \concept{VAR Functions}

@@ -1,7 +1,7 @@
 .FitVARMxIDSeedReset <- function(seed_old) {
   # restore the caller's .Random.seed
   # (remove it if it did not exist)
-  if (is.null(seed_old)) {
+  if (is.null(x = seed_old)) {
     if (
       exists(
         x = ".Random.seed",
@@ -15,7 +15,7 @@
       )
     }
   } else {
-    # nolint start
+    # nolint start: object_name_linter. Reason: R's own name .Random.seed.
     assign(
       x = ".Random.seed",
       value = seed_old,
@@ -23,5 +23,5 @@
     )
     # nolint end
   }
-  invisible(NULL)
+  invisible(x = NULL)
 }

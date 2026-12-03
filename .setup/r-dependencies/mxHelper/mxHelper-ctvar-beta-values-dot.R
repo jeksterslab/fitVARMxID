@@ -4,7 +4,7 @@
 #' of a continuous-time vector autoregressive model, projected
 #' so that every eigenvalue has a negative real part
 #' (`simStateSpace::ProjectToHurwitz()`).
-#' No input checks: see [MxHelperCTVARBetaValues()].
+#' No input checks: see `MxHelperCTVARBetaValues()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

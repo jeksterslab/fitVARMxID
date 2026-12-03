@@ -13,18 +13,18 @@
                            psi_l_ubound) {
   # Q
   # process noise
-  if (isTRUE(psi_fixed)) {
+  if (isTRUE(x = psi_fixed)) {
     psi_d_free <- FALSE
     psi_l_free <- FALSE
   }
   type <- NULL
-  if (isTRUE(psi_fixed)) {
-    if (is.null(psi_d_values)) {
+  if (isTRUE(x = psi_fixed)) {
+    if (is.null(x = psi_d_values)) {
       # fix to a zero matrix (jitter 1e-10)
       type <- "zero"
     }
   } else {
-    if (is.null(psi_d_lbound)) {
+    if (is.null(x = psi_d_lbound)) {
       psi_d_lbound <- -30
     } else {
       if (
@@ -37,7 +37,7 @@
         )
       }
     }
-    if (is.null(psi_d_ubound)) {
+    if (is.null(x = psi_d_ubound)) {
       psi_d_ubound <- 650
     } else {
       if (
@@ -66,8 +66,8 @@
     l_lbound = psi_l_lbound,
     l_ubound = psi_l_ubound
   )
-  if (isTRUE(psi_fixed)) {
-    if (!is.null(type)) {
+  if (isTRUE(x = psi_fixed)) {
+    if (!is.null(x = type)) {
       if (type == "zero") {
         psi$psi <- .MxHelperFullMxMatrix(
           m = k,

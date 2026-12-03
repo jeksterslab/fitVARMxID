@@ -13,18 +13,18 @@
                              theta_l_ubound) {
   # R
   # measurement error
-  if (isTRUE(theta_fixed)) {
+  if (isTRUE(x = theta_fixed)) {
     theta_d_free <- FALSE
     theta_l_free <- FALSE
   }
   type <- NULL
-  if (isTRUE(theta_fixed)) {
-    if (is.null(theta_d_values)) {
+  if (isTRUE(x = theta_fixed)) {
+    if (is.null(x = theta_d_values)) {
       # fix to a zero matrix (jitter 1e-10)
       type <- "zero"
     }
   } else {
-    if (is.null(theta_d_lbound)) {
+    if (is.null(x = theta_d_lbound)) {
       theta_d_lbound <- -30
     } else {
       if (
@@ -37,7 +37,7 @@
         )
       }
     }
-    if (is.null(theta_d_ubound)) {
+    if (is.null(x = theta_d_ubound)) {
       theta_d_ubound <- 650
     } else {
       if (
@@ -66,8 +66,8 @@
     l_lbound = theta_l_lbound,
     l_ubound = theta_l_ubound
   )
-  if (isTRUE(theta_fixed)) {
-    if (!is.null(type)) {
+  if (isTRUE(x = theta_fixed)) {
+    if (!is.null(x = type)) {
       if (type == "zero") {
         theta$theta <- .MxHelperFullMxMatrix(
           m = k,

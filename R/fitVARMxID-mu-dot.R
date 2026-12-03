@@ -8,7 +8,7 @@
                           ct) {
   # B
   # latent variables on covariates
-  if (isTRUE(mu_fixed)) {
+  if (isTRUE(x = mu_fixed)) {
     mu_free <- FALSE
   }
   m <- k
@@ -21,7 +21,7 @@
   row <- statenames
   col <- "mu"
   name <- "mu"
-  if (isTRUE(mu_fixed)) {
+  if (isTRUE(x = mu_fixed)) {
     mu <- .MxHelperFullFixed(
       m = m,
       n = n,
@@ -54,7 +54,7 @@
       )
     )
   )
-  if (isTRUE(ct)) {
+  if (isTRUE(x = ct)) {
     alpha <- list(
       alpha = OpenMx::mxAlgebraFromString(
         algString = "-beta %*% mu",

@@ -5,33 +5,33 @@ lapply(
                  text) {
     message(text)
     testthat::test_that(
-      paste(text, "error keeps the input"),
-      {
+      desc = paste(text, "error keeps the input"),
+      code = {
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDCall(
+          object = fitVARMxID:::.FitVARMxIDCall(
             x = "input",
             what = function(x) {
               stop("fail")
             },
             seed = NULL
           ),
-          "input"
+          expected = "input"
         )
       }
     )
     testthat::test_that(
-      paste(text, "same seed, same draw"),
-      {
+      desc = paste(text, "same seed, same draw"),
+      code = {
         draw <- function(x) {
-          stats::rnorm(1)
+          stats::rnorm(n = 1)
         }
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDCall(
+          object = fitVARMxID:::.FitVARMxIDCall(
             x = 1,
             what = draw,
             seed = 42
           ),
-          fitVARMxID:::.FitVARMxIDCall(
+          expected = fitVARMxID:::.FitVARMxIDCall(
             x = 2,
             what = draw,
             seed = 42
@@ -40,14 +40,14 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "seed reset"),
-      {
-        set.seed(1)
+      desc = paste(text, "seed reset"),
+      code = {
+        set.seed(seed = 1)
         seed_old <- .Random.seed
         fitVARMxID:::.FitVARMxIDCall(
           x = 1,
           what = function(x) {
-            stats::rnorm(1)
+            stats::rnorm(n = 1)
           },
           seed = 42
         )
@@ -55,21 +55,21 @@ lapply(
           seed_old = seed_old
         )
         testthat::expect_identical(
-          .Random.seed,
-          seed_old
+          object = .Random.seed,
+          expected = seed_old
         )
       }
     )
     testthat::test_that(
-      paste(text, "not a model"),
-      {
+      desc = paste(text, "not a model"),
+      code = {
         testthat::expect_true(
-          fitVARMxID:::.MxHelperNeedsRescue(
+          object = fitVARMxID:::.MxHelperNeedsRescue(
             model = "Error in mxRun"
           )
         )
         testthat::expect_null(
-          fitVARMxID:::.RobustSE(
+          object = fitVARMxID:::.RobustSE(
             model = "Error in mxRun"
           )
         )

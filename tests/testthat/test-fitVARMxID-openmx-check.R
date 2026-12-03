@@ -5,19 +5,19 @@ lapply(
                  text) {
     message(text)
     testthat::test_that(
-      paste(text, "attached"),
-      {
+      desc = paste(text, "attached"),
+      code = {
         testthat::expect_true(
-          fitVARMxID:::.CheckOpenMx()
+          object = fitVARMxID:::.CheckOpenMx()
         )
       }
     )
     testthat::test_that(
-      paste(text, "loaded but not attached"),
-      {
+      desc = paste(text, "loaded but not attached"),
+      code = {
         testthat::skip_on_cran()
         out <- suppressWarnings(
-          system2(
+          expr = system2(
             command = file.path(R.home(component = "bin"), "Rscript"),
             args = c(
               "-e",
@@ -34,7 +34,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          any(grepl(pattern = "OpenMx must be attached", x = out))
+          object = any(grepl(pattern = "OpenMx must be attached", x = out))
         )
       }
     )

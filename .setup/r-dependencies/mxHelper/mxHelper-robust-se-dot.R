@@ -3,7 +3,7 @@
 #' Computes robust (sandwich) standard errors of a fitted model
 #' with `OpenMx::imxRobustSE()`, quietly.
 #' On an error, it returns `NULL`.
-#' No input checks: see [MxHelperRobustSE()].
+#' No input checks: see `MxHelperRobustSE()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

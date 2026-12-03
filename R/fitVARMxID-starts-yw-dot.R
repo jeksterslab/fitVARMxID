@@ -6,74 +6,63 @@
   # and psi = Gamma(0) - beta Gamma(0) beta';
   # NULL when G(1) or beta is near singular or beta is not stable
   y <- sweep(
-    x = as.matrix(y),
+    x = as.matrix(x = y),
     MARGIN = 2L,
     STATS = mu
   )
-  k <- ncol(y)
-  n <- nrow(y)
-  if (n < k + 4L) {
-    # nolint start
-    return(NULL)
-    # nolint end
-  }
+  k <- ncol(x = y)
+  n <- nrow(x = y)
+  out <- NULL
   autocov <- function(h) {
     a <- y[(1L + h):n, , drop = FALSE]
     b <- y[1L:(n - h), , drop = FALSE]
     ok <- stats::complete.cases(a) & stats::complete.cases(b)
     if (sum(ok) < k + 2L) {
-      # nolint start
-      return(NULL)
-      # nolint end
+      out <- NULL
+    } else {
+      out <- crossprod(
+        x = a[ok, , drop = FALSE],
+        y = b[ok, , drop = FALSE]
+      ) / sum(ok)
     }
-    crossprod(
-      a[ok, , drop = FALSE],
-      b[ok, , drop = FALSE]
-    ) / sum(ok)
+    out
   }
-  g0 <- autocov(0L)
-  g1 <- autocov(1L)
-  g2 <- autocov(2L)
-  if (is.null(g0) || is.null(g1) || is.null(g2)) {
-    # nolint start
-    return(NULL)
-    # nolint end
+  usable <- n >= k + 4L
+  if (usable) {
+    g0 <- autocov(h = 0L)
+    g1 <- autocov(h = 1L)
+    g2 <- autocov(h = 2L)
+    usable <- !(is.null(x = g0) || is.null(x = g1) || is.null(x = g2))
   }
-  g0 <- 0.5 * (g0 + t(g0))
-  if (rcond(g1) < 1e-8) {
-    # nolint start
-    return(NULL)
-    # nolint end
+  if (usable) {
+    g0 <- 0.5 * (g0 + t(x = g0))
+    usable <- rcond(x = g1) >= 1e-8
   }
-  beta <- g2 %*% solve(g1)
-  if (
-    any(!is.finite(beta)) ||
-      rcond(beta) < 1e-8 ||
-      max(Mod(eigen(beta, only.values = TRUE)$values)) >= 1
-  ) {
-    # nolint start
-    return(NULL)
-    # nolint end
+  if (usable) {
+    beta <- g2 %*% solve(a = g1)
+    usable <- all(is.finite(x = beta)) &&
+      rcond(x = beta) >= 1e-8 &&
+      max(Mod(z = eigen(x = beta, only.values = TRUE)$values)) < 1
   }
-  theta <- diag(g0 - solve(beta) %*% g1)
-  # inside (0, G(0)) on the diagonal
-  theta <- pmin(
-    pmax(theta, 1e-6 * max(diag(g0))),
-    0.9 * diag(g0)
-  )
-  gamma0 <- g0 - diag(x = theta, nrow = k)
-  psi <- gamma0 - beta %*% gamma0 %*% t(beta)
-  psi <- .FitVARMxIDFloorPD(
-    x = psi
-  )
-  if (is.null(psi) || any(!is.finite(theta))) {
-    # nolint start
-    return(NULL)
-    # nolint end
+  if (usable) {
+    theta <- diag(x = g0 - solve(a = beta) %*% g1)
+    # inside (0, G(0)) on the diagonal
+    theta <- pmin(
+      pmax(theta, 1e-6 * max(diag(x = g0))),
+      0.9 * diag(x = g0)
+    )
+    gamma0 <- g0 - diag(x = theta, nrow = k)
+    psi <- gamma0 - beta %*% gamma0 %*% t(x = beta)
+    psi <- .FitVARMxIDFloorPD(
+      x = psi
+    )
+    if (!is.null(x = psi) && all(is.finite(x = theta))) {
+      out <- list(
+        beta = unname(obj = beta),
+        psi = psi,
+        theta = unname(obj = theta)
+      )
+    }
   }
-  list(
-    beta = unname(beta),
-    psi = psi,
-    theta = unname(theta)
-  )
+  out
 }

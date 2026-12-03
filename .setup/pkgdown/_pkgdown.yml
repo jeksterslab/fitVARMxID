@@ -15,9 +15,19 @@ template:
     code_font: {google: "JetBrains Mono"}
 
 reference:
-- title: Functions
+- title: Fitting
   contents:
-  - has_keyword("fitVARMxID")
+  - FitVARMxID
+  - FitVARMxIDSave
+  - FitVARMxIDControl
+- title: Failed ids
+  desc: Diagnostics with `converged(fit, details = TRUE)`; fit them again.
+  contents:
+  - Refit
+- title: Other functions
+  contents:
+  - LDL
+  - Softplus
 - title: Methods
   contents:
   - has_keyword("methods")

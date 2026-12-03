@@ -4,7 +4,7 @@
 #' or, when `values = NULL`, from `type`,
 #' as `.MxHelperSigmaFromLDLMxMatrix()` does.
 #' The model must hold the identity matrix `iden_name`.
-#' No input checks: see [MxHelperSigmaFixed()].
+#' No input checks: see `MxHelperSigmaFixed()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

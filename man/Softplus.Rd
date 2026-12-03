@@ -60,8 +60,11 @@ x_recovered
 \seealso{
 Other VAR Functions:
 \code{\link[=FitVARMxID]{FitVARMxID()}},
+\code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}},
 \code{\link[=FitVARMxIDSave]{FitVARMxIDSave()}},
-\code{\link[=LDL]{LDL()}}
+\code{\link[=LDL]{LDL()}},
+\code{\link[=Parameters]{Parameters()}},
+\code{\link[=Refit]{Refit()}}
 }
 \author{
 Ivan Jacob Agaloos Pesigan

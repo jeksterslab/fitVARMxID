@@ -83,7 +83,7 @@
       ...
     )
   }
-  if (identical(start, "data")) {
+  if (identical(x = start, y = "data")) {
     step <- "run"
     fit <- .FitVARMxIDCall(
       x = model,
@@ -138,7 +138,7 @@
       relax_on_last = TRUE
     )
   }
-  converged <- inherits(fit, "MxModel") && !needs_rescue(fit)
+  converged <- inherits(x = fit, what = "MxModel") && !needs_rescue(fit)
   at_boundary <- !converged && boundary(fit)
   # the test that accepted the fit: "gradient" or "newton"
   criterion <- NA_character_
@@ -150,11 +150,11 @@
       ok_codes = control$ok_codes,
       require_finite_fit = control$require_finite_fit
     )
-    if (is.character(attr(x = good_fit, which = "criterion"))) {
+    if (is.character(x = attr(x = good_fit, which = "criterion"))) {
       criterion <- attr(x = good_fit, which = "criterion")
     }
   }
-  if (isTRUE(robust)) {
+  if (isTRUE(x = robust)) {
     sandwich <- .RobustSE(
       model = fit
     )

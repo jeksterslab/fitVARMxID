@@ -4,5 +4,5 @@
       "No id converged; see `converged(object)`."
     )
   }
-  invisible(TRUE)
+  invisible(x = TRUE)
 }

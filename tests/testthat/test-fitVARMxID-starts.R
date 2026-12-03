@@ -4,9 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    set.seed(42)
+    set.seed(seed = 42)
     k <- 2
-    observed <- paste0("y", seq_len(k))
+    observed <- paste0("y", seq_len(length.out = k))
     beta <- matrix(
       data = c(0.50, 0.20, -0.10, 0.40),
       nrow = k
@@ -17,14 +17,14 @@ lapply(
     )
     mu <- c(1, 2)
     data <- as.data.frame(
-      simStateSpace::SimSSMVARFixed(
+      x = simStateSpace::SimSSMVARFixed(
         n = 2,
         time = 1000,
         mu0 = mu,
-        sigma0_l = diag(k),
-        alpha = c((diag(k) - beta) %*% mu),
+        sigma0_l = diag(x = k),
+        alpha = c((diag(x = k) - beta) %*% mu),
         beta = beta,
-        psi_l = t(chol(psi))
+        psi_l = t(x = chol(x = psi))
       )
     )
     phi <- matrix(
@@ -32,24 +32,24 @@ lapply(
       nrow = k
     )
     data_ct <- as.data.frame(
-      simStateSpace::SimSSMLinSDEFixed(
+      x = simStateSpace::SimSSMLinSDEFixed(
         n = 1,
         time = 2000,
         delta_t = 0.2,
         mu0 = c(0, 0),
-        sigma0_l = diag(k),
+        sigma0_l = diag(x = k),
         iota = c(0, 0),
         phi = phi,
-        sigma_l = t(chol(0.20 * diag(k))),
+        sigma_l = t(x = chol(x = 0.20 * diag(x = k))),
         nu = c(0, 0),
-        lambda = diag(k),
+        lambda = diag(x = k),
         theta_l = matrix(data = 0, nrow = k, ncol = k)
       )
     )
     y <- data[data$id == 1, observed]
     testthat::test_that(
-      paste(text, "DT starts near the truth"),
-      {
+      desc = paste(text, "DT starts near the truth"),
+      code = {
         s <- fitVARMxID:::.FitVARMxIDStartsID(
           y = y,
           time = NULL,
@@ -57,28 +57,28 @@ lapply(
           theta = FALSE
         )
         testthat::expect_true(
-          all(abs(s$beta - beta) <= 0.15)
+          object = all(abs(x = s$beta - beta) <= 0.15)
         )
         testthat::expect_true(
-          all(abs(s$psi - psi) <= 0.05)
+          object = all(abs(x = s$psi - psi) <= 0.05)
         )
         testthat::expect_true(
-          all(abs(s$mu - mu) <= 0.20)
+          object = all(abs(x = s$mu - mu) <= 0.20)
         )
         testthat::expect_equal(
-          s$alpha,
-          c((diag(k) - s$beta) %*% s$mu)
+          object = s$alpha,
+          expected = c((diag(x = k) - s$beta) %*% s$mu)
         )
         testthat::expect_null(
-          s$theta
+          object = s$theta
         )
       }
     )
     testthat::test_that(
-      paste(text, "DT starts with measurement error"),
-      {
+      desc = paste(text, "DT starts with measurement error"),
+      code = {
         y_me <- y + matrix(
-          data = stats::rnorm(n = 2 * nrow(y), sd = sqrt(0.10)),
+          data = stats::rnorm(n = 2 * nrow(x = y), sd = sqrt(x = 0.10)),
           ncol = k
         )
         s <- fitVARMxID:::.FitVARMxIDStartsID(
@@ -88,23 +88,23 @@ lapply(
           theta = TRUE
         )
         testthat::expect_length(
-          s$theta,
-          k
+          object = s$theta,
+          n = k
         )
         testthat::expect_true(
-          all(s$theta > 0)
+          object = all(s$theta > 0)
         )
         testthat::expect_true(
-          max(Mod(eigen(s$beta)$values)) < 1
+          object = max(Mod(z = eigen(x = s$beta)$values)) < 1
         )
         testthat::expect_true(
-          all(eigen(s$psi)$values > 0)
+          object = all(eigen(x = s$psi)$values > 0)
         )
       }
     )
     testthat::test_that(
-      paste(text, "CT starts near the truth"),
-      {
+      desc = paste(text, "CT starts near the truth"),
+      code = {
         s <- fitVARMxID:::.FitVARMxIDStartsID(
           y = data_ct[, observed],
           time = data_ct$time,
@@ -112,45 +112,45 @@ lapply(
           theta = FALSE
         )
         testthat::expect_true(
-          all(abs(s$beta - phi) <= 0.25)
+          object = all(abs(x = s$beta - phi) <= 0.25)
         )
         testthat::expect_true(
-          all(Re(eigen(s$beta)$values) < 0)
+          object = all(Re(z = eigen(x = s$beta)$values) < 0)
         )
         testthat::expect_equal(
-          s$alpha,
-          -1 * c(s$beta %*% s$mu)
+          object = s$alpha,
+          expected = -1 * c(s$beta %*% s$mu)
         )
       }
     )
     testthat::test_that(
-      paste(text, "drift from a transition matrix"),
-      {
+      desc = paste(text, "drift from a transition matrix"),
+      code = {
         drift <- fitVARMxID:::.FitVARMxIDStartsDrift(
-          beta = diag(c(0.5, 0.8)),
+          beta = diag(x = c(0.5, 0.8)),
           delta_t = 1
         )
         testthat::expect_equal(
-          diag(drift),
-          log(c(0.5, 0.8))
+          object = diag(x = drift),
+          expected = log(x = c(0.5, 0.8))
         )
         # negative eigenvalue: the Euler start
         drift <- fitVARMxID:::.FitVARMxIDStartsDrift(
-          beta = diag(c(-0.5, 0.5)),
+          beta = diag(x = c(-0.5, 0.5)),
           delta_t = 2
         )
         testthat::expect_true(
-          all(Re(eigen(drift)$values) < 0)
+          object = all(Re(z = eigen(x = drift)$values) < 0)
         )
       }
     )
     testthat::test_that(
-      paste(text, "too few pairs"),
-      {
+      desc = paste(text, "too few pairs"),
+      code = {
         y_na <- y[1:10, ]
         y_na[c(2, 4, 6, 8), 1] <- NA
         testthat::expect_null(
-          fitVARMxID:::.FitVARMxIDStartsID(
+          object = fitVARMxID:::.FitVARMxIDStartsID(
             y = y_na,
             time = NULL,
             ct = FALSE,
@@ -158,17 +158,17 @@ lapply(
           )
         )
         testthat::expect_null(
-          fitVARMxID:::.FitVARMxIDPairs(
+          object = fitVARMxID:::.FitVARMxIDPairs(
             y = y[1, ]
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "floor"),
-      {
+      desc = paste(text, "floor"),
+      code = {
         testthat::expect_null(
-          fitVARMxID:::.FitVARMxIDFloorPD(
+          object = fitVARMxID:::.FitVARMxIDFloorPD(
             x = matrix(data = 0, nrow = 2, ncol = 2)
           )
         )
@@ -176,7 +176,7 @@ lapply(
           x = matrix(data = c(1, 1, 1, 1), nrow = 2)
         )
         testthat::expect_true(
-          min(eigen(x)$values) > 0
+          object = min(eigen(x = x)$values) > 0
         )
       }
     )
@@ -219,38 +219,38 @@ lapply(
       theta_d_equal = FALSE
     )
     testthat::test_that(
-      paste(text, "one start per id"),
-      {
+      desc = paste(text, "one start per id"),
+      code = {
         s <- do.call(
           what = fitVARMxID:::.FitVARMxIDStarts,
           args = args
         )
         testthat::expect_length(
-          s$beta_values,
-          2
+          object = s$beta_values,
+          n = 2
         )
         testthat::expect_length(
-          s$mu_values,
-          2
+          object = s$mu_values,
+          n = 2
         )
         testthat::expect_null(
-          s$alpha_values
+          object = s$alpha_values
         )
         testthat::expect_null(
-          s$theta_d_values
+          object = s$theta_d_values
         )
         psi_hat <- fitVARMxID::InvLDL(
           s_l = s$psi_l_values[[1]],
           uc_d = s$psi_d_values[[1]]
         )
         testthat::expect_true(
-          all(abs(psi_hat - psi) <= 0.05)
+          object = all(abs(x = psi_hat - psi) <= 0.05)
         )
       }
     )
     testthat::test_that(
-      paste(text, "user values kept; masked by free"),
-      {
+      desc = paste(text, "user values kept; masked by free"),
+      code = {
         beta_free <- matrix(
           data = c(TRUE, FALSE, TRUE, TRUE),
           nrow = k
@@ -258,8 +258,8 @@ lapply(
         s <- do.call(
           what = fitVARMxID:::.FitVARMxIDStarts,
           args = utils::modifyList(
-            args,
-            list(
+            x = args,
+            val = list(
               mu_values = c(5, 5),
               beta_free = beta_free,
               beta_ubound = 0.45,
@@ -268,31 +268,31 @@ lapply(
           )
         )
         testthat::expect_identical(
-          s$mu_values,
-          c(5, 5)
+          object = s$mu_values,
+          expected = c(5, 5)
         )
         # the fixed element keeps its default value
         testthat::expect_identical(
-          s$beta_values[[1]][2, 1],
-          0
+          object = s$beta_values[[1]][2, 1],
+          expected = 0
         )
         testthat::expect_true(
-          all(s$beta_values[[1]] < 0.45)
+          object = all(s$beta_values[[1]] < 0.45)
         )
         testthat::expect_identical(
-          s$psi_d_values[[1]][1],
-          s$psi_d_values[[1]][2]
+          object = s$psi_d_values[[1]][1],
+          expected = s$psi_d_values[[1]][2]
         )
       }
     )
     testthat::test_that(
-      paste(text, "fixed blocks are not filled"),
-      {
+      desc = paste(text, "fixed blocks are not filled"),
+      code = {
         s <- do.call(
           what = fitVARMxID:::.FitVARMxIDStarts,
           args = utils::modifyList(
-            args,
-            list(
+            x = args,
+            val = list(
               mu_fixed = TRUE,
               beta_fixed = TRUE,
               psi_fixed = TRUE
@@ -300,22 +300,24 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(vapply(s, is.null, logical(1)))
+          object = all(
+            vapply(X = s, FUN = is.null, FUN.VALUE = logical(length = 1))
+          )
         )
       }
     )
     testthat::test_that(
-      paste(text, "mask and clip"),
-      {
+      desc = paste(text, "mask and clip"),
+      code = {
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDStartsMask(
+          object = fitVARMxID:::.FitVARMxIDStartsMask(
             x = c(3, -3, 1),
             default = c(0, 0, 0),
             free = c(TRUE, TRUE, FALSE),
             lbound = -2,
             ubound = c(2, 2, NA)
           ),
-          c(2 - 2e-3, -2 + 2e-3, 0)
+          expected = c(2 - 2e-3, -2 + 2e-3, 0)
         )
       }
     )

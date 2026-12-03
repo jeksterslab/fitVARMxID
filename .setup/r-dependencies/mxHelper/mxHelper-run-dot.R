@@ -5,7 +5,7 @@
 #' (`.MxHelperIsGoodFit()`) with a positive definite Hessian
 #' (`.MxHelperHasPdHessian()`).
 #' On an error, the input model is returned.
-#' No input checks: see [MxHelperRun()].
+#' No input checks: see `MxHelperRun()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

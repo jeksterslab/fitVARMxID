@@ -18,10 +18,10 @@
       theta = theta
     ),
     FUN = isTRUE,
-    FUN.VALUE = logical(1)
+    FUN.VALUE = logical(length = 1)
   )
   idx <- lapply(
-    X = names(select)[select],
+    X = names(x = select)[select],
     FUN = function(name) {
       grep(
         pattern = paste0(
@@ -34,6 +34,6 @@
     }
   )
   as.integer(
-    unlist(idx)
+    x = unlist(x = idx)
   )
 }

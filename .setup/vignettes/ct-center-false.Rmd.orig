@@ -308,7 +308,7 @@ library(fitVARMxID)
 
 The `FitVARMxID` function fits a CT-VAR model on each individual $i$.
 
-> **Note:** Consider using the argument `ncores` to use multiple cores for parallel processing.
+> **Note:** Use the argument `ncores` of `FitVARMxIDControl()` to fit the ids in parallel.
 
 ```{r, fit, message = FALSE, warning = FALSE, results = "hide"}
 fit <- FitVARMxID(
@@ -318,8 +318,22 @@ fit <- FitVARMxID(
   ct = TRUE,
   time = "time",
   center = FALSE,
-  ncores = parallel::detectCores()
+  control = FitVARMxIDControl(
+    ncores = parallel::detectCores()
+  )
 )
+```
+
+#### Convergence
+
+`converged()` flags the ids that converged;
+with `details = TRUE`, it gives the diagnostics of each id
+(status code, gradient, Hessian, parameters at bounds,
+and the reason for an id that did not converge).
+`Refit()` fits the ids that did not converge again.
+
+```{r, converged}
+converged(fit, prop = TRUE)
 ```
 
 #### Parameter estimates

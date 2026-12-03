@@ -15,7 +15,7 @@
 #' Candidates are ranked by the criteria they meet, then by the
 #' fit value; when the criteria are not met, the best candidate
 #' is returned with a warning.
-#' No input checks: see [MxHelperEnsureGoodHessian()].
+#' No input checks: see `MxHelperEnsureGoodHessian()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
