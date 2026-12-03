@@ -7,7 +7,7 @@
                           nu_ubound) {
   # D
   # observed variables on covariates
-  if (isTRUE(nu_fixed)) {
+  if (isTRUE(x = nu_fixed)) {
     nu_free <- FALSE
   }
   m <- k
@@ -20,7 +20,7 @@
   row <- observed
   col <- "nu"
   name <- "nu"
-  if (isTRUE(nu_fixed)) {
+  if (isTRUE(x = nu_fixed)) {
     nu <- .MxHelperFullFixed(
       m = m,
       n = n,

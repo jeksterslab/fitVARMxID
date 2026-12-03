@@ -10,7 +10,7 @@
       key = "Number of Threads"
     )
     on.exit(
-      OpenMx::mxOption(
+      expr = OpenMx::mxOption(
         key = "Number of Threads",
         value = threads
       ),
@@ -29,16 +29,19 @@
         mc.preschedule = FALSE
       )
     } else {
-      cl <- parallel::makeCluster(ncores)
+      cl <- parallel::makeCluster(spec = ncores)
       on.exit(
-        parallel::stopCluster(
+        expr = parallel::stopCluster(
           cl = cl
         ),
         add = TRUE
       )
       parallel::clusterEvalQ(
         cl = cl,
-        library(OpenMx)
+        # nolint start: undesirable_function_linter. Reason: OpenMx must be
+        # attached on the workers.
+        expr = library(package = OpenMx)
+        # nolint end
       )
       out <- parallel::parLapply(
         cl = cl,
@@ -55,6 +58,6 @@
       ...
     )
   }
-  names(out) <- names(x)
+  names(x = out) <- names(x = x)
   out
 }

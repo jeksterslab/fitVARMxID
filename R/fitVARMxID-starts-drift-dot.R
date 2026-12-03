@@ -5,27 +5,28 @@
   # the matrix logarithm when beta is diagonalizable
   # with positive real eigenvalues, otherwise the Euler start;
   # then projected to Hurwitz
-  k <- nrow(beta)
+  k <- nrow(x = beta)
   eig <- eigen(
     x = beta
   )
   vectors <- eig$vectors
   values <- eig$values
-  real <- all(abs(Im(values)) < 1e-8) && all(abs(Im(vectors)) < 1e-8)
+  real <- all(abs(x = Im(z = values)) < 1e-8) &&
+    all(abs(x = Im(z = vectors)) < 1e-8)
   drift <- NULL
   if (real) {
-    values <- Re(values)
-    vectors <- Re(vectors)
-    if (all(values > 1e-8) && rcond(vectors) > 1e-8) {
-      drift <- vectors %*% (log(values) * solve(vectors)) / delta_t
+    values <- Re(z = values)
+    vectors <- Re(z = vectors)
+    if (all(values > 1e-8) && rcond(x = vectors) > 1e-8) {
+      drift <- vectors %*% (log(x = values) * solve(a = vectors)) / delta_t
     }
   }
-  if (is.null(drift) || any(!is.finite(drift))) {
-    drift <- (beta - diag(k)) / delta_t
+  if (is.null(x = drift) || any(!is.finite(x = drift))) {
+    drift <- (beta - diag(x = k)) / delta_t
   }
   drift <- simStateSpace::ProjectToHurwitz(
     x = drift
   )
-  dimnames(drift) <- NULL
+  dimnames(x = drift) <- NULL
   drift
 }

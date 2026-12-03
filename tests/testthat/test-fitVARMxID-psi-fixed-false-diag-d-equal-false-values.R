@@ -4,14 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
+    testthat::skip_on_cran()
     k <- 3
-    idx <- seq_len(k)
+    idx <- seq_len(length.out = k)
     statenames <- paste0(
       "eta",
       idx
@@ -38,18 +33,18 @@ lapply(
       psi_l_values = NULL
     )
     testthat::test_that(
-      paste(text, "list"),
-      {
+      desc = paste(text, "list"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          is.list(
-            psi
+          object = is.list(
+            x = psi
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             names(
-              psi
+              x = psi
             ) == c(
               "psi_d",
               "psi_d_vec",
@@ -63,20 +58,20 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "psi_d"),
-      {
+      desc = paste(text, "psi_d"),
+      code = {
         testthat::skip_on_cran()
         obj <- psi$psi_d
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "psi_d"
+          object = obj$name == "psi_d"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == matrix(
               data = 1,
               nrow = k,
@@ -85,7 +80,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             c(
               obj$labels
             ) == paste0(
@@ -100,7 +95,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == matrix(
               data = TRUE,
               nrow = k,
@@ -109,32 +104,32 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$lbound == -2.5
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$ubound == 2.5
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "psi_vec"),
-      {
+      desc = paste(text, "psi_vec"),
+      code = {
         testthat::skip_on_cran()
         obj <- psi$psi_vec
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "psi_vec"
+          object = obj$name == "psi_vec"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == matrix(
               data = 0,
               nrow = k,
@@ -143,7 +138,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             c(obj$labels) == paste0(
               "psi",
               "[",
@@ -155,7 +150,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == matrix(
               data = FALSE,
               nrow = k,
@@ -164,97 +159,97 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$lbound
+              x = obj$lbound
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$ubound
+              x = obj$ubound
             )
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "psi"),
-      {
+      desc = paste(text, "psi"),
+      code = {
         testthat::skip_on_cran()
         obj <- psi$psi
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          obj$name == "psi"
+          object = obj$name == "psi"
         )
         testthat::expect_true(
-          is.null(
-            obj$values
+          object = is.null(
+            x = obj$values
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$labels
+          object = is.null(
+            x = obj$labels
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$free
+          object = is.null(
+            x = obj$free
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$lbound
+          object = is.null(
+            x = obj$lbound
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$ubound
+          object = is.null(
+            x = obj$ubound
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "q_mat"),
-      {
+      desc = paste(text, "q_mat"),
+      code = {
         testthat::skip_on_cran()
         obj <- psi$q_mat
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          obj$name == "Q"
+          object = obj$name == "Q"
         )
         testthat::expect_true(
-          is.null(
-            obj$values
+          object = is.null(
+            x = obj$values
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$labels
+          object = is.null(
+            x = obj$labels
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$free
+          object = is.null(
+            x = obj$free
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$lbound
+          object = is.null(
+            x = obj$lbound
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$ubound
+          object = is.null(
+            x = obj$ubound
           )
         )
       }

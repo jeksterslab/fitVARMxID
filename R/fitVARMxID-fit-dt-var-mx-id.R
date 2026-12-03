@@ -8,13 +8,13 @@
 #' ## Measurement Model
 #' By default, the measurement model is given by
 #' \deqn{
-#'   \mathbf{y}_{i, t}
+#'   \boldsymbol{y}_{i, t}
 #'   =
 #'   \boldsymbol{\eta}_{i, t} .
 #' }
 #' However, the full measurement model can be parameterized as follows
 #' \deqn{
-#'   \mathbf{y}_{i, t}
+#'   \boldsymbol{y}_{i, t}
 #'   =
 #'   \boldsymbol{\nu}_{i}
 #'   +
@@ -29,12 +29,12 @@
 #'   \sim
 #'   \mathcal{N}
 #'   \left(
-#'   \mathbf{0},
+#'   \boldsymbol{0},
 #'   \boldsymbol{\Theta}_{i}
 #'   \right)
 #' }
 #' where
-#' \eqn{\mathbf{y}_{i, t}},
+#' \eqn{\boldsymbol{y}_{i, t}},
 #' \eqn{\boldsymbol{\eta}_{i, t}},
 #' and
 #' \eqn{\boldsymbol{\varepsilon}_{i, t}}
@@ -45,7 +45,7 @@
 #' and
 #' \eqn{\boldsymbol{\Theta}_{i}}
 #' are model parameters.
-#' \eqn{\mathbf{y}_{i, t}}
+#' \eqn{\boldsymbol{y}_{i, t}}
 #' represents a vector of observed random variables,
 #' \eqn{\boldsymbol{\eta}_{i, t}}
 #' a vector of latent random variables,
@@ -83,7 +83,7 @@
 #'   \sim
 #'   \mathcal{N}
 #'   \left(
-#'   \mathbf{0},
+#'   \boldsymbol{0},
 #'   \boldsymbol{\Psi}_{i}
 #'   \right)
 #' }
@@ -156,7 +156,7 @@
 #'   +
 #'   \boldsymbol{\Psi}_{i}^{\frac{1}{2}}
 #'   \mathrm{d}
-#'   \mathbf{W}_{i, t}
+#'   \boldsymbol{W}_{i, t}
 #' }
 #' note that \eqn{\mathrm{d}\boldsymbol{W}}
 #' is a Wiener process or Brownian motion,
@@ -177,7 +177,7 @@
 #'   +
 #'   \boldsymbol{\Psi}_{i}^{\frac{1}{2}}
 #'   \mathrm{d}
-#'   \mathbf{W}_{i, t}
+#'   \boldsymbol{W}_{i, t}
 #' }
 #'
 #' @author Ivan Jacob Agaloos Pesigan
@@ -204,231 +204,151 @@
 #'   When `center = TRUE`, `alpha` is implied and the set-point `mu` is
 #'   estimated. When `center = FALSE`,
 #'   `alpha` is estimated and `mu` is implied.
-#' @param mu_fixed Logical.
-#'   If `TRUE`, the set-point mean vector `mu`
-#'   is fixed to `mu_values`.
-#'   If `mu_fixed = TRUE` and `mu_values = NULL`,
-#'   `mu` is fixed to a zero vector.
-#'   If `FALSE`, `mu` is estimated.
-#' @param alpha_fixed Logical.
-#'   If `TRUE`,
-#'   the dynamic model intercept vector `alpha`
-#'   is fixed to `alpha_values`.
-#'   If `FALSE`, `alpha` is estimated.
-#' @param nu_fixed Logical.
-#'   If `TRUE`,
-#'   the measurement model intercept vector `nu`
-#'   is fixed to `nu_values`.
-#'   If `FALSE`, `nu` is estimated.
-#' @param mu0_fixed Logical.
-#'   If `TRUE`, the initial mean vector `mu0` is fixed.
-#'   If `mu0_fixed = TRUE` and `mu0_func = TRUE`,
-#'   `mu0` is fixed to the implied stable mean vector.
-#'   If `mu0_fixed = TRUE` and `mu0_values = NULL`,
-#'   `mu0` is fixed to a zero vector.
-#'   If `FALSE`, `mu0` is estimated.
-#'   With one time series per id, a free `mu0` is weakly identified;
-#'   `mu0` is an initial condition and is not reported by
-#'   `coef()`, `vcov()`, `confint()`, `summary()`, or `plot()`.
-#' @param mu0_func Logical.
-#'   If `TRUE` and `mu0_fixed = TRUE`,
-#'   `mu0` is fixed to the implied stable mean vector.
-#' @param mu_free Logical vector indicating
-#'   which elements of `mu` are freely estimated.
-#'   If `NULL`, all elements are free.
-#'   Ignored if `mu_fixed = TRUE`.
-#' @param alpha_free Logical vector indicating
-#'   which elements of `alpha` are freely estimated.
-#'   If `NULL`, all elements are free.
-#'   Ignored if `alpha_fixed = TRUE`.
-#' @param nu_free Logical vector indicating
-#'   which elements of `nu` are freely estimated.
-#'   If `NULL`, all elements are free.
-#'   Ignored if `nu_fixed = TRUE`.
-#' @param mu0_free Logical vector indicating
-#'   which elements of `mu0` are free.
-#'   Ignored if `mu0_fixed = TRUE`.
-#' @param mu_values Numeric vector of values for `mu`.
-#'   If `mu_fixed = TRUE`, these are fixed values.
-#'   If `mu_fixed = FALSE`, these are starting values.
-#'   If `NULL`, defaults to a vector of zeros.
-#' @param alpha_values Numeric vector of values for `alpha`.
-#'   If `alpha_fixed = TRUE`, these are fixed values.
-#'   If `alpha_fixed = FALSE`, these are starting values.
-#'   If `NULL`, defaults to a vector of zeros.
-#' @param nu_values Numeric vector of values for `nu`.
-#'   If `nu_fixed = TRUE`, these are fixed values.
-#'   If `nu_fixed = FALSE`, these are starting values.
-#'   If `NULL`, defaults to a vector of zeros.
-#' @param mu0_values Numeric vector of values for `mu0`.
-#'   If `mu0_fixed = TRUE`, these are fixed values.
-#'   If `mu0_fixed = FALSE`, these are starting values.
-#'   If `NULL`, defaults to a vector of zeros.
-#'   Ignored if `mu0_fixed = TRUE` and `mu0_func = TRUE`.
-#' @param mu_lbound Numeric vector of lower bounds for `mu`.
-#'   Ignored if `mu_fixed = TRUE`.
-#' @param alpha_lbound Numeric vector of lower bounds for `alpha`.
-#'   Ignored if `alpha_fixed = TRUE`.
-#' @param nu_lbound Numeric vector of lower bounds for `nu`.
-#'   Ignored if `nu_fixed = TRUE`.
-#' @param mu0_lbound Numeric vector of lower bounds for `mu0`.
-#'   Ignored if `mu0_fixed = TRUE`.
-#' @param mu_ubound Numeric vector of upper bounds for `mu`.
-#'   Ignored if `mu_fixed = TRUE`.
-#' @param alpha_ubound Numeric vector of upper bounds for `alpha`.
-#'   Ignored if `alpha_fixed = TRUE`.
-#' @param nu_ubound Numeric vector of upper bounds for `nu`.
-#'   Ignored if `nu_fixed = TRUE`.
-#' @param mu0_ubound Numeric vector of upper bounds for `mu0`.
-#'   Ignored if `mu0_fixed = TRUE`.
-#' @param beta_fixed Logical.
-#'   If `TRUE`, the dynamic model coefficient matrix `beta` is fixed.
-#'   If `FALSE`, `beta` is estimated.
-#' @param beta_free Logical matrix indicating
-#'   which elements of `beta` are freely estimated.
-#'   If `NULL`, all elements are free.
-#'   Ignored if `beta_fixed = TRUE`.
-#' @param beta_values Numeric matrix.
-#'   Values for `beta`.
-#'   If `beta_fixed = TRUE`, these are fixed values;
-#'   if `beta_fixed = FALSE`, these are starting values.
-#'   If `NULL`, defaults to a diagonal matrix
-#'   with -0.001 when `ct = TRUE` and 0.001 when `ct = FALSE`.
-#' @param beta_lbound Numeric matrix.
-#'   Lower bounds for `beta`.
-#'   Ignored if `beta_fixed = TRUE`.
-#'   If `NULL` and `ct = FALSE`,
-#'   defaults to `-2.5`.
-#'   If `NULL` and `ct = TRUE`,
-#'   defaults to `NA`.
-#' @param beta_ubound Numeric matrix.
-#'   Upper bounds for `beta`.
-#'   Ignored if `beta_fixed = TRUE`.
-#'   If `NULL` and `ct = FALSE`,
-#'   defaults to `+2.5`.
-#'   If `NULL` and `ct = TRUE`,
-#'   diagonal upper bounds are set to `-1e-05`
-#'   and the off-diagonals are set to `NA`.
-#' @param psi_diag Logical.
-#'   If `TRUE`, `psi` is diagonal.
-#'   If `FALSE`, `psi` is symmetric.
-#' @param theta_diag Logical.
-#'   If `TRUE`, `theta` is diagonal.
-#'   If `FALSE`, `theta` is symmetric.
-#' @param sigma0_diag Logical.
-#'   If `TRUE`, `sigma0` is diagonal.
-#'   If `FALSE`, `sigma0` is symmetric.
-#' @param psi_fixed Logical.
-#'   If `TRUE`, the process noise covariance matrix `psi`
-#'   is fixed using `psi_d_values` and `psi_l_values`.
-#'   If `psi_d_values` is `NULL` it is fixed to a zero matrix.
-#'   If `FALSE`, `psi` is estimated.
-#' @param theta_fixed Logical.
-#'   If `TRUE`, the measurement error covariance matrix `theta`
-#'   is fixed using `theta_d_values` and `theta_l_values`.
-#'   If `theta_d_values` is `NULL` it is fixed to a zero matrix.
-#'   If `FALSE`, `theta` is estimated.
-#' @param sigma0_fixed Logical.
-#'   If `TRUE`, the initial condition covariance matrix `sigma0`
-#'   is fixed using `sigma0_d_values` and `sigma0_l_values`.
-#'   If `sigma0_fixed = TRUE` and `sigma0_func = TRUE`,
-#'   `sigma0` is fixed to the implied stable covariance matrix.
-#'   If `sigma0_fixed = TRUE` and `sigma0_d_values = NULL`,
-#'   `sigma0` is fixed to a diffused matrix.
-#'   With one time series per id, a free `sigma0` is weakly identified;
-#'   `sigma0` is an initial condition and is not reported by
-#'   `coef()`, `vcov()`, `confint()`, `summary()`, or `plot()`.
-#' @param sigma0_func Logical.
-#'   If `TRUE` and `sigma0_fixed = TRUE`, `sigma0` is fixed to
-#'   the implied stable covariance matrix.
-#' @param psi_d_free Logical vector
-#'   indicating free/fixed status of the elements of `psi_d`.
-#'   If `NULL`, all element of `psi_d` are free.
-#' @param theta_d_free Logical vector
-#'   indicating free/fixed status of the diagonal parameters `theta_d`.
-#'   If `NULL`, all element of `theta_d` are free.
-#' @param sigma0_d_free Logical vector
-#'   indicating free/fixed status of the elements of `sigma0_d`.
-#'   If `NULL`, all element of `sigma0_d` are free.
-#' @param psi_l_free Logical matrix
-#'   indicating which strictly-lower-triangular elements of `psi_l` are free.
-#'   If `NULL`, all element of `psi_l` are free.
-#'   Ignored if `psi_diag = TRUE`.
-#' @param theta_l_free Logical matrix
-#'   indicating which strictly-lower-triangular elements of `theta_l` are free.
-#'   If `NULL`, all element of `theta_l` are free.
-#'   Ignored if `theta_diag = TRUE`.
-#' @param sigma0_l_free Logical matrix
-#'   indicating which strictly-lower-triangular elements of `sigma0_l` are free.
-#'   If `NULL`, all element of `sigma0_l` are free.
-#'   Ignored if `sigma0_diag = TRUE`.
-#' @param psi_d_values Numeric vector
-#'   with starting values for `psi_d`.
-#'   If `psi_fixed = TRUE`, these are fixed values.
-#'   If `psi_fixed = FALSE`, these are starting values.
-#' @param theta_d_values Numeric vector
-#'   with starting values for `theta_d`.
-#'   If `theta_fixed = TRUE`, these are fixed values.
-#'   If `theta_fixed = FALSE`, these are starting values.
-#' @param sigma0_d_values Numeric vector
-#'   with starting values for `sigma0_d`.
-#'   If `sigma0_fixed = TRUE`, these are fixed values.
-#'   If `sigma0_fixed = FALSE`, these are starting values.
-#' @param psi_d_lbound Numeric vector
-#'   with lower bounds for `psi_d`.
-#' @param theta_d_lbound Numeric vector
-#'   with lower bounds for `theta_d`.
-#' @param sigma0_d_lbound Numeric vector
-#'   with lower bounds for `sigma0_d`.
-#' @param psi_d_ubound Numeric vector
-#'   with upper bounds for `psi_d`.
-#' @param theta_d_ubound Numeric vector
-#'   with upper bounds for `theta_d`.
-#' @param sigma0_d_ubound Numeric vector
-#'   with upper bounds for `sigma0_d`.
-#' @param psi_l_values Numeric matrix
-#'   of starting values
-#'   for the strictly-lower-triangular elements of `psi_l`.
-#' @param theta_l_values Numeric matrix
-#'   of starting values
-#'   for the strictly-lower-triangular elements of `theta_l`.
-#' @param sigma0_l_values Numeric matrix
-#'   of starting values
-#'   for the strictly-lower-triangular elements of `sigma0_l`.
-#' @param psi_l_lbound Numeric matrix
-#'   with lower bounds for `psi_l`.
-#' @param theta_l_lbound Numeric matrix
-#'   with lower bounds for `theta_l`.
-#' @param sigma0_l_lbound Numeric matrix
-#'   with lower bounds for `sigma0_l`.
-#' @param psi_l_ubound Numeric matrix
-#'   with upper bounds for `psi_l`.
-#' @param theta_l_ubound Numeric matrix
-#'   with upper bounds for `theta_l`.
-#' @param sigma0_l_ubound Numeric matrix
-#'   with upper bounds for `sigma0_l`.
-#' @param psi_d_equal Logical.
-#'   When `TRUE`, all free diagonal elements of `psi_d` are constrained
-#'   to be equal and estimated as a single shared parameter.
-#'   Ignored if no diagonal elements are free.
-#' @param theta_d_equal Logical.
-#'   When `TRUE`, all free diagonal elements of `theta_d` are constrained
-#'   to be equal and estimated as a single shared parameter.
-#'   Ignored if no diagonal elements are free.
-#' @param sigma0_d_equal Logical.
-#'   When `TRUE`, all free diagonal elements of `sigma0_d` are constrained
-#'   to be equal and estimated as a single shared parameter.
-#'   Ignored if no diagonal elements are free.
-#' @param robust Logical.
-#'   If `TRUE`, calculate robust (sandwich) sampling variance-covariance matrix.
+#' @param noise Character string.
+#'   Structure of the `noise` block
+#'   (\eqn{\boldsymbol{\Psi}}: the process noise covariance matrix in DT,
+#'   the diffusion matrix in CT):
+#'   `"full"` (the default), a symmetric matrix,
+#'   or `"diag"`, a diagonal matrix.
+#' @param error Character string.
+#'   Structure of the `error` block
+#'   (\eqn{\boldsymbol{\Theta}}: the measurement error covariance matrix):
+#'   `"none"` (the default), fixed at zero (no measurement error),
+#'   `"diag"`, a diagonal matrix, or `"full"`, a symmetric matrix.
+#'   With `"diag"` or `"full"`, `error` is estimated.
+#' @param initial Character string.
+#'   The initial condition
+#'   (`init_mean`, \eqn{\boldsymbol{\mu}_{0}},
+#'   and `init_cov`, \eqn{\boldsymbol{\Sigma}_{0}}).
+#'   `"stationary"` (the default): the mean and the covariance matrix
+#'   implied by the stationary process.
+#'   `"diffuse"`: a zero mean and an identity covariance matrix,
+#'   not implied by the process
+#'   (estimates outside the stationary region are then possible).
+#'   `"values"`: fixed at `values$init_mean`
+#'   (zero if `NULL`) and `values$init_cov`.
+#'   `"free"`: estimated (weakly identified with a single series;
+#'   starting values from `values`).
+#' @param free Named list by block.
+#'   Which elements of each block are estimated.
+#'   The blocks are
+#'   `setpoint` (\eqn{\boldsymbol{\mu}}, with `center = TRUE`),
+#'   `intercept` (\eqn{\boldsymbol{\alpha}}, with `center = FALSE`),
+#'   `effects` (\eqn{\boldsymbol{\beta}}: the autoregressive and
+#'   cross-lagged effects in DT, the drift matrix in CT),
+#'   `noise` (\eqn{\boldsymbol{\Psi}}),
+#'   `obs_intercept` (\eqn{\boldsymbol{\nu}}),
+#'   `error` (\eqn{\boldsymbol{\Theta}}),
+#'   `init_mean` (\eqn{\boldsymbol{\mu}_{0}}),
+#'   and `init_cov` (\eqn{\boldsymbol{\Sigma}_{0}});
+#'   see the notation table in Details.
+#'   Each element is `TRUE` or `FALSE` for the whole block,
+#'   or a logical vector or matrix of the block's shape.
+#'   `FALSE` fixes the block (or the element) at `values`.
+#'   A block left out keeps its default:
+#'   `setpoint`, `intercept`, `effects`, and `noise` are estimated,
+#'   `obs_intercept` is fixed at zero,
+#'   and `error`, `init_mean`, and `init_cov` follow
+#'   `error` and `initial`.
+#'   For the covariance blocks (`noise`, `error`, `init_cov`),
+#'   `free` is a symmetric logical matrix:
+#'   the diagonal frees the variances
+#'   and the lower triangle the elements of the LDL factor.
+#'   All free, diagonal, and all fixed are exact.
+#'   A fixed off-diagonal element fixes the element of the LDL factor
+#'   (at its value in `values`), not the covariance,
+#'   unless the earlier variables are uncorrelated.
+#' @param values Named list by block.
+#'   Starting values of the free elements
+#'   and values of the fixed elements.
+#'   Mean blocks are vectors and `effects` is a matrix.
+#'   Covariance blocks are covariance matrices
+#'   (symmetric and positive definite).
+#'   Each element can also be a list with one value per `id`.
+#'   A block left out starts from the data (`start = "data"`)
+#'   or from the defaults:
+#'   zero for the mean blocks,
+#'   a diagonal `effects` matrix with 0.001 (DT) or -0.001 (CT),
+#'   and identity covariance matrices
+#'   (`softplus(1)` on the diagonal).
+#' @param lbound,ubound Named lists by block.
+#'   Lower and upper bounds of the free elements.
+#'   For `effects`, the defaults are `-2.5` and `2.5` in DT;
+#'   in CT, no lower bound and an upper bound of `-1e-05`
+#'   on the diagonal.
+#'   For the covariance blocks, the bounds apply to the variances only
+#'   (a vector, or a matrix with `NA` off the diagonal);
+#'   they must be positive.
+#' @param equal Named list by block.
+#'   `equal$noise = TRUE` (or `error`, `init_cov`)
+#'   constrains the free variances of the block
+#'   to be equal, estimated as a single shared parameter.
+#' @param stable Logical.
+#'   If `TRUE`, every trial value of `effects` is stable
+#'   (in discrete time, the eigenvalues of the transition matrix
+#'   are inside the unit circle;
+#'   in continuous time, the eigenvalues of the drift matrix
+#'   have negative real parts),
+#'   so the estimates are stable too.
+#'   `effects` is then a function of other parameters:
+#'   with every element free, the reparameterization of
+#'   Ansley and Kohn (discrete time)
+#'   or the Lyapunov form \eqn{(-\boldsymbol{\Psi} / 2 + \boldsymbol{M})
+#'   \boldsymbol{V}^{-1}}, with \eqn{\boldsymbol{V}} positive definite and
+#'   \eqn{\boldsymbol{M}} skew-symmetric (continuous time);
+#'   with a diagonal or triangular pattern in `free$effects`,
+#'   the diagonal through \eqn{\tanh} (discrete time)
+#'   or \eqn{-\mathrm{softplus}} (continuous time).
+#'   Other patterns, `lbound$effects`, `ubound$effects`,
+#'   and `method = "ols"` are errors.
+#'   `coef()` and `vcov()` report `effects` as usual
+#'   (standard errors by the delta method).
+#'   With `initial = "stationary"` (the default),
+#'   the estimates are already stable in practice:
+#'   the stationary initial covariance keeps the likelihood
+#'   inside the stable region.
+#'   `stable = TRUE` matters with the other `initial` options.
+#'   Default: `FALSE`.
+#' @param se Character string.
+#'   The sampling covariance matrix the methods use by default.
+#'   `"model"` (the default): the inverse of the information matrix.
+#'   `"small"`: for discrete-time models without measurement error,
+#'   with `effects` and the `setpoint` (or `intercept`) free,
+#'   the small-sample (HC3-type) sandwich of the `intercept`/`setpoint`
+#'   and `effects` blocks from the least squares regression of
+#'   \eqn{\boldsymbol{y}_{t}} on \eqn{\boldsymbol{y}_{t - 1}}
+#'   (the delta method for the `setpoint`);
+#'   the other blocks use `"model"`.
+#'   In a simulation (2026; \eqn{k} = 2 and 3,
+#'   \eqn{T} from 20 to 150), the model-based standard errors
+#'   of `effects` were too small for short series
+#'   (about .81 to .88 of the empirical standard deviation at
+#'   \eqn{T = 20}), and the HC3-type ones were close
+#'   (.98 to 1.08; Wald coverage .91 to .95).
+#'   `"robust"` (the OpenMx sandwich) is deprecated:
+#'   with a single time series it is too small
+#'   (.37 to .72 of the empirical standard deviation in the same study),
+#'   so `"model"` is used with a warning.
+#' @param bias_correct Logical.
+#'   If `TRUE`, `coef()` returns `effects` corrected for the small-sample
+#'   bias of the least squares estimate
+#'   (Nicholls and Pope, 1988; Pope, 1990),
+#'   evaluated at the least squares estimate.
+#'   For the same models as `se = "small"`, which pairs with it.
+#'   The correction is `NA` for an `id` whose estimate,
+#'   or corrected estimate, is not stable
+#'   (`converged(fit, details = TRUE)$bias_corrected`).
+#'   In the simulation above, the correction removed
+#'   50 to 100 percent of the bias at little cost in variance.
+#'   Default: `FALSE`.
 #' @param method Character string.
 #'   If `"ml"` (the default),
 #'   fit the state space model by maximum likelihood
 #'   with the Kalman filter in OpenMx.
 #'   If `"ols"`, estimate the discrete-time model without measurement error
 #'   in closed form:
-#'   the least squares regression of \eqn{\mathbf{y}_{t}}
-#'   on \eqn{\mathbf{y}_{t - 1}}
+#'   the least squares regression of \eqn{\boldsymbol{y}_{t}}
+#'   on \eqn{\boldsymbol{y}_{t - 1}}
 #'   (iterated feasible generalized least squares
 #'   when elements of `beta` are fixed),
 #'   which is maximum likelihood conditional on the first observation.
@@ -444,8 +364,8 @@
 #'   other options stop with an error.
 #'   The sampling covariance matrix is the inverse of the conditional
 #'   information matrix (the delta method for `mu`);
-#'   with `robust = TRUE` or `vcov(robust = TRUE)`,
-#'   the heteroskedasticity-consistent sandwich.
+#'   with `se = "small"`,
+#'   the small-sample (HC3-type) sandwich.
 #'   An `id` is reported as not converged
 #'   when it has fewer than \eqn{k + 2} pairs of complete rows.
 #'   A `beta` estimate that is not stable is reported with a warning.
@@ -455,11 +375,11 @@
 #'   work as with `method = "ml"`.
 #' @param start Character string.
 #'   Starting values of the free parameters
-#'   whose values (`*_values`) are `NULL`.
+#'   of the blocks not given in `values`.
 #'   If `"data"` (the default),
 #'   each `id` starts from estimates computed from its own data:
-#'   the least squares regression of \eqn{\mathbf{y}_{t}}
-#'   on \eqn{\mathbf{y}_{t - 1}} over pairs of complete rows
+#'   the least squares regression of \eqn{\boldsymbol{y}_{t}}
+#'   on \eqn{\boldsymbol{y}_{t - 1}} over pairs of complete rows
 #'   for `beta`, `alpha`, and `psi`,
 #'   the person means for `mu`,
 #'   corrected Yule-Walker estimates when `theta` is estimated,
@@ -473,7 +393,7 @@
 #'   The fit starts with [OpenMx::mxRun()],
 #'   followed, only if needed, by a short [OpenMx::mxTryHard()]
 #'   and the rescue passes
-#'   (controlled by `tries_explore`, `tries_local`, and `max_attempts`).
+#'   (see [FitVARMxIDControl()]).
 #'   A fit that ends at a boundary solution skips the rescue passes:
 #'   a parameter sits at a bound that is not an allowed one
 #'   and that the rescue passes cannot widen,
@@ -487,38 +407,20 @@
 #'   and its standard errors are not valid.
 #'   If `"default"`,
 #'   every `id` starts from the same default values
-#'   (see the `*_values` arguments)
+#'   (see `values`)
 #'   and the fit starts with [OpenMx::mxTryHard()],
 #'   as in fitVARMxID 1.0.6 and earlier.
-#'   Values given in `*_values` are never replaced.
-#' @param seed Random seed for reproducibility.
-#'   Each id sets the seed before each of its fitting passes,
-#'   so the fit of an id does not depend on `ncores`
-#'   or on the other ids in `data`.
-#'   The caller's random number stream is restored on exit.
-#' @param tries_explore Integer.
-#'   Number of extra tries for the wide exploration phase.
-#' @param tries_local Integer.
-#'   Number of extra tries for local polishing.
-#' @param max_attempts Integer.
-#'   Maximum number of remediation attempts
-#'   after the first Hessian computation fails the criteria.
-#' @param silent Logical.
-#'   If `TRUE`, suppresses messages during the model fitting stage.
-#' @param ncores Positive integer.
-#'   Number of cores to use.
-#'   Ids are fitted in parallel, one id per worker.
-#'   `ncores` is capped at the number of ids
-#'   and at the number of cores this R process may use
-#'   (its CPU affinity, for example a SLURM or cgroup allocation,
-#'   where available; otherwise all detected cores),
-#'   so that workers do not oversubscribe the allocation.
-#'   With `ncores > 1`, OpenMx uses one thread per worker.
-#'   To avoid nested threading on a cluster,
-#'   also set `OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1`
-#'   (or the variable of your BLAS) before starting R.
-#'   Parallel fitting uses forking on Linux and macOS
-#'   and a socket cluster on Windows.
+#'   Values given in `values` are never replaced.
+#' @param control List.
+#'   Fitting options from [FitVARMxIDControl()]
+#'   (`seed`, `tries_explore`, `tries_local`, `max_attempts`,
+#'   `rescue`, `silent`, `ncores`).
+#' @param ... Deprecated arguments of fitVARMxID 1.0.7 and earlier
+#'   (`beta_free`, `psi_diag`, `psi_d_values`, `robust`, `seed`, ...).
+#'   They work as before, with a warning
+#'   that names each one and its replacement,
+#'   and are removed in the release after 1.1.0.
+#'   An old and a new argument for the same block is an error.
 #'
 #' @return Returns an object of class `varmxid` which is
 #'   a list with the following elements:
@@ -534,13 +436,14 @@
 #'         (`m2ll`), the number of pairs of complete rows (`n`),
 #'         and whether `beta` is stable (`stable`) (`method = "ols"`).}
 #'     \item{converged}{A logical vector indicating converged cases.}
-#'     \item{robust}{A list of output from [OpenMx::imxRobustSE()]
-#'         with argument `details = TRUE` for each `id`
-#'         if `robust = TRUE`.}
+#'     \item{se}{The `se` of the fit, the default of the methods.}
 #'     \item{fitting}{A data frame with one row per `id`:
 #'         `step`, the fitting pass that ended the fit
-#'         (`"run"`, `"tryhard"`, `"rescue1"`, or `"rescue2"`;
-#'         see `start`; `"ols"` for `method = "ols"`),
+#'         (`"run"`, `"tryhard"`, `"rescue1"`, `"rescue2"`,
+#'         `"peer"`, or `"optimizer"`;
+#'         see `start` and [FitVARMxIDControl()];
+#'         `"ols"` for `method = "ols"`;
+#'         `"skipped"` for an `id` that was not fitted),
 #'         `criterion`, the test that accepted the fit
 #'         (`"gradient"`: the largest absolute gradient is below
 #'         `1e-2`; `"newton"`: the improvement in `-2LL` that a Newton
@@ -549,7 +452,46 @@
 #'         `boundary`, `TRUE` if the fit did not converge because it
 #'         ended at a boundary solution (see `start`),
 #'         and `seconds`, the time spent fitting the `id`.}
+#'     \item{diagnostics}{A data frame with one row per `id`
+#'         (see [converged()] with `details = TRUE`):
+#'         the data, the fit, the estimates, and, for an `id`
+#'         that did not converge, the `reason`
+#'         (`"data"`, `"error"`, `"status"`, `"hessian"`, `"bounds"`,
+#'         or `"gradient"`) and a `message`.}
 #'   }
+#'
+#' @section Convergence and failed ids:
+#' An `id` has converged when the optimizer status is 0,
+#' the gradient (or the Newton step) meets its criterion,
+#' the Hessian is positive definite
+#' (so that the sampling covariance matrix exists),
+#' and no estimate sits at a bound that is not allowed
+#' (a variance at its lower bound is allowed).
+#' The model of an `id` is never changed to make it converge:
+#' only the fitting effort (starting values, tries, optimizer) is.
+#'
+#' Before fitting, an `id` is skipped (`reason = "data"`)
+#' when it has fewer than \eqn{k + 2} time points
+#' complete on every observed variable,
+#' an observed variable that is constant or all missing,
+#' or, with `ct = TRUE`, a missing, duplicated, or decreasing `time`.
+#' An error while building or fitting one `id`
+#' marks that `id` (`reason = "error"`); the other ids are fitted.
+#' One warning at the end of the call gives the number of ids
+#' that did not converge, by reason,
+#' and one the number of converged ids with a variance at its
+#' lower bound (about zero; its standard error is not usable,
+#' and a Wald test of a zero variance is not valid).
+#'
+#' By default, the methods return the converged ids only
+#' (`all = TRUE` returns every `id`, with `NA` for the others).
+#' Dropping the ids that did not converge is not ignorable:
+#' they tend to be short series,
+#' series near a unit root, and series with variances near zero.
+#' Report the proportion of ids that converged and the reasons
+#' ([converged()] with `details = TRUE`),
+#' and try [Refit()] with more tries or another `seed`
+#' before dropping an `id`.
 #'
 #' @examples
 #' \donttest{
@@ -645,99 +587,53 @@ FitVARMxID <- function(data,
                        time = NULL,
                        ct = FALSE,
                        center = TRUE,
-                       mu_fixed = FALSE,
-                       mu_free = NULL,
-                       mu_values = NULL,
-                       mu_lbound = NULL,
-                       mu_ubound = NULL,
-                       alpha_fixed = FALSE,
-                       alpha_free = NULL,
-                       alpha_values = NULL,
-                       alpha_lbound = NULL,
-                       alpha_ubound = NULL,
-                       beta_fixed = FALSE,
-                       beta_free = NULL,
-                       beta_values = NULL,
-                       beta_lbound = NULL,
-                       beta_ubound = NULL,
-                       psi_diag = FALSE,
-                       psi_fixed = FALSE,
-                       psi_d_free = NULL,
-                       psi_d_values = NULL,
-                       psi_d_lbound = NULL,
-                       psi_d_ubound = NULL,
-                       psi_d_equal = FALSE,
-                       psi_l_free = NULL,
-                       psi_l_values = NULL,
-                       psi_l_lbound = NULL,
-                       psi_l_ubound = NULL,
-                       nu_fixed = TRUE,
-                       nu_free = NULL,
-                       nu_values = NULL,
-                       nu_lbound = NULL,
-                       nu_ubound = NULL,
-                       theta_diag = TRUE,
-                       theta_fixed = TRUE,
-                       theta_d_free = NULL,
-                       theta_d_values = NULL,
-                       theta_d_lbound = NULL,
-                       theta_d_ubound = NULL,
-                       theta_d_equal = FALSE,
-                       theta_l_free = NULL,
-                       theta_l_values = NULL,
-                       theta_l_lbound = NULL,
-                       theta_l_ubound = NULL,
-                       mu0_fixed = TRUE,
-                       mu0_func = TRUE,
-                       mu0_free = NULL,
-                       mu0_values = NULL,
-                       mu0_lbound = NULL,
-                       mu0_ubound = NULL,
-                       sigma0_fixed = TRUE,
-                       sigma0_func = TRUE,
-                       sigma0_diag = FALSE,
-                       sigma0_d_free = NULL,
-                       sigma0_d_values = NULL,
-                       sigma0_d_lbound = NULL,
-                       sigma0_d_ubound = NULL,
-                       sigma0_d_equal = FALSE,
-                       sigma0_l_free = NULL,
-                       sigma0_l_values = NULL,
-                       sigma0_l_lbound = NULL,
-                       sigma0_l_ubound = NULL,
-                       robust = FALSE,
+                       noise = c("full", "diag"),
+                       error = c("none", "diag", "full"),
+                       initial = c("stationary", "diffuse", "values", "free"),
+                       free = list(),
+                       values = list(),
+                       lbound = list(),
+                       ubound = list(),
+                       equal = list(),
+                       stable = FALSE,
                        method = c("ml", "ols"),
                        start = c("data", "default"),
-                       seed = NULL,
-                       tries_explore = 100,
-                       tries_local = 100,
-                       max_attempts = 10,
-                       silent = FALSE,
-                       ncores = NULL) {
+                       se = c("model", "small"),
+                       bias_correct = FALSE,
+                       control = FitVARMxIDControl(),
+                       ...) {
   .CheckOpenMx()
-  if (isTRUE(center)) {
-    if (isFALSE(mu_fixed) && isFALSE(nu_fixed)) {
-      stop(
-        "`mu` and `nu` cannot be modeled at the same time at the moment."
-      )
-    }
-  } else {
-    if (isFALSE(alpha_fixed) && isFALSE(nu_fixed)) {
-      stop(
-        "`alpha` and `nu` cannot be modeled at the same time at the moment."
-      )
-    }
-  }
-  if (isTRUE(ct) && is.null(time)) {
-    stop(
-      "Argument `time` cannot be `NULL` if `ct = TRUE`."
-    )
-  }
-  method <- match.arg(method)
-  start <- match.arg(start)
-  args <- mget(
-    x = names(formals())
+  noise <- match.arg(arg = noise)
+  error <- match.arg(arg = error)
+  initial <- match.arg(arg = initial)
+  method <- match.arg(arg = method)
+  start <- match.arg(arg = start)
+  prepared <- .FitVARMxIDArgs(
+    data = data,
+    observed = observed,
+    id = id,
+    time = time,
+    ct = ct,
+    center = center,
+    noise = noise,
+    error = error,
+    initial = initial,
+    free = free,
+    values = values,
+    lbound = lbound,
+    ubound = ubound,
+    equal = equal,
+    stable = stable,
+    method = method,
+    start = start,
+    se = se,
+    bias_correct = bias_correct,
+    control = control,
+    dots = list(...),
+    call_names = names(x = match.call())[-1]
   )
+  args <- prepared$args
+  se <- prepared$se
   output <- do.call(
     what = .FitVARMxID,
     args = args
@@ -749,12 +645,16 @@ FitVARMxID <- function(data,
     model = output$model,
     output = output$fit,
     converged = output$converged,
-    robust = output$robust,
-    fitting = output$fitting
+    se = se,
+    fitting = output$fitting,
+    diagnostics = output$diagnostics
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "varmxid",
-    class(out)
+    class(x = out)
   )
-  out
+  .FitVARMxIDFinish(
+    object = out,
+    bias_correct = prepared$bias_correct
+  )
 }

@@ -6,14 +6,15 @@
 \usage{
 \method{vcov}{varmxid}(
   object,
-  mu = TRUE,
-  alpha = TRUE,
-  beta = TRUE,
-  nu = TRUE,
-  psi = TRUE,
-  theta = TRUE,
-  robust = FALSE,
-  se = FALSE,
+  setpoint = TRUE,
+  intercept = TRUE,
+  effects = TRUE,
+  obs_intercept = TRUE,
+  noise = TRUE,
+  error = TRUE,
+  se = NULL,
+  sqrt = FALSE,
+  all = FALSE,
   ncores = NULL,
   ...
 )
@@ -21,58 +22,64 @@
 \arguments{
 \item{object}{Object of class \code{varmxid}.}
 
-\item{mu}{Logical.
-If \code{mu = TRUE},
-include estimates of the \code{mu} vector, if available.
-If \code{mu = FALSE},
-exclude estimates of the \code{mu} vector.}
+\item{setpoint}{Logical.
+Include the \code{setpoint} vector (\eqn{\boldsymbol{\mu}}),
+if estimated.}
 
-\item{alpha}{Logical.
-If \code{alpha = TRUE},
-include estimates of the \code{alpha} vector, if available.
-If \code{alpha = FALSE},
-exclude estimates of the \code{alpha} vector.}
+\item{intercept}{Logical.
+Include the dynamic \code{intercept} vector (\eqn{\boldsymbol{\alpha}}),
+if estimated.}
 
-\item{beta}{Logical.
-If \code{beta = TRUE},
-include estimates of the \code{beta} matrix, if available.
-If \code{beta = FALSE},
-exclude estimates of the \code{beta} matrix.}
+\item{effects}{Logical.
+Include the \code{effects} matrix (\eqn{\boldsymbol{\beta}}:
+the transition matrix in DT, the drift matrix in CT),
+if estimated.}
 
-\item{nu}{Logical.
-If \code{nu = TRUE},
-include estimates of the \code{nu} vector, if available.
-If \code{nu = FALSE},
-exclude estimates of the \code{nu} vector.}
+\item{obs_intercept}{Logical.
+Include the \code{obs_intercept} vector (\eqn{\boldsymbol{\nu}}),
+if estimated.}
 
-\item{psi}{Logical.
-If \code{psi = TRUE},
-include estimates of the \code{psi} matrix, if available.
-If \code{psi = FALSE},
-exclude estimates of the \code{psi} matrix.}
+\item{noise}{Logical.
+Include the \code{noise} matrix (\eqn{\boldsymbol{\Psi}}),
+if estimated.}
 
-\item{theta}{Logical.
-If \code{theta = TRUE},
-include estimates of the \code{theta} matrix, if available.
-If \code{theta = FALSE},
-exclude estimates of the \code{theta} matrix.}
+\item{error}{Logical.
+Include the \code{error} matrix (\eqn{\boldsymbol{\Theta}}),
+if estimated.}
 
-\item{robust}{Logical.
-If \code{TRUE}, use robust (sandwich) sampling variance-covariance matrix.
-If \code{FALSE}, use normal theory sampling variance-covariance matrix.}
+\item{se}{Character string.
+The sampling covariance matrix:
+\code{"model"}, the inverse of the information matrix,
+or \code{"small"}, the small-sample sandwich
+(see the argument \code{se} of \code{\link[=FitVARMxID]{FitVARMxID()}};
+available when the fit has \code{se = "small"}).
+\code{NULL} (the default) uses the \code{se} of the fit.
+\code{"robust"} and a logical \code{se} (now \code{sqrt}) are deprecated:
+they work in this release with a warning,
+and \code{"robust"} uses \code{"model"}.}
 
-\item{se}{Logical.
-Option to return standard errors.
-Default value is \code{FALSE}.}
+\item{sqrt}{Logical.
+If \code{sqrt = TRUE}, return the standard errors
+(the square roots of the diagonals) instead of the matrices.}
+
+\item{all}{Logical.
+If \code{all = FALSE} (the default), return the converged ids only.
+If \code{all = TRUE}, return every id, in the order of the data,
+with \code{NA} (the same names and dimensions) for the ids
+that did not converge.}
 
 \item{ncores}{Positive integer.
 Number of cores to use,
 capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 
-\item{...}{additional arguments.}
+\item{...}{additional arguments.
+The block switches of fitVARMxID 1.0
+(\code{mu}, \code{alpha}, \code{beta}, \code{nu}, \code{psi}, \code{theta}) and \code{robust}
+are deprecated: they work in this release with a warning.}
 }
 \value{
-Returns a list of sampling variance-covariance matrices.
+Returns a list of sampling variance-covariance matrices,
+or of vectors of standard errors if \code{sqrt = TRUE}, named by id.
 }
 \description{
 Sampling Covariance Matrix of the Parameter Estimates

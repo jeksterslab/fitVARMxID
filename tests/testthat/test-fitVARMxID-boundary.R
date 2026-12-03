@@ -31,10 +31,10 @@ lapply(
       out
     }
     testthat::test_that(
-      paste(text, "boundary solution"),
-      {
+      desc = paste(text, "boundary solution"),
+      code = {
         testthat::expect_true(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(gradient = c(beta_1_1 = -2.6, b = 1e-6)),
             control = control
           )
@@ -42,36 +42,36 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "not a boundary solution"),
-      {
+      desc = paste(text, "not a boundary solution"),
+      code = {
         # the gradient points into the feasible set
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(gradient = c(beta_1_1 = 2.6, b = 1e-6)),
             control = control
           )
         )
         # a parameter off its bounds has a large gradient
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(gradient = c(beta_1_1 = -2.6, b = 0.5)),
             control = control
           )
         )
         # the bound is allowed
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(gradient = c(beta_1_1 = -2.6, b = 1e-6)),
             control = control,
             allowed_bounds = list(
-              lower = character(0),
+              lower = character(length = 0),
               upper = "beta_1_1"
             )
           )
         )
         # status not accepted, -2LL not finite, no gradient
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(
               gradient = c(beta_1_1 = -2.6, b = 1e-6),
               code = 6L
@@ -80,7 +80,7 @@ lapply(
           )
         )
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(
               gradient = c(beta_1_1 = -2.6, b = 1e-6),
               fit = NA_real_
@@ -89,7 +89,7 @@ lapply(
           )
         )
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = with_output(gradient = NULL),
             control = control
           )
@@ -101,7 +101,7 @@ lapply(
           values = -0.5
         )
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = off,
             control = control
           )
@@ -114,23 +114,23 @@ lapply(
           ubound = 0.5
         )
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
+          object = fitVARMxID:::.FitVARMxIDBoundary(
             x = loose,
             control = control
           )
         )
         # not a model
         testthat::expect_false(
-          fitVARMxID:::.FitVARMxIDBoundary(
-            x = simpleError("failed"),
+          object = fitVARMxID:::.FitVARMxIDBoundary(
+            x = simpleError(message = "failed"),
             control = control
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "bounds that relaxing cannot move"),
-      {
+      desc = paste(text, "bounds that relaxing cannot move"),
+      code = {
         bound_model <- OpenMx::mxModel(
           model = "m",
           OpenMx::mxMatrix(
@@ -155,16 +155,20 @@ lapply(
             control = ctl
           )
         }
-        testthat::expect_true(fixed(label = "a", at_lb = FALSE))
-        testthat::expect_false(fixed(label = "b", at_lb = FALSE))
-        testthat::expect_true(fixed(label = "c", at_lb = TRUE))
-        testthat::expect_false(fixed(label = "d", at_lb = TRUE))
+        testthat::expect_true(object = fixed(label = "a", at_lb = FALSE))
+        testthat::expect_false(object = fixed(label = "b", at_lb = FALSE))
+        testthat::expect_true(object = fixed(label = "c", at_lb = TRUE))
+        testthat::expect_false(object = fixed(label = "d", at_lb = TRUE))
         ctl <- control
         ctl$relax_exclude <- "b"
-        testthat::expect_true(fixed(label = "b", at_lb = FALSE, ctl = ctl))
+        testthat::expect_true(
+          object = fixed(label = "b", at_lb = FALSE, ctl = ctl)
+        )
         ctl$protect_lb_zero <- FALSE
         # a zero lower bound relaxed: 0 / 10 = 0, still fixed
-        testthat::expect_true(fixed(label = "c", at_lb = TRUE, ctl = ctl))
+        testthat::expect_true(
+          object = fixed(label = "c", at_lb = TRUE, ctl = ctl)
+        )
       }
     )
   },

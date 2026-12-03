@@ -8,7 +8,7 @@
   # the same structure as .FitVARMxID() returns for method = "ml",
   # with one list per id in `fit` (see .FitVARMxIDOLS)
   parnames <- rownames(
-    OpenMx::mxEvalByName(
+    x = OpenMx::mxEvalByName(
       name = "parameter_vec",
       model = model[[1L]],
       compute = TRUE
@@ -30,21 +30,21 @@
     },
     ncores = ncores
   )
-  model_names <- names(model)
-  names(fit) <- model_names
+  model_names <- names(x = model)
+  names(x = fit) <- model_names
   converged <- vapply(
     X = fit,
     FUN = function(x) {
-      isTRUE(x$converged)
+      isTRUE(x = x$converged)
     },
-    FUN.VALUE = logical(1)
+    FUN.VALUE = logical(length = 1)
   )
   unstable <- vapply(
     X = fit,
     FUN = function(x) {
-      isFALSE(x$stable)
+      isFALSE(x = x$stable)
     },
-    FUN.VALUE = logical(1)
+    FUN.VALUE = logical(length = 1)
   )
   if (any(unstable)) {
     warning(
@@ -77,21 +77,21 @@
       FUN = function(x) {
         x$seconds
       },
-      FUN.VALUE = numeric(1)
+      FUN.VALUE = numeric(length = 1)
     ),
     stringsAsFactors = FALSE
   )
-  rownames(fitting) <- NULL
-  if (isTRUE(robust)) {
+  rownames(x = fitting) <- NULL
+  if (isTRUE(x = robust)) {
     sandwich <- lapply(
       X = fit,
       FUN = function(x) {
         list(
           cov = x$vcov_robust,
-          SE = if (is.null(x$vcov_robust)) {
+          SE = if (is.null(x = x$vcov_robust)) {
             NULL
           } else {
-            sqrt(diag(x$vcov_robust))
+            sqrt(x = diag(x = x$vcov_robust))
           }
         )
       }

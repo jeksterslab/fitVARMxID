@@ -7,7 +7,7 @@
 \usage{
 converged(object, ...)
 
-\method{converged}{varmxid}(object, prop = FALSE, ...)
+\method{converged}{varmxid}(object, prop = FALSE, details = FALSE, ...)
 }
 \arguments{
 \item{object}{A fit object.}
@@ -18,12 +18,24 @@ converged(object, ...)
 If \code{prop = FALSE}, a named logical vector indicating,
 for each individual fit, whether the convergence criteria are met.
 If \code{prop = TRUE}, the proportion of cases that converged.}
+
+\item{details}{Logical.
+If \code{details = TRUE}, the diagnostics of every id
+(\code{object$diagnostics}; see \code{\link[=FitVARMxID]{FitVARMxID()}}) instead.}
 }
 \value{
 For the \code{varmxid} method:
 If \code{prop = FALSE}, a named logical vector indicating,
 for each individual fit, whether the convergence criteria are met.
 If \code{prop = TRUE}, the proportion of cases that converged.
+If \code{details = TRUE}, a data frame with one row per id:
+the data (\code{n_time}, \code{n_complete}),
+the fit (\code{status_code}, \code{minus2ll}, \code{max_abs_grad}, \code{hessian_pd},
+\code{vcov_eigen_ratio}, \code{admissible}),
+the estimates (\code{at_bounds}, \code{var_at_bound}, \code{var_near_zero},
+\code{psi_eigen_min}, \code{theta_eigen_min}, \code{stationary}),
+the fitting (\code{step}, \code{criterion}, \code{boundary}, \code{seconds}),
+and the outcome (\code{reason}, \code{message}, \code{converged}).
 }
 \description{
 Determines whether each fitted \pkg{OpenMx} model in a \code{varmxid} object

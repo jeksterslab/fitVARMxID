@@ -9,7 +9,7 @@
 #' half of it is what a Newton step would still gain in the fit value,
 #' so the test does not depend on the scale of the parameters.
 #' Missing output counts as a bad fit.
-#' No input checks: see [MxHelperIsGoodFit()].
+#' No input checks: see `MxHelperIsGoodFit()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

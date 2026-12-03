@@ -4,48 +4,53 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    set.seed(42)
+    set.seed(seed = 42)
     k <- 2
     data <- as.data.frame(
-      simStateSpace::SimSSMVARFixed(
+      x = simStateSpace::SimSSMVARFixed(
         n = 2,
         time = 10,
         mu0 = rep(x = 0, times = k),
-        sigma0_l = diag(k),
+        sigma0_l = diag(x = k),
         alpha = rep(x = 0, times = k),
         beta = diag(x = 0.30, nrow = k),
-        psi_l = t(chol(0.10 * diag(k)))
+        psi_l = t(x = chol(x = 0.10 * diag(x = k)))
       )
     )
-    # the defaults of FitVARMxID() for the arguments of the builder
-    build_model <- function(...) {
-      args <- formals(FitVARMxID)
-      args <- args[
-        !vapply(
-          X = args,
-          FUN = function(x) {
-            identical(x, quote(expr = ))
-          },
-          FUN.VALUE = logical(1)
+    # the defaults of FitVARMxID(), as the internal arguments of the builder
+    build_model <- function(center = TRUE,
+                            ...) {
+      args <- c(
+        list(
+          data = data,
+          observed = paste0("y", seq_len(length.out = k)),
+          id = "id",
+          time = NULL,
+          ct = FALSE,
+          center = center
+        ),
+        fitVARMxID:::.FitVARMxIDBlocks(
+          k = k,
+          center = center,
+          noise = "full",
+          error = "none",
+          initial = "stationary",
+          free = list(),
+          values = list(),
+          lbound = list(),
+          ubound = list(),
+          equal = list()
         )
-      ]
-      args <- lapply(
-        X = args,
-        FUN = eval
       )
+      args$stable <- FALSE
       args <- utils::modifyList(
         x = args,
-        val = list(
-          data = data,
-          observed = paste0("y", seq_len(k)),
-          id = "id",
-          ...
-        )
+        val = list(...)
       )
       do.call(
         what = fitVARMxID:::.FitVARMxIDBuildModelID,
         args = args[
-          names(formals(fitVARMxID:::.FitVARMxIDBuildModelID))
+          names(x = formals(fun = fitVARMxID:::.FitVARMxIDBuildModelID))
         ]
       )
     }
@@ -78,44 +83,44 @@ lapply(
       ),
       FUN = function(case) {
         testthat::test_that(
-          paste(text, case$label),
-          {
+          desc = paste(text, case$label),
+          code = {
             model <- do.call(
               what = build_model,
               args = case$args
             )
             testthat::expect_identical(
-              names(model),
-              c("1", "2")
+              object = names(x = model),
+              expected = c("1", "2")
             )
             testthat::expect_true(
-              all(
+              object = all(
                 vapply(
                   X = model,
                   FUN = inherits,
                   what = "MxModel",
-                  FUN.VALUE = logical(1)
+                  FUN.VALUE = logical(length = 1)
                 )
               )
             )
             testthat::expect_setequal(
-              names(OpenMx::omxGetParameters(model[[1]])),
-              c(common, case$mean)
+              object = names(x = OpenMx::omxGetParameters(model = model[[1]])),
+              expected = c(common, case$mean)
             )
             testthat::expect_identical(
-              nrow(model[[2]]$data$observed),
-              10L
+              object = nrow(x = model[[2]]$data$observed),
+              expected = 10L
             )
           }
         )
       }
     )
     testthat::test_that(
-      paste(text, "beta"),
-      {
+      desc = paste(text, "beta"),
+      code = {
         beta <- fitVARMxID:::.FitVARMxIDBeta(
           k = k,
-          statenames = paste0("eta", seq_len(k)),
+          statenames = paste0("eta", seq_len(length.out = k)),
           beta_fixed = FALSE,
           beta_free = NULL,
           beta_values = NULL,
@@ -124,15 +129,15 @@ lapply(
           ct = FALSE
         )
         testthat::expect_identical(
-          names(beta),
-          c("beta", "beta_vec", "a_mat")
+          object = names(x = beta),
+          expected = c("beta", "beta_vec", "a_mat")
         )
         testthat::expect_identical(
-          dim(beta$beta$values),
-          c(2L, 2L)
+          object = dim(x = beta$beta$values),
+          expected = c(2L, 2L)
         )
         testthat::expect_true(
-          all(beta$beta$free)
+          object = all(beta$beta$free)
         )
       }
     )

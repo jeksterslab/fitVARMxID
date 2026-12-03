@@ -20,15 +20,15 @@
   d_cols <- paste0(name, "_", "d")
   l_rows <- row
   l_cols <- row
-  if (isTRUE(diag)) {
+  if (isTRUE(x = diag)) {
     l_values <- matrix(
       data = 0,
       nrow = k,
       ncol = k
     )
   }
-  if (isTRUE(fixed)) {
-    if (is.null(d_values)) {
+  if (isTRUE(x = fixed)) {
+    if (is.null(x = d_values)) {
       out <- .MxHelperSigmaFixed(
         p = k,
         values = NULL,
@@ -48,7 +48,7 @@
       )
     }
   } else {
-    if (isTRUE(diag)) {
+    if (isTRUE(x = diag)) {
       out <- .MxHelperSigmaDiagFromLDLMxMatrix(
         p = k,
         name = name,

@@ -63,60 +63,61 @@
                                     sigma0_l_free,
                                     sigma0_l_values,
                                     sigma0_l_lbound,
-                                    sigma0_l_ubound) {
+                                    sigma0_l_ubound,
+                                    stable = FALSE) {
   # serial: building the models is cheap
   ids <- sort(
-    unique(data[[id]])
+    x = unique(x = data[[id]])
   )
-  n <- length(ids)
-  k <- length(observed)
-  idx <- seq_len(n)
+  n <- length(x = ids)
+  k <- length(x = observed)
+  idx <- seq_len(length.out = n)
   statenames <- paste0(
     "eta",
-    seq_len(k)
+    seq_len(length.out = k)
   )
-  if (isFALSE(is.list(beta_values))) {
+  if (isFALSE(x = is.list(x = beta_values))) {
     beta_values <- list(beta_values)
   }
-  if (isTRUE(center)) {
-    if (isFALSE(is.list(mu_values))) {
+  if (isTRUE(x = center)) {
+    if (isFALSE(x = is.list(x = mu_values))) {
       mu_values <- list(mu_values)
     }
     mu <- TRUE
   } else {
-    if (isFALSE(is.list(alpha_values))) {
+    if (isFALSE(x = is.list(x = alpha_values))) {
       alpha_values <- list(alpha_values)
     }
     mu <- FALSE
   }
-  if (isFALSE(is.list(nu_values))) {
+  if (isFALSE(x = is.list(x = nu_values))) {
     nu_values <- list(nu_values)
   }
-  if (isFALSE(is.list(psi_d_values))) {
+  if (isFALSE(x = is.list(x = psi_d_values))) {
     psi_d_values <- list(psi_d_values)
   }
-  if (isFALSE(is.list(psi_l_values))) {
+  if (isFALSE(x = is.list(x = psi_l_values))) {
     psi_l_values <- list(psi_l_values)
   }
-  if (isFALSE(is.list(theta_d_values))) {
+  if (isFALSE(x = is.list(x = theta_d_values))) {
     theta_d_values <- list(theta_d_values)
   }
-  if (isFALSE(is.list(theta_l_values))) {
+  if (isFALSE(x = is.list(x = theta_l_values))) {
     theta_l_values <- list(theta_l_values)
   }
-  if (isFALSE(is.list(mu0_values))) {
+  if (isFALSE(x = is.list(x = mu0_values))) {
     mu0_values <- list(mu0_values)
   }
-  if (isFALSE(is.list(sigma0_d_values))) {
+  if (isFALSE(x = is.list(x = sigma0_d_values))) {
     sigma0_d_values <- list(sigma0_d_values)
   }
-  if (isFALSE(is.list(sigma0_l_values))) {
+  if (isFALSE(x = is.list(x = sigma0_l_values))) {
     sigma0_l_values <- list(sigma0_l_values)
   }
   data <- lapply(
     X = ids,
     FUN = function(i) {
-      data[which(data[[id]] == i), , drop = FALSE]
+      data[which(x = data[[id]] == i), , drop = FALSE]
     }
   )
   beta <- lapply(
@@ -134,6 +135,40 @@
       )
     }
   )
+  if (isTRUE(x = stable)) {
+    # the starting value of psi of each id, for the stable map
+    psi_start <- mapply(
+      d = rep(x = psi_d_values, length.out = n),
+      l = rep(x = psi_l_values, length.out = n),
+      FUN = function(d,
+                     l) {
+        if (is.null(x = d)) {
+          d <- rep(x = log(x = expm1(x = 1)), times = k)
+        }
+        if (is.null(x = l) || isTRUE(x = psi_diag)) {
+          l <- matrix(data = 0, nrow = k, ncol = k)
+        }
+        l <- diag(x = k) + l * lower.tri(x = l)
+        l %*% diag(x = .MxHelperSoftplus(x = d), nrow = k) %*% t(x = l)
+      },
+      SIMPLIFY = FALSE
+    )
+    beta <- mapply(
+      beta = beta,
+      psi = psi_start,
+      FUN = function(beta,
+                     psi) {
+        .FitVARMxIDBetaStable(
+          beta = beta,
+          k = k,
+          statenames = statenames,
+          ct = ct,
+          psi = psi
+        )
+      },
+      SIMPLIFY = FALSE
+    )
+  }
   if (mu) {
     mean_str <- lapply(
       X = rep(x = mu_values, length.out = n),
@@ -323,29 +358,37 @@
     }
   )
   model <- lapply(
-    X = seq_len(n),
+    X = seq_len(length.out = n),
     FUN = function(i) {
       mat <- matrices[[i]]
-      .FitVARMxIDModelID(
-        id = mat$id,
-        data = mat$data,
-        observed = observed,
-        ct = ct,
-        time = time,
-        beta = mat$beta,
-        mean_str = mat$mean_str,
-        lambda = mat$lambda,
-        nu = mat$nu,
-        psi = mat$psi,
-        theta = mat$theta,
-        mu0 = mat$mu0,
-        sigma0 = mat$sigma0,
-        covariate = mat$covariate,
-        sigma = mat$sigma,
-        algebras = mat$algebras
+      # an error while building one id marks that id only
+      tryCatch(
+        expr = {
+          .FitVARMxIDModelID(
+            id = mat$id,
+            data = mat$data,
+            observed = observed,
+            ct = ct,
+            time = time,
+            beta = mat$beta,
+            mean_str = mat$mean_str,
+            lambda = mat$lambda,
+            nu = mat$nu,
+            psi = mat$psi,
+            theta = mat$theta,
+            mu0 = mat$mu0,
+            sigma0 = mat$sigma0,
+            covariate = mat$covariate,
+            sigma = mat$sigma,
+            algebras = mat$algebras
+          )
+        },
+        error = function(e) {
+          e
+        }
       )
     }
   )
-  names(model) <- ids
+  names(x = model) <- ids
   model
 }

@@ -10,7 +10,11 @@
   if (label %in% control$relax_exclude) {
     out <- TRUE
   } else {
-    fetch <- if (at_lb) "lbound" else "ubound"
+    fetch <- if (at_lb) {
+      "lbound"
+    } else {
+      "ubound"
+    }
     bnd <- OpenMx::omxGetParameters(
       model = x,
       indep = FALSE,
@@ -19,11 +23,19 @@
     )[[label]]
     if (!is.finite(x = bnd)) {
       out <- FALSE
-    } else if (at_lb && isTRUE(control$protect_lb_zero) && bnd == 0) {
+    } else if (at_lb && isTRUE(x = control$protect_lb_zero) && bnd == 0) {
       out <- TRUE
     } else {
-      grow <- if (at_lb) bnd < 0 else bnd > 0
-      new_bnd <- if (grow) bnd * control$factor else bnd / control$factor
+      grow <- if (at_lb) {
+        bnd < 0
+      } else {
+        bnd > 0
+      }
+      new_bnd <- if (grow) {
+        bnd * control$factor
+      } else {
+        bnd / control$factor
+      }
       tol <- control$abs_bnd_tol +
         control$rel_bnd_tol * max(abs(x = bnd), 1)
       out <- abs(x = new_bnd - bnd) < tol

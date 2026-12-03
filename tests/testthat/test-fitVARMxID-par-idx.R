@@ -17,8 +17,8 @@ lapply(
       "sigma0[2,1]"
     )
     testthat::test_that(
-      paste(text, "mu does not select mu0"),
-      {
+      desc = paste(text, "mu does not select mu0"),
+      code = {
         idx <- fitVARMxID:::.FitVARMxIDParIdx(
           parnames = parnames,
           mu = TRUE,
@@ -29,14 +29,14 @@ lapply(
           theta = FALSE
         )
         testthat::expect_equal(
-          parnames[idx],
-          c("mu[1,1]", "mu[2,1]")
+          object = parnames[idx],
+          expected = c("mu[1,1]", "mu[2,1]")
         )
       }
     )
     testthat::test_that(
-      paste(text, "all: no mu0, no sigma0"),
-      {
+      desc = paste(text, "all: no mu0, no sigma0"),
+      code = {
         idx <- fitVARMxID:::.FitVARMxIDParIdx(
           parnames = parnames,
           mu = TRUE,
@@ -47,8 +47,8 @@ lapply(
           theta = TRUE
         )
         testthat::expect_equal(
-          parnames[idx],
-          c(
+          object = parnames[idx],
+          expected = c(
             "mu[1,1]",
             "mu[2,1]",
             "beta[1,1]",
@@ -61,8 +61,8 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "none"),
-      {
+      desc = paste(text, "none"),
+      code = {
         idx <- fitVARMxID:::.FitVARMxIDParIdx(
           parnames = parnames,
           mu = FALSE,
@@ -73,8 +73,8 @@ lapply(
           theta = FALSE
         )
         testthat::expect_equal(
-          idx,
-          integer(0)
+          object = idx,
+          expected = integer(length = 0)
         )
       }
     )

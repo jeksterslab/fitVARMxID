@@ -14,16 +14,16 @@ lapply(
       x + y
     }
     testthat::test_that(
-      paste(text, "serial"),
-      {
+      desc = paste(text, "serial"),
+      code = {
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDApply(
+          object = fitVARMxID:::.FitVARMxIDApply(
             x = x,
             fun = fun,
             ncores = 1L,
             y = 10
           ),
-          list(
+          expected = list(
             a = 11,
             b = 12,
             c = 13
@@ -32,11 +32,11 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "unnamed input"),
-      {
+      desc = paste(text, "unnamed input"),
+      code = {
         testthat::expect_null(
-          names(
-            fitVARMxID:::.FitVARMxIDApply(
+          object = names(
+            x = fitVARMxID:::.FitVARMxIDApply(
               x = 1:3,
               fun = fun,
               ncores = 1L,
@@ -47,20 +47,20 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "two cores give the serial result"),
-      {
-        testthat::skip_on_os("windows")
+      desc = paste(text, "two cores give the serial result"),
+      code = {
+        testthat::skip_on_os(os = "windows")
         threads <- OpenMx::mxOption(
           key = "Number of Threads"
         )
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDApply(
+          object = fitVARMxID:::.FitVARMxIDApply(
             x = x,
             fun = fun,
             ncores = 2L,
             y = 10
           ),
-          fitVARMxID:::.FitVARMxIDApply(
+          expected = fitVARMxID:::.FitVARMxIDApply(
             x = x,
             fun = fun,
             ncores = 1L,
@@ -68,30 +68,30 @@ lapply(
           )
         )
         testthat::expect_identical(
-          OpenMx::mxOption(
+          object = OpenMx::mxOption(
             key = "Number of Threads"
           ),
-          threads
+          expected = threads
         )
       }
     )
     testthat::test_that(
-      paste(text, "control"),
-      {
+      desc = paste(text, "control"),
+      code = {
         control <- fitVARMxID:::.FitVARMxIDControl()
         testthat::expect_length(
-          control,
-          19L
+          object = control,
+          n = 19L
         )
         testthat::expect_identical(
-          control$nd_tol,
-          1e-4
+          object = control$nd_tol,
+          expected = 1e-4
         )
         testthat::expect_true(
-          "relax_exclude" %in% names(control)
+          object = "relax_exclude" %in% names(x = control)
         )
         testthat::expect_null(
-          control$relax_exclude
+          object = control$relax_exclude
         )
       }
     )

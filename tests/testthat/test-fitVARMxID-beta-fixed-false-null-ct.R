@@ -4,14 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
+    testthat::skip_on_cran()
     k <- 3
-    idx <- seq_len(k)
+    idx <- seq_len(length.out = k)
     statenames <- paste0(
       "eta",
       idx
@@ -27,18 +22,18 @@ lapply(
       ct = TRUE
     )
     testthat::test_that(
-      paste(text, "list"),
-      {
+      desc = paste(text, "list"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          is.list(
-            beta
+          object = is.list(
+            x = beta
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             names(
-              beta
+              x = beta
             ) == c(
               "beta",
               "beta_vec",
@@ -49,25 +44,25 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "beta"),
-      {
+      desc = paste(text, "beta"),
+      code = {
         testthat::skip_on_cran()
         obj <- beta$beta
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "beta"
+          object = obj$name == "beta"
         )
         testthat::expect_true(
-          all(
-            obj$values == -0.1 * diag(k)
+          object = all(
+            obj$values == -0.1 * diag(x = k)
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$labels == outer(
               X = idx,
               Y = idx,
@@ -84,7 +79,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == matrix(
               data = TRUE,
               nrow = k,
@@ -93,37 +88,37 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
-            is.na(obj$lbound)
+          object = all(
+            is.na(x = obj$lbound)
           )
         )
         testthat::expect_true(
-          all(
-            is.na(obj$ubound[row(obj$ubound) != col(obj$ubound)])
+          object = all(
+            is.na(x = obj$ubound[row(x = obj$ubound) != col(x = obj$ubound)])
           )
         )
         testthat::expect_true(
-          all(
-            diag(obj$ubound) == -1e-10
+          object = all(
+            diag(x = obj$ubound) == -1e-10
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "beta_vec"),
-      {
+      desc = paste(text, "beta_vec"),
+      code = {
         testthat::skip_on_cran()
         obj <- beta$beta_vec
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "beta_vec"
+          object = obj$name == "beta_vec"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == rep(
               x = 0,
               times = k * k
@@ -131,7 +126,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$labels == c(
               outer(
                 X = idx,
@@ -151,7 +146,7 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == rep(
               x = FALSE,
               times = k * k
@@ -159,57 +154,57 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$lbound
+              x = obj$lbound
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$ubound
+              x = obj$ubound
             )
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "a_mat"),
-      {
+      desc = paste(text, "a_mat"),
+      code = {
         testthat::skip_on_cran()
         obj <- beta$a_mat
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          obj$name == "A"
+          object = obj$name == "A"
         )
         testthat::expect_true(
-          is.null(
-            obj$values
+          object = is.null(
+            x = obj$values
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$labels
+          object = is.null(
+            x = obj$labels
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$free
+          object = is.null(
+            x = obj$free
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$lbound
+          object = is.null(
+            x = obj$lbound
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$ubound
+          object = is.null(
+            x = obj$ubound
           )
         )
       }

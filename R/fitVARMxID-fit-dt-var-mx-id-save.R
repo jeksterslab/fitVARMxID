@@ -34,9 +34,7 @@
 #'     \item{model}{A list of generated OpenMx models.}
 #'     \item{output}{A list of fitted OpenMx models.}
 #'     \item{converged}{A named logical vector indicating converged cases.}
-#'     \item{robust}{A list of output from [OpenMx::imxRobustSE()]
-#'       with argument `details = TRUE` for each `id` if `robust = TRUE`;
-#'       otherwise `NULL`.}
+#'     \item{se}{The `se` of the fit, the default of the methods.}
 #'     \item{fitting}{A data frame with one row per `id`:
 #'       the fitting pass that ended the fit (`step`),
 #'       the test that accepted it (`criterion`),
@@ -128,135 +126,99 @@ FitVARMxIDSave <- function(data,
                            path = getwd(),
                            prefix = "fitvarmx",
                            overwrite = TRUE,
-                           mu_fixed = FALSE,
-                           mu_free = NULL,
-                           mu_values = NULL,
-                           mu_lbound = NULL,
-                           mu_ubound = NULL,
-                           alpha_fixed = FALSE,
-                           alpha_free = NULL,
-                           alpha_values = NULL,
-                           alpha_lbound = NULL,
-                           alpha_ubound = NULL,
-                           beta_fixed = FALSE,
-                           beta_free = NULL,
-                           beta_values = NULL,
-                           beta_lbound = NULL,
-                           beta_ubound = NULL,
-                           psi_diag = FALSE,
-                           psi_fixed = FALSE,
-                           psi_d_free = NULL,
-                           psi_d_values = NULL,
-                           psi_d_lbound = NULL,
-                           psi_d_ubound = NULL,
-                           psi_d_equal = FALSE,
-                           psi_l_free = NULL,
-                           psi_l_values = NULL,
-                           psi_l_lbound = NULL,
-                           psi_l_ubound = NULL,
-                           nu_fixed = TRUE,
-                           nu_free = NULL,
-                           nu_values = NULL,
-                           nu_lbound = NULL,
-                           nu_ubound = NULL,
-                           theta_diag = TRUE,
-                           theta_fixed = TRUE,
-                           theta_d_free = NULL,
-                           theta_d_values = NULL,
-                           theta_d_lbound = NULL,
-                           theta_d_ubound = NULL,
-                           theta_d_equal = FALSE,
-                           theta_l_free = NULL,
-                           theta_l_values = NULL,
-                           theta_l_lbound = NULL,
-                           theta_l_ubound = NULL,
-                           mu0_fixed = TRUE,
-                           mu0_func = TRUE,
-                           mu0_free = NULL,
-                           mu0_values = NULL,
-                           mu0_lbound = NULL,
-                           mu0_ubound = NULL,
-                           sigma0_fixed = TRUE,
-                           sigma0_func = TRUE,
-                           sigma0_diag = FALSE,
-                           sigma0_d_free = NULL,
-                           sigma0_d_values = NULL,
-                           sigma0_d_lbound = NULL,
-                           sigma0_d_ubound = NULL,
-                           sigma0_d_equal = FALSE,
-                           sigma0_l_free = NULL,
-                           sigma0_l_values = NULL,
-                           sigma0_l_lbound = NULL,
-                           sigma0_l_ubound = NULL,
-                           robust = FALSE,
+                           noise = c("full", "diag"),
+                           error = c("none", "diag", "full"),
+                           initial = c(
+                             "stationary", "diffuse", "values", "free"
+                           ),
+                           free = list(),
+                           values = list(),
+                           lbound = list(),
+                           ubound = list(),
+                           equal = list(),
+                           stable = FALSE,
                            method = c("ml", "ols"),
                            start = c("data", "default"),
-                           seed = NULL,
-                           tries_explore = 100,
-                           tries_local = 100,
-                           max_attempts = 10,
-                           silent = FALSE,
-                           ncores = NULL) {
+                           se = c("model", "small"),
+                           bias_correct = FALSE,
+                           control = FitVARMxIDControl(),
+                           ...) {
   .CheckOpenMx()
-  if (isTRUE(center)) {
-    if (isFALSE(mu_fixed) && isFALSE(nu_fixed)) {
-      stop(
-        "`mu` and `nu` cannot be modeled at the same time at the moment."
-      )
-    }
-  } else {
-    if (isFALSE(alpha_fixed) && isFALSE(nu_fixed)) {
-      stop(
-        "`alpha` and `nu` cannot be modeled at the same time at the moment."
-      )
-    }
-  }
-  if (isTRUE(ct) && is.null(time)) {
-    stop(
-      "Argument `time` cannot be `NULL` if `ct = TRUE`."
-    )
-  }
-  if (!is.character(path) || length(path) != 1L) {
+  if (!is.character(x = path) || length(x = path) != 1L) {
     stop(
       "Argument `path` must be a character string."
     )
   }
-  if (!dir.exists(path)) {
+  if (!dir.exists(paths = path)) {
     stop(
       "Directory specified in `path` does not exist."
     )
   }
-  if (!is.character(prefix) || length(prefix) != 1L) {
+  if (!is.character(x = prefix) || length(x = prefix) != 1L) {
     stop(
       "Argument `prefix` must be a character string."
     )
   }
-  if (!is.logical(overwrite) || length(overwrite) != 1L) {
+  if (!is.logical(x = overwrite) || length(x = overwrite) != 1L) {
     stop(
       "Argument `overwrite` must be a logical value."
     )
   }
-  method <- match.arg(method)
-  start <- match.arg(start)
-  ids <- sort(
-    unique(data[[id]])
+  noise <- match.arg(arg = noise)
+  error <- match.arg(arg = error)
+  initial <- match.arg(arg = initial)
+  method <- match.arg(arg = method)
+  start <- match.arg(arg = start)
+  prepared <- .FitVARMxIDArgs(
+    data = data,
+    observed = observed,
+    id = id,
+    time = time,
+    ct = ct,
+    center = center,
+    noise = noise,
+    error = error,
+    initial = initial,
+    free = free,
+    values = values,
+    lbound = lbound,
+    ubound = ubound,
+    equal = equal,
+    stable = stable,
+    method = method,
+    start = start,
+    se = se,
+    bias_correct = bias_correct,
+    control = control,
+    dots = list(...),
+    call_names = names(x = match.call())[-1]
   )
-  if (length(ids) == 0L) {
+  se <- prepared$se
+  silent <- prepared$args$silent
+  ids <- sort(
+    x = unique(x = data[[id]])
+  )
+  if (length(x = ids) == 0L) {
     stop(
       "No IDs found in `data`."
     )
   }
   ncores <- .FitVARMxIDNCores(
-    ncores = ncores,
-    n = length(ids)
+    ncores = prepared$args$ncores,
+    n = length(x = ids)
   )
-  args <- mget(
-    x = names(formals())
+  args <- c(
+    prepared$args,
+    list(
+      path = path,
+      prefix = prefix,
+      overwrite = overwrite
+    )
   )
-  # the arguments of .FitVARMxID for one id (serial within the id)
-  args_id <- args[
-    names(formals(.FitVARMxID))
-  ]
+  # the arguments of .FitVARMxID for one id (serial within the id);
+  # the data of one id are set per id, not copied whole to each worker
+  args_id <- prepared$args
+  args_id["data"] <- list(NULL)
   args_id["ncores"] <- list(NULL)
   foo <- function(i) {
     outfile <- file.path(
@@ -281,7 +243,7 @@ FitVARMxIDSave <- function(data,
       expr = {
         if (overwrite || !file.exists(outfile)) {
           args_id$data <- data[
-            which(data[[id]] == i), ,
+            which(x = data[[id]] == i), ,
             drop = FALSE
           ]
           out <- do.call(
@@ -309,8 +271,8 @@ FitVARMxIDSave <- function(data,
         saveRDS(
           object = list(
             id = i,
-            error = conditionMessage(e),
-            call = conditionCall(e)
+            error = conditionMessage(c = e),
+            call = conditionCall(c = e)
           ),
           file = errorfile
         )
@@ -338,7 +300,7 @@ FitVARMxIDSave <- function(data,
       FUN = is.null
     )
   ]
-  if (length(fit) == 0L) {
+  if (length(x = fit) == 0L) {
     stop(
       "No individual fits completed successfully. ",
       "See error files in `path`."
@@ -348,7 +310,7 @@ FitVARMxIDSave <- function(data,
     x$model
   }
   get_output <- function(x) {
-    if (!is.null(x$fit)) {
+    if (!is.null(x = x$fit)) {
       x$fit
     } else {
       x$output
@@ -357,47 +319,28 @@ FitVARMxIDSave <- function(data,
   get_converged <- function(x) {
     x$converged
   }
-  get_robust <- function(x) {
-    x$robust
-  }
-  model <- unlist(
-    lapply(
+  # c() keeps the NULL model and fit of a skipped id
+  model <- do.call(
+    what = "c",
+    args = lapply(
       X = fit,
       FUN = get_model
-    ),
-    recursive = FALSE,
-    use.names = TRUE
+    )
   )
-  output <- unlist(
-    lapply(
+  output <- do.call(
+    what = "c",
+    args = lapply(
       X = fit,
       FUN = get_output
-    ),
-    recursive = FALSE,
-    use.names = TRUE
+    )
   )
   converged <- unlist(
-    lapply(
+    x = lapply(
       X = fit,
       FUN = get_converged
     ),
     use.names = TRUE
   )
-  if (isTRUE(robust)) {
-    robust_out <- unlist(
-      lapply(
-        X = fit,
-        FUN = get_robust
-      ),
-      recursive = FALSE,
-      use.names = TRUE
-    )
-    if (length(robust_out) == 0L) {
-      robust_out <- NULL
-    }
-  } else {
-    robust_out <- NULL
-  }
   fitting <- do.call(
     what = "rbind",
     args = lapply(
@@ -407,21 +350,33 @@ FitVARMxIDSave <- function(data,
       }
     )
   )
-  id_names <- names(output)
+  diagnostics <- do.call(
+    what = "rbind",
+    args = lapply(
+      X = fit,
+      FUN = function(x) {
+        x$diagnostics
+      }
+    )
+  )
+  id_names <- names(x = output)
   model <- model[id_names]
   converged <- converged[id_names]
-  if (!is.null(robust_out)) {
-    robust_out <- robust_out[id_names]
+  if (!is.null(x = fitting)) {
+    rows <- match(
+      x = id_names,
+      table = as.character(x = fitting$id)
+    )
+    fitting <- fitting[rows, , drop = FALSE]
+    rownames(x = fitting) <- NULL
   }
-  if (!is.null(fitting)) {
-    fitting <- fitting[
-      match(
-        x = id_names,
-        table = as.character(fitting$id)
-      ), ,
-      drop = FALSE
-    ]
-    rownames(fitting) <- NULL
+  if (!is.null(x = diagnostics)) {
+    rows <- match(
+      x = id_names,
+      table = as.character(x = diagnostics$id)
+    )
+    diagnostics <- diagnostics[rows, , drop = FALSE]
+    rownames(x = diagnostics) <- NULL
   }
   if (!silent) {
     cat(
@@ -439,12 +394,16 @@ FitVARMxIDSave <- function(data,
     model = model,
     output = output,
     converged = converged,
-    robust = robust_out,
-    fitting = fitting
+    se = se,
+    fitting = fitting,
+    diagnostics = diagnostics
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "varmxid",
-    class(out)
+    class(x = out)
   )
-  out
+  .FitVARMxIDFinish(
+    object = out,
+    bias_correct = prepared$bias_correct
+  )
 }

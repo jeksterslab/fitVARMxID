@@ -6,7 +6,7 @@
 #' (`.MxHelperHasPdHessian()`), or an estimate is at an actionable bound
 #' (`.MxHelperAtBounds()`). When a test fails with an error, the answer
 #' is `TRUE`.
-#' No input checks: see [MxHelperNeedsRescue()].
+#' No input checks: see `MxHelperNeedsRescue()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'

@@ -8,7 +8,7 @@
                             ct) {
   # A
   # auto regression and cross regression coefficients
-  if (isTRUE(beta_fixed)) {
+  if (isTRUE(x = beta_fixed)) {
     beta_free <- FALSE
   }
   m <- k
@@ -23,8 +23,8 @@
   name <- "beta"
   # tryCatch projects values to stability
   values <- tryCatch(
-    {
-      if (isTRUE(ct)) {
+    expr = {
+      if (isTRUE(x = ct)) {
         values <- .MxHelperCTVARBetaValues(
           p = k,
           val = values
@@ -48,8 +48,8 @@
       # nocov end
     }
   )
-  if (is.null(lbound_val)) {
-    if (isTRUE(ct)) {
+  if (is.null(x = lbound_val)) {
+    if (isTRUE(x = ct)) {
       lbound_val <- matrix(
         data = NA,
         nrow = m,
@@ -63,14 +63,14 @@
       )
     }
   }
-  if (is.null(ubound_val)) {
-    if (isTRUE(ct)) {
+  if (is.null(x = ubound_val)) {
+    if (isTRUE(x = ct)) {
       ubound_val <- matrix(
         data = NA,
         nrow = m,
         ncol = n
       )
-      diag(ubound_val) <- -1e-10
+      diag(x = ubound_val) <- -1e-10
     } else {
       ubound_val <- matrix(
         data = +2.5,
@@ -79,9 +79,9 @@
       )
     }
   }
-  if (isTRUE(beta_fixed)) {
+  if (isTRUE(x = beta_fixed)) {
     # bypass values if beta_values is NULL
-    if (is.null(beta_values)) {
+    if (is.null(x = beta_values)) {
       values <- matrix(
         data = 0,
         nrow = m,

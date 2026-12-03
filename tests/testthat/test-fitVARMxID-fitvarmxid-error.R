@@ -4,14 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    set.seed(42)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
-    if (identical(Sys.getenv("GITHUB_TEST"), "true")) {
+    testthat::skip_on_cran()
+    set.seed(seed = 42)
+    if (identical(x = Sys.getenv(x = "GITHUB_TEST"), y = "true")) {
       ci <- TRUE
       n <- 5
       time <- 1000
@@ -24,10 +19,10 @@ lapply(
     }
     k <- 2
     alpha <- rep(x = 0, times = k)
-    beta <- 0.50 * diag(k)
-    mu <- c(solve(diag(k) - beta) %*% alpha)
-    psi <- 0.10 * diag(k)
-    psi_l <- t(chol(psi))
+    beta <- 0.50 * diag(x = k)
+    mu <- c(solve(a = diag(x = k) - beta) %*% alpha)
+    psi <- 0.10 * diag(x = k)
+    psi_l <- t(x = chol(x = psi))
     mu0 <- simStateSpace::SSMMeanEta(
       beta = beta,
       alpha = alpha
@@ -36,10 +31,10 @@ lapply(
       beta = beta,
       psi = psi
     )
-    sigma0 <- 0.5 * (sigma0 + t(sigma0))
-    sigma0_l <- t(chol(sigma0))
+    sigma0 <- 0.5 * (sigma0 + t(x = sigma0))
+    sigma0_l <- t(x = chol(x = sigma0))
     nu <- rep(x = 0, times = k)
-    lambda <- diag(k)
+    lambda <- diag(x = k)
     theta <- matrix(data = 0, nrow = k, ncol = k)
     sim <- simStateSpace::SimSSMVARFixed(
       n = n,
@@ -50,52 +45,51 @@ lapply(
       beta = beta,
       psi_l = psi_l
     )
-    data <- as.data.frame(sim)
+    data <- as.data.frame(x = sim)
     testthat::test_that(
-      paste(text, "mu and nu"),
-      {
+      desc = paste(text, "setpoint and obs_intercept"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_error(
-          FitVARMxID(
+          object = FitVARMxID(
             data = data,
-            observed = paste0("y", seq_len(k)),
+            observed = paste0("y", seq_len(length.out = k)),
             id = "id",
             center = TRUE,
-            mu_fixed = FALSE,
-            nu_fixed = FALSE,
-            theta_fixed = TRUE # no measurement component
-          )
+            free = list(setpoint = TRUE, obs_intercept = TRUE)
+          ),
+          regexp = "`setpoint` and `obs_intercept`"
         )
       }
     )
     testthat::test_that(
-      paste(text, "alpha and nu"),
-      {
+      desc = paste(text, "intercept and obs_intercept"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_error(
-          FitVARMxID(
+          object = FitVARMxID(
             data = data,
-            observed = paste0("y", seq_len(k)),
+            observed = paste0("y", seq_len(length.out = k)),
             id = "id",
             center = FALSE,
-            alpha_fixed = FALSE,
-            nu_fixed = FALSE,
-            theta_fixed = TRUE # no measurement component
-          )
+            free = list(intercept = TRUE, obs_intercept = TRUE)
+          ),
+          regexp = "`intercept` and `obs_intercept`"
         )
       }
     )
     testthat::test_that(
-      paste(text, "alpha and nu"),
-      {
+      desc = paste(text, "ct without time"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_error(
-          FitVARMxID(
+          object = FitVARMxID(
             data = data,
-            observed = paste0("y", seq_len(k)),
+            observed = paste0("y", seq_len(length.out = k)),
             id = "id",
             ct = TRUE
-          )
+          ),
+          regexp = "`time` cannot be `NULL`"
         )
       }
     )

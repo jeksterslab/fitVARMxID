@@ -10,10 +10,10 @@
   # x0
   # initial condition
   # mean
-  if (isTRUE(mu0_fixed)) {
+  if (isTRUE(x = mu0_fixed)) {
     mu0_free <- FALSE
   }
-  if (isFALSE(is.null(mu0_values))) {
+  if (isFALSE(x = is.null(x = mu0_values))) {
     mu0_func <- FALSE
   }
   m <- k
@@ -26,15 +26,15 @@
   row <- statenames
   col <- "mu0"
   name <- "mu0"
-  if (isTRUE(mu0_fixed)) {
-    if (isTRUE(mu0_func)) {
+  if (isTRUE(x = mu0_fixed)) {
+    if (isTRUE(x = mu0_func)) {
       mu0 <- .FitVARMxIDMu0Func(
         k = k,
         statenames = statenames,
         ct = ct
       )
     } else {
-      if (is.null(values)) {
+      if (is.null(x = values)) {
         values <- rep(
           x = 0,
           times = k

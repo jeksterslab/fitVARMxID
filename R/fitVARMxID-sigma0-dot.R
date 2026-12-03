@@ -15,13 +15,13 @@
                               ct) {
   # P0
   # Initial condition covariance matrix
-  if (isTRUE(sigma0_fixed)) {
+  if (isTRUE(x = sigma0_fixed)) {
     sigma0_d_free <- FALSE
     sigma0_l_free <- FALSE
   }
   type <- NULL
-  if (isTRUE(sigma0_fixed)) {
-    if (isTRUE(sigma0_func)) {
+  if (isTRUE(x = sigma0_fixed)) {
+    if (isTRUE(x = sigma0_func)) {
       sigma0 <- .FitVARMxIDSigma0Func(
         k = k,
         statenames = statenames,
@@ -29,7 +29,7 @@
       )
       run <- FALSE
     } else {
-      if (is.null(sigma0_d_values)) {
+      if (is.null(x = sigma0_d_values)) {
         # fix to an identity matrix
         type <- "identity"
       } else {
@@ -39,7 +39,7 @@
     }
   } else {
     run <- TRUE
-    if (is.null(sigma0_d_lbound)) {
+    if (is.null(x = sigma0_d_lbound)) {
       sigma0_d_lbound <- -30
     } else {
       if (
@@ -52,7 +52,7 @@
         )
       }
     }
-    if (is.null(sigma0_d_ubound)) {
+    if (is.null(x = sigma0_d_ubound)) {
       sigma0_d_ubound <- 650
     } else {
       if (
@@ -64,7 +64,7 @@
       }
     }
   }
-  if (isTRUE(run)) {
+  if (isTRUE(x = run)) {
     sigma0 <- .FitVARMxIDCov(
       k = k,
       row = statenames,
@@ -83,14 +83,14 @@
       l_ubound = sigma0_l_ubound
     )
   }
-  if (isTRUE(sigma0_fixed)) {
-    if (!is.null(type)) {
+  if (isTRUE(x = sigma0_fixed)) {
+    if (!is.null(x = type)) {
       if (type == "identity") {
         sigma0$sigma0 <- .MxHelperFullMxMatrix(
           m = k,
           n = k,
           free_val = FALSE,
-          values = diag(k),
+          values = diag(x = k),
           lbound_val = NA,
           ubound_val = NA,
           vec = FALSE,

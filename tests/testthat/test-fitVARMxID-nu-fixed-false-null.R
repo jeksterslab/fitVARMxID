@@ -4,14 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
+    testthat::skip_on_cran()
     k <- 3
-    idx <- seq_len(k)
+    idx <- seq_len(length.out = k)
     observed <- paste0(
       "y",
       idx
@@ -26,18 +21,18 @@ lapply(
       nu_ubound = NULL
     )
     testthat::test_that(
-      paste(text, "list"),
-      {
+      desc = paste(text, "list"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          is.list(
-            nu
+          object = is.list(
+            x = nu
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             names(
-              nu
+              x = nu
             ) == c(
               "nu",
               "nu_vec",
@@ -48,20 +43,20 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "nu"),
-      {
+      desc = paste(text, "nu"),
+      code = {
         testthat::skip_on_cran()
         obj <- nu$nu
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "nu"
+          object = obj$name == "nu"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == rep(
               x = 0,
               times = k
@@ -69,16 +64,16 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$labels == paste0(
               "nu_",
-              seq_len(k),
+              seq_len(length.out = k),
               "_1"
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == rep(
               x = TRUE,
               times = k
@@ -86,36 +81,36 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$lbound
+              x = obj$lbound
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$ubound
+              x = obj$ubound
             )
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "nu_vec"),
-      {
+      desc = paste(text, "nu_vec"),
+      code = {
         testthat::skip_on_cran()
         obj <- nu$nu_vec
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "nu_vec"
+          object = obj$name == "nu_vec"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == rep(
               x = 0,
               times = k
@@ -123,17 +118,17 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$labels == paste0(
               "nu[",
-              seq_len(k),
+              seq_len(length.out = k),
               ",",
               "1]"
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == rep(
               x = FALSE,
               times = k
@@ -141,57 +136,57 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$lbound
+              x = obj$lbound
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$ubound
+              x = obj$ubound
             )
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "d_mat"),
-      {
+      desc = paste(text, "d_mat"),
+      code = {
         testthat::skip_on_cran()
         obj <- nu$d_mat
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          obj$name == "D"
+          object = obj$name == "D"
         )
         testthat::expect_true(
-          is.null(
-            obj$values
+          object = is.null(
+            x = obj$values
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$labels
+          object = is.null(
+            x = obj$labels
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$free
+          object = is.null(
+            x = obj$free
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$lbound
+          object = is.null(
+            x = obj$lbound
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$ubound
+          object = is.null(
+            x = obj$ubound
           )
         )
       }

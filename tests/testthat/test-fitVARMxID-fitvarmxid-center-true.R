@@ -4,14 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    set.seed(42)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
-    if (identical(Sys.getenv("GITHUB_TEST"), "true")) {
+    set.seed(seed = 42)
+    testthat::skip_on_cran()
+    if (identical(x = Sys.getenv(x = "GITHUB_TEST"), y = "true")) {
       ci <- TRUE
       n <- 5
       time <- 1000
@@ -24,10 +19,10 @@ lapply(
     }
     k <- 2
     alpha <- rep(x = 0, times = k)
-    beta <- 0.50 * diag(k)
-    mu <- c(solve(diag(k) - beta) %*% alpha)
-    psi <- 0.10 * diag(k)
-    psi_l <- t(chol(psi))
+    beta <- 0.50 * diag(x = k)
+    mu <- c(solve(a = diag(x = k) - beta) %*% alpha)
+    psi <- 0.10 * diag(x = k)
+    psi_l <- t(x = chol(x = psi))
     mu0 <- simStateSpace::SSMMeanEta(
       beta = beta,
       alpha = alpha
@@ -36,10 +31,10 @@ lapply(
       beta = beta,
       psi = psi
     )
-    sigma0 <- 0.5 * (sigma0 + t(sigma0))
-    sigma0_l <- t(chol(sigma0))
+    sigma0 <- 0.5 * (sigma0 + t(x = sigma0))
+    sigma0_l <- t(x = chol(x = sigma0))
     nu <- rep(x = 0, times = k)
-    lambda <- diag(k)
+    lambda <- diag(x = k)
     theta <- matrix(data = 0, nrow = k, ncol = k)
     sim <- simStateSpace::SimSSMVARFixed(
       n = n,
@@ -50,69 +45,66 @@ lapply(
       beta = beta,
       psi_l = psi_l
     )
-    data <- as.data.frame(sim)
+    data <- as.data.frame(x = sim)
     fit <- FitVARMxID(
       data = data,
-      observed = paste0("y", seq_len(k)),
+      observed = paste0("y", seq_len(length.out = k)),
       id = "id",
       center = TRUE,
-      robust = FALSE,
-      seed = 42
+      control = FitVARMxIDControl(seed = 42)
     )
     sav <- FitVARMxIDSave(
       data = data,
-      observed = paste0("y", seq_len(k)),
+      observed = paste0("y", seq_len(length.out = k)),
       id = "id",
+      path = tempdir(),
       center = TRUE,
-      robust = FALSE,
-      seed = 42,
-      silent = TRUE
+      control = FitVARMxIDControl(seed = 42, silent = TRUE)
     )
     if (ci) {
-      print(fit)
-      print(fit, means = TRUE)
-      summary(fit)
-      summary(fit, means = TRUE)
-      coef(fit)
-      vcov(fit)
-      vcov(fit, robust = TRUE)
-      confint(fit)
-      confint(fit, robust = TRUE)
-      plot(fit)
-      plot(fit, robust = TRUE)
-      print(sav)
-      print(sav, means = TRUE)
-      summary(sav)
-      summary(sav, means = TRUE)
-      coef(sav)
-      vcov(sav)
-      vcov(sav, robust = TRUE)
-      confint(sav)
-      confint(sav, robust = TRUE)
-      plot(sav)
-      plot(sav, robust = TRUE)
+      print(x = fit)
+      print(x = fit, means = TRUE)
+      summary(object = fit)
+      summary(object = fit, means = TRUE)
+      stats::coef(object = fit)
+      stats::vcov(object = fit)
+      stats::vcov(object = fit, sqrt = TRUE)
+      stats::confint(object = fit)
+      stats::confint(object = fit, se = "model")
+      plot(x = fit)
+      plot(x = fit, se = "model")
+      print(x = sav)
+      print(x = sav, means = TRUE)
+      summary(object = sav)
+      summary(object = sav, means = TRUE)
+      stats::coef(object = sav)
+      stats::vcov(object = sav)
+      stats::vcov(object = sav, sqrt = TRUE)
+      stats::confint(object = sav)
+      stats::confint(object = sav, se = "model")
+      plot(x = sav)
+      plot(x = sav, se = "model")
     }
     testthat::test_that(
-      paste(text, "converged"),
-      {
+      desc = paste(text, "converged"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(converged(fit, prop = FALSE))
+          object = all(converged(object = fit, prop = FALSE))
         )
         testthat::expect_true(
-          converged(fit, prop = TRUE) == 1
+          object = converged(object = fit, prop = TRUE) == 1
         )
       }
     )
-    library(OpenMx)
     mu0_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "mu0",
                 model = fit$output[[i]]
               )
@@ -122,13 +114,13 @@ lapply(
       )
     )
     sigma0_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "sigma0",
                 model = fit$output[[i]]
               )
@@ -138,13 +130,13 @@ lapply(
       )
     )
     mu_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "mu",
                 model = fit$output[[i]]
               )
@@ -154,13 +146,13 @@ lapply(
       )
     )
     alpha_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "alpha",
                 model = fit$output[[i]]
               )
@@ -170,13 +162,13 @@ lapply(
       )
     )
     beta_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "beta",
                 model = fit$output[[i]]
               )
@@ -186,13 +178,13 @@ lapply(
       )
     )
     psi_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "psi",
                 model = fit$output[[i]]
               )
@@ -202,13 +194,13 @@ lapply(
       )
     )
     nu_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "nu",
                 model = fit$output[[i]]
               )
@@ -218,13 +210,13 @@ lapply(
       )
     )
     lambda_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "lambda",
                 model = fit$output[[i]]
               )
@@ -234,13 +226,13 @@ lapply(
       )
     )
     theta_hat <- colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
-          X = seq_len(n),
+          X = seq_len(length.out = n),
           FUN = function(i) {
             c(
-              mxEvalByName(
+              OpenMx::mxEvalByName(
                 name = "theta",
                 model = fit$output[[i]]
               )
@@ -250,13 +242,13 @@ lapply(
       )
     )
     testthat::test_that(
-      paste(text, "mu"),
-      {
+      desc = paste(text, "mu"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 mu
               ) - c(
                 mu_hat
@@ -267,13 +259,13 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "alpha"),
-      {
+      desc = paste(text, "alpha"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 alpha
               ) - c(
                 alpha_hat
@@ -284,13 +276,13 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "beta"),
-      {
+      desc = paste(text, "beta"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 beta
               ) - c(
                 beta_hat
@@ -301,13 +293,13 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "psi"),
-      {
+      desc = paste(text, "psi"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 psi
               ) - c(
                 psi_hat
@@ -318,13 +310,13 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "nu"),
-      {
+      desc = paste(text, "nu"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 nu
               ) - c(
                 nu_hat
@@ -335,13 +327,13 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "lambda"),
-      {
+      desc = paste(text, "lambda"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 lambda
               ) - c(
                 lambda_hat
@@ -352,13 +344,13 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "theta"),
-      {
+      desc = paste(text, "theta"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          all(
+          object = all(
             abs(
-              c(
+              x = c(
                 theta
               ) - c(
                 theta_hat

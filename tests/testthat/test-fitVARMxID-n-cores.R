@@ -5,58 +5,60 @@ lapply(
                  text) {
     message(text)
     testthat::test_that(
-      paste(text, "NULL"),
-      {
+      desc = paste(text, "NULL"),
+      code = {
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDNCores(
+          object = fitVARMxID:::.FitVARMxIDNCores(
             ncores = NULL,
             n = 10
           ),
-          1L
+          expected = 1L
         )
       }
     )
     testthat::test_that(
-      paste(text, "at most n"),
-      {
+      desc = paste(text, "at most n"),
+      code = {
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDNCores(
+          object = fitVARMxID:::.FitVARMxIDNCores(
             ncores = 2,
             n = 1
           ),
-          1L
+          expected = 1L
         )
       }
     )
     testthat::test_that(
-      paste(text, "at least 1"),
-      {
+      desc = paste(text, "at least 1"),
+      code = {
         testthat::expect_identical(
-          fitVARMxID:::.FitVARMxIDNCores(
+          object = fitVARMxID:::.FitVARMxIDNCores(
             ncores = 0,
             n = 10
           ),
-          1L
+          expected = 1L
         )
       }
     )
     testthat::test_that(
-      paste(text, "at most the allocated cores"),
-      {
+      desc = paste(text, "at most the allocated cores"),
+      code = {
         # parallel::mcaffinity() does not exist on Windows
         available <- tryCatch(
-          length(parallel::mcaffinity()),
-          error = function(e) 0L
+          expr = length(x = parallel::mcaffinity()),
+          error = function(e) {
+            0L
+          }
         )
         if (available < 1L) {
           available <- parallel::detectCores()
         }
         testthat::expect_lte(
-          fitVARMxID:::.FitVARMxIDNCores(
+          object = fitVARMxID:::.FitVARMxIDNCores(
             ncores = 1e6,
             n = 1e6
           ),
-          max(1L, available)
+          expected = max(1L, available)
         )
       }
     )

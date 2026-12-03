@@ -4,14 +4,9 @@ lapply(
   FUN = function(i,
                  text) {
     message(text)
-    if (!identical(Sys.getenv("NOT_CRAN"), "true") && !interactive()) {
-      message("CRAN: tests skipped.")
-      # nolint start
-      return(invisible(NULL))
-      # nolint end
-    }
+    testthat::skip_on_cran()
     k <- 3
-    idx <- seq_len(k)
+    idx <- seq_len(length.out = k)
     statenames <- paste0(
       "eta",
       idx
@@ -28,18 +23,18 @@ lapply(
       ct = FALSE
     )
     testthat::test_that(
-      paste(text, "list"),
-      {
+      desc = paste(text, "list"),
+      code = {
         testthat::skip_on_cran()
         testthat::expect_true(
-          is.list(
-            mu0
+          object = is.list(
+            x = mu0
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             names(
-              mu0
+              x = mu0
             ) == c(
               "mu0",
               "mu0_vec",
@@ -50,20 +45,20 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "mu0"),
-      {
+      desc = paste(text, "mu0"),
+      code = {
         testthat::skip_on_cran()
         obj <- mu0$mu0
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "mu0"
+          object = obj$name == "mu0"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == rep(
               x = 0,
               times = k
@@ -71,16 +66,16 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$labels == paste0(
               "mu0_",
-              seq_len(k),
+              seq_len(length.out = k),
               "_1"
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == rep(
               x = TRUE,
               times = k
@@ -88,36 +83,36 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$lbound
+              x = obj$lbound
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$ubound
+              x = obj$ubound
             )
           )
         )
       }
     )
     testthat::test_that(
-      paste(text, "mu0_vec"),
-      {
+      desc = paste(text, "mu0_vec"),
+      code = {
         testthat::skip_on_cran()
         obj <- mu0$mu0_vec
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          obj$name == "mu0_vec"
+          object = obj$name == "mu0_vec"
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$values == rep(
               x = 0,
               times = k
@@ -125,17 +120,17 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$labels == paste0(
               "mu0[",
-              seq_len(k),
+              seq_len(length.out = k),
               ",",
               "1]"
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             obj$free == rep(
               x = FALSE,
               times = k
@@ -143,16 +138,16 @@ lapply(
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$lbound
+              x = obj$lbound
             )
           )
         )
         testthat::expect_true(
-          all(
+          object = all(
             is.na(
-              obj$ubound
+              x = obj$ubound
             )
           )
         )
@@ -160,41 +155,41 @@ lapply(
     )
 
     testthat::test_that(
-      paste(text, "x0_mat"),
-      {
+      desc = paste(text, "x0_mat"),
+      code = {
         testthat::skip_on_cran()
         obj <- mu0$x0_mat
         testthat::expect_true(
-          class(
-            obj
+          object = class(
+            x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          obj$name == "x0"
+          object = obj$name == "x0"
         )
         testthat::expect_true(
-          is.null(
-            obj$values
+          object = is.null(
+            x = obj$values
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$labels
+          object = is.null(
+            x = obj$labels
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$free
+          object = is.null(
+            x = obj$free
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$lbound
+          object = is.null(
+            x = obj$lbound
           )
         )
         testthat::expect_true(
-          is.null(
-            obj$ubound
+          object = is.null(
+            x = obj$ubound
           )
         )
       }
