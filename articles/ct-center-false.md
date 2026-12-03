@@ -250,8 +250,9 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 
 The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
 
-> **Note:** Consider using the argument `ncores` to use multiple cores
-> for parallel processing.
+> **Note:** Use the argument `ncores` of
+> [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
+> to fit the ids in parallel.
 
 \
 `fit`` ``<-`` `[`FitVARMxID`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)`(`\
@@ -261,8 +262,23 @@ The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
 `  ct ``=`` ``TRUE``,`\
 `  time ``=`` ``"time"``,`\
 `  center ``=`` ``FALSE``,`\
-`  ncores ``=`` ``parallel``::`[`detectCores`](https://rdrr.io/r/parallel/detectCores.html)`(``)`\
+`  control ``=`` `[`FitVARMxIDControl`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)`(`\
+`    ncores ``=`` ``parallel``::`[`detectCores`](https://rdrr.io/r/parallel/detectCores.html)`(``)`\
+`  ``)`\
 `)`
+
+#### Convergence
+
+[`converged()`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)
+flags the ids that converged; with `details = TRUE`, it gives the
+diagnostics of each id (status code, gradient, Hessian, parameters at
+bounds, and the reason for an id that did not converge).
+[`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
+fits the ids that did not converge again.
+
+\
+[`converged`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)`(``fit``, prop ``=`` ``TRUE``)`\
+`#> [1] 1`
 
 #### Parameter estimates
 
@@ -274,18 +290,31 @@ The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
 `)`\
 `#> Call:`\
 `#> FitVARMxID(data = data, observed = c("y1", "y2", "y3"), id = "id", `\
-`#>     time = "time", ct = TRUE, center = FALSE, ncores = parallel::detectCores())`\
+`#>     time = "time", ct = TRUE, center = FALSE, control = FitVARMxIDControl(ncores = parallel::detectCores()))`\
 `#> `\
 `#> Convergence:`\
 `#> 100.0%`\
 `#> `\
-`#> Means of the estimated paramaters per individual.`\
-`#> alpha[1,1] alpha[2,1] alpha[3,1]  beta[1,1]  beta[2,1]  beta[3,1]  beta[1,2] `\
-`#>     1.1620     1.1276     0.3912    -0.4118     0.7893    -0.4533    -0.0064 `\
-`#>  beta[2,2]  beta[3,2]  beta[1,3]  beta[2,3]  beta[3,3]   psi[1,1]   psi[2,1] `\
-`#>    -0.5344     0.7514    -0.0148    -0.0200    -0.7402     0.1010     0.0001 `\
-`#>   psi[3,1]   psi[2,2]   psi[3,2]   psi[3,3] `\
-`#>    -0.0002     0.0993     0.0004     0.1001`
+`#> Means of the estimated parameters over the ids.`\
+`#>      block  parameter to from     est`\
+`#>  intercept alpha[1,1] y1 <NA>  1.1620`\
+`#>  intercept alpha[2,1] y2 <NA>  1.1276`\
+`#>  intercept alpha[3,1] y3 <NA>  0.3912`\
+`#>    effects  beta[1,1] y1   y1 -0.4118`\
+`#>    effects  beta[2,1] y2   y1  0.7893`\
+`#>    effects  beta[3,1] y3   y1 -0.4533`\
+`#>    effects  beta[1,2] y1   y2 -0.0064`\
+`#>    effects  beta[2,2] y2   y2 -0.5344`\
+`#>    effects  beta[3,2] y3   y2  0.7514`\
+`#>    effects  beta[1,3] y1   y3 -0.0148`\
+`#>    effects  beta[2,3] y2   y3 -0.0200`\
+`#>    effects  beta[3,3] y3   y3 -0.7402`\
+`#>      noise   psi[1,1] y1   y1  0.1010`\
+`#>      noise   psi[2,1] y2   y1  0.0001`\
+`#>      noise   psi[3,1] y3   y1 -0.0002`\
+`#>      noise   psi[2,2] y2   y2  0.0993`\
+`#>      noise   psi[3,2] y3   y2  0.0004`\
+`#>      noise   psi[3,3] y3   y3  0.1001`
 
 ## References
 

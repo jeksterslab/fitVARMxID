@@ -8,14 +8,15 @@ Sampling Covariance Matrix of the Parameter Estimates
 # S3 method for class 'varmxid'
 vcov(
   object,
-  mu = TRUE,
-  alpha = TRUE,
-  beta = TRUE,
-  nu = TRUE,
-  psi = TRUE,
-  theta = TRUE,
-  robust = FALSE,
-  se = FALSE,
+  setpoint = TRUE,
+  intercept = TRUE,
+  effects = TRUE,
+  obs_intercept = TRUE,
+  noise = TRUE,
+  error = TRUE,
+  se = NULL,
+  sqrt = FALSE,
+  all = FALSE,
   ncores = NULL,
   ...
 )
@@ -27,47 +28,58 @@ vcov(
 
   Object of class `varmxid`.
 
-- mu:
+- setpoint:
 
-  Logical. If `mu = TRUE`, include estimates of the `mu` vector, if
-  available. If `mu = FALSE`, exclude estimates of the `mu` vector.
+  Logical. Include the `setpoint` vector (\\(\boldsymbol{\mu}\\)), if
+  estimated.
 
-- alpha:
+- intercept:
 
-  Logical. If `alpha = TRUE`, include estimates of the `alpha` vector,
-  if available. If `alpha = FALSE`, exclude estimates of the `alpha`
-  vector.
+  Logical. Include the dynamic `intercept` vector
+  (\\(\boldsymbol{\alpha}\\)), if estimated.
 
-- beta:
+- effects:
 
-  Logical. If `beta = TRUE`, include estimates of the `beta` matrix, if
-  available. If `beta = FALSE`, exclude estimates of the `beta` matrix.
+  Logical. Include the `effects` matrix (\\(\boldsymbol{\beta}\\): the
+  transition matrix in DT, the drift matrix in CT), if estimated.
 
-- nu:
+- obs_intercept:
 
-  Logical. If `nu = TRUE`, include estimates of the `nu` vector, if
-  available. If `nu = FALSE`, exclude estimates of the `nu` vector.
+  Logical. Include the `obs_intercept` vector (\\(\boldsymbol{\nu}\\)),
+  if estimated.
 
-- psi:
+- noise:
 
-  Logical. If `psi = TRUE`, include estimates of the `psi` matrix, if
-  available. If `psi = FALSE`, exclude estimates of the `psi` matrix.
+  Logical. Include the `noise` matrix (\\(\boldsymbol{\Psi}\\)), if
+  estimated.
 
-- theta:
+- error:
 
-  Logical. If `theta = TRUE`, include estimates of the `theta` matrix,
-  if available. If `theta = FALSE`, exclude estimates of the `theta`
-  matrix.
-
-- robust:
-
-  Logical. If `TRUE`, use robust (sandwich) sampling variance-covariance
-  matrix. If `FALSE`, use normal theory sampling variance-covariance
-  matrix.
+  Logical. Include the `error` matrix (\\(\boldsymbol{\Theta}\\)), if
+  estimated.
 
 - se:
 
-  Logical. Option to return standard errors. Default value is `FALSE`.
+  Character string. The sampling covariance matrix: `"model"`, the
+  inverse of the information matrix, or `"small"`, the small-sample
+  sandwich (see the argument `se` of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md);
+  available when the fit has `se = "small"`). `NULL` (the default) uses
+  the `se` of the fit. `"robust"` and a logical `se` (now `sqrt`) are
+  deprecated: they work in this release with a warning, and `"robust"`
+  uses `"model"`.
+
+- sqrt:
+
+  Logical. If `sqrt = TRUE`, return the standard errors (the square
+  roots of the diagonals) instead of the matrices.
+
+- all:
+
+  Logical. If `all = FALSE` (the default), return the converged ids
+  only. If `all = TRUE`, return every id, in the order of the data, with
+  `NA` (the same names and dimensions) for the ids that did not
+  converge.
 
 - ncores:
 
@@ -76,11 +88,14 @@ vcov(
 
 - ...:
 
-  additional arguments.
+  additional arguments. The block switches of fitVARMxID 1.0 (`mu`,
+  `alpha`, `beta`, `nu`, `psi`, `theta`) and `robust` are deprecated:
+  they work in this release with a warning.
 
 ## Value
 
-Returns a list of sampling variance-covariance matrices.
+Returns a list of sampling variance-covariance matrices, or of vectors
+of standard errors if `sqrt = TRUE`, named by id.
 
 ## Author
 

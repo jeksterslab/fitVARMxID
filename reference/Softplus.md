@@ -52,8 +52,11 @@ requires strictly positive input and will error if any values are
 
 Other VAR Functions:
 [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md),
+[`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md),
 [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md),
-[`LDL()`](https://jeksterslab.github.io/fitVARMxID/reference/LDL.md)
+[`LDL()`](https://jeksterslab.github.io/fitVARMxID/reference/LDL.md),
+[`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md),
+[`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
 
 ## Author
 

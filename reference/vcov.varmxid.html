@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,14 +44,15 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># S3 method for class 'varmxid'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span></span>
 <span>  <span class="va">object</span>,</span>
-<span>  mu <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  alpha <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  beta <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  nu <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  psi <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  theta <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  robust <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  se <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  setpoint <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  intercept <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  effects <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  obs_intercept <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  noise <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  error <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  se <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sqrt <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  all <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ncores <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -65,64 +66,68 @@
 <dd><p>Object of class <code>varmxid</code>.</p></dd>
 
 
-<dt id="arg-mu">mu<a class="anchor" aria-label="anchor" href="#arg-mu"></a></dt>
+<dt id="arg-setpoint">setpoint<a class="anchor" aria-label="anchor" href="#arg-setpoint"></a></dt>
 <dd><p>Logical.
-If <code>mu = TRUE</code>,
-include estimates of the <code>mu</code> vector, if available.
-If <code>mu = FALSE</code>,
-exclude estimates of the <code>mu</code> vector.</p></dd>
+Include the <code>setpoint</code> vector (\(\boldsymbol{\mu}\)),
+if estimated.</p></dd>
 
 
-<dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
+<dt id="arg-intercept">intercept<a class="anchor" aria-label="anchor" href="#arg-intercept"></a></dt>
 <dd><p>Logical.
-If <code>alpha = TRUE</code>,
-include estimates of the <code>alpha</code> vector, if available.
-If <code>alpha = FALSE</code>,
-exclude estimates of the <code>alpha</code> vector.</p></dd>
+Include the dynamic <code>intercept</code> vector (\(\boldsymbol{\alpha}\)),
+if estimated.</p></dd>
 
 
-<dt id="arg-beta">beta<a class="anchor" aria-label="anchor" href="#arg-beta"></a></dt>
+<dt id="arg-effects">effects<a class="anchor" aria-label="anchor" href="#arg-effects"></a></dt>
 <dd><p>Logical.
-If <code>beta = TRUE</code>,
-include estimates of the <code>beta</code> matrix, if available.
-If <code>beta = FALSE</code>,
-exclude estimates of the <code>beta</code> matrix.</p></dd>
+Include the <code>effects</code> matrix (\(\boldsymbol{\beta}\):
+the transition matrix in DT, the drift matrix in CT),
+if estimated.</p></dd>
 
 
-<dt id="arg-nu">nu<a class="anchor" aria-label="anchor" href="#arg-nu"></a></dt>
+<dt id="arg-obs-intercept">obs_intercept<a class="anchor" aria-label="anchor" href="#arg-obs-intercept"></a></dt>
 <dd><p>Logical.
-If <code>nu = TRUE</code>,
-include estimates of the <code>nu</code> vector, if available.
-If <code>nu = FALSE</code>,
-exclude estimates of the <code>nu</code> vector.</p></dd>
+Include the <code>obs_intercept</code> vector (\(\boldsymbol{\nu}\)),
+if estimated.</p></dd>
 
 
-<dt id="arg-psi">psi<a class="anchor" aria-label="anchor" href="#arg-psi"></a></dt>
+<dt id="arg-noise">noise<a class="anchor" aria-label="anchor" href="#arg-noise"></a></dt>
 <dd><p>Logical.
-If <code>psi = TRUE</code>,
-include estimates of the <code>psi</code> matrix, if available.
-If <code>psi = FALSE</code>,
-exclude estimates of the <code>psi</code> matrix.</p></dd>
+Include the <code>noise</code> matrix (\(\boldsymbol{\Psi}\)),
+if estimated.</p></dd>
 
 
-<dt id="arg-theta">theta<a class="anchor" aria-label="anchor" href="#arg-theta"></a></dt>
+<dt id="arg-error">error<a class="anchor" aria-label="anchor" href="#arg-error"></a></dt>
 <dd><p>Logical.
-If <code>theta = TRUE</code>,
-include estimates of the <code>theta</code> matrix, if available.
-If <code>theta = FALSE</code>,
-exclude estimates of the <code>theta</code> matrix.</p></dd>
-
-
-<dt id="arg-robust">robust<a class="anchor" aria-label="anchor" href="#arg-robust"></a></dt>
-<dd><p>Logical.
-If <code>TRUE</code>, use robust (sandwich) sampling variance-covariance matrix.
-If <code>FALSE</code>, use normal theory sampling variance-covariance matrix.</p></dd>
+Include the <code>error</code> matrix (\(\boldsymbol{\Theta}\)),
+if estimated.</p></dd>
 
 
 <dt id="arg-se">se<a class="anchor" aria-label="anchor" href="#arg-se"></a></dt>
+<dd><p>Character string.
+The sampling covariance matrix:
+<code>"model"</code>, the inverse of the information matrix,
+or <code>"small"</code>, the small-sample sandwich
+(see the argument <code>se</code> of <code><a href="FitVARMxID.html">FitVARMxID()</a></code>;
+available when the fit has <code>se = "small"</code>).
+<code>NULL</code> (the default) uses the <code>se</code> of the fit.
+<code>"robust"</code> and a logical <code>se</code> (now <code>sqrt</code>) are deprecated:
+they work in this release with a warning,
+and <code>"robust"</code> uses <code>"model"</code>.</p></dd>
+
+
+<dt id="arg-sqrt">sqrt<a class="anchor" aria-label="anchor" href="#arg-sqrt"></a></dt>
 <dd><p>Logical.
-Option to return standard errors.
-Default value is <code>FALSE</code>.</p></dd>
+If <code>sqrt = TRUE</code>, return the standard errors
+(the square roots of the diagonals) instead of the matrices.</p></dd>
+
+
+<dt id="arg-all">all<a class="anchor" aria-label="anchor" href="#arg-all"></a></dt>
+<dd><p>Logical.
+If <code>all = FALSE</code> (the default), return the converged ids only.
+If <code>all = TRUE</code>, return every id, in the order of the data,
+with <code>NA</code> (the same names and dimensions) for the ids
+that did not converge.</p></dd>
 
 
 <dt id="arg-ncores">ncores<a class="anchor" aria-label="anchor" href="#arg-ncores"></a></dt>
@@ -132,12 +137,16 @@ capped as in <code><a href="FitVARMxID.html">FitVARMxID()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional arguments.</p></dd>
+<dd><p>additional arguments.
+The block switches of fitVARMxID 1.0
+(<code>mu</code>, <code>alpha</code>, <code>beta</code>, <code>nu</code>, <code>psi</code>, <code>theta</code>) and <code>robust</code>
+are deprecated: they work in this release with a warning.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>Returns a list of sampling variance-covariance matrices.</p>
+    <p>Returns a list of sampling variance-covariance matrices,
+or of vectors of standard errors if <code>sqrt = TRUE</code>, named by id.</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

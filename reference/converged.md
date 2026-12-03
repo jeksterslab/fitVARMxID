@@ -11,7 +11,7 @@ being at their bounds.
 converged(object, ...)
 
 # S3 method for class 'varmxid'
-converged(object, prop = FALSE, ...)
+converged(object, prop = FALSE, details = FALSE, ...)
 ```
 
 ## Arguments
@@ -30,11 +30,25 @@ converged(object, prop = FALSE, ...)
   each individual fit, whether the convergence criteria are met. If
   `prop = TRUE`, the proportion of cases that converged.
 
+- details:
+
+  Logical. If `details = TRUE`, the diagnostics of every id
+  (`object$diagnostics`; see
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md))
+  instead.
+
 ## Value
 
 For the `varmxid` method: If `prop = FALSE`, a named logical vector
 indicating, for each individual fit, whether the convergence criteria
-are met. If `prop = TRUE`, the proportion of cases that converged.
+are met. If `prop = TRUE`, the proportion of cases that converged. If
+`details = TRUE`, a data frame with one row per id: the data (`n_time`,
+`n_complete`), the fit (`status_code`, `minus2ll`, `max_abs_grad`,
+`hessian_pd`, `vcov_eigen_ratio`, `admissible`), the estimates
+(`at_bounds`, `var_at_bound`, `var_near_zero`, `psi_eigen_min`,
+`theta_eigen_min`, `stationary`), the fitting (`step`, `criterion`,
+`boundary`, `seconds`), and the outcome (`reason`, `message`,
+`converged`).
 
 ## Author
 

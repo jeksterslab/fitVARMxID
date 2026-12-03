@@ -75,7 +75,10 @@ strictly lower-triangular part of \\(L\\) and the unconstrained vector
 
 Other VAR Functions:
 [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md),
+[`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md),
 [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md),
+[`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md),
+[`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md),
 [`Softplus()`](https://jeksterslab.github.io/fitVARMxID/reference/Softplus.md)
 
 ## Examples

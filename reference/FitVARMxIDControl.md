@@ -1,0 +1,122 @@
+# Fitting Options of FitVARMxID
+
+The function collects the options of
+[`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
+that control how each `id` is fitted, not the model that is fitted.
+[`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
+takes the same options.
+
+## Usage
+
+``` r
+FitVARMxIDControl(
+  seed = NULL,
+  tries_explore = 20,
+  tries_local = 20,
+  max_attempts = 10,
+  rescue = TRUE,
+  silent = FALSE,
+  ncores = NULL
+)
+```
+
+## Arguments
+
+- seed:
+
+  Random seed for reproducibility. Each id sets the seed before each of
+  its fitting passes, so the fit of an id does not depend on `ncores` or
+  on the other ids in `data`. The caller's random number stream is
+  restored on exit.
+
+- tries_explore:
+
+  Integer. Number of extra tries for the wide exploration phase of the
+  rescue passes.
+
+- tries_local:
+
+  Integer. Number of extra tries for local polishing in the rescue
+  passes and the rescue ladder. Both default to 20 (100 before
+  fitVARMxID 1.1.0): in a benchmark, 100 tries recovered about as many
+  ids as 20 and took about three times as long. Raise them for an `id`
+  that does not converge, for example with
+  [`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md).
+
+- max_attempts:
+
+  Integer. Maximum number of remediation attempts after the first
+  Hessian computation fails the criteria.
+
+- rescue:
+
+  Logical. If `TRUE` (the default), an `id` that still fails after the
+  fitting passes is refitted from the median estimates of the converged
+  ids (peer starts), then with the other optimizer. The model of the
+  `id` is never changed.
+
+- silent:
+
+  Logical. If `TRUE`, suppresses messages during the model fitting
+  stage.
+
+- ncores:
+
+  Positive integer. Number of cores to use. Ids are fitted in parallel,
+  one id per worker. `ncores` is capped at the number of ids and at the
+  number of cores this R process may use (its CPU affinity, for example
+  a SLURM or cgroup allocation, where available; otherwise all detected
+  cores), so that workers do not oversubscribe the allocation. With
+  `ncores > 1`, OpenMx uses one thread per worker. To avoid nested
+  threading on a cluster, also set `OMP_NUM_THREADS=1` and
+  `OPENBLAS_NUM_THREADS=1` (or the variable of your BLAS) before
+  starting R. Parallel fitting uses forking on Linux and macOS and a
+  socket cluster on Windows.
+
+## Value
+
+A list of class `fitvarmxidcontrol` with the elements named by the
+arguments.
+
+## See also
+
+Other VAR Functions:
+[`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md),
+[`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md),
+[`LDL()`](https://jeksterslab.github.io/fitVARMxID/reference/LDL.md),
+[`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md),
+[`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md),
+[`Softplus()`](https://jeksterslab.github.io/fitVARMxID/reference/Softplus.md)
+
+## Author
+
+Ivan Jacob Agaloos Pesigan
+
+## Examples
+
+``` r
+FitVARMxIDControl(seed = 42, ncores = 2)
+#> $seed
+#> [1] 42
+#> 
+#> $tries_explore
+#> [1] 20
+#> 
+#> $tries_local
+#> [1] 20
+#> 
+#> $max_attempts
+#> [1] 10
+#> 
+#> $rescue
+#> [1] TRUE
+#> 
+#> $silent
+#> [1] FALSE
+#> 
+#> $ncores
+#> [1] 2
+#> 
+#> attr(,"class")
+#> [1] "fitvarmxidcontrol" "list"             
+```

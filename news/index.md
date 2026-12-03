@@ -1,5 +1,118 @@
 # Changelog
 
+## fitVARMxID 1.1.0
+
+### Major
+
+- New argument names in
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
+  and
+  [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md).
+  The model is described by blocks with role names: `setpoint` (mu),
+  `intercept` (alpha), `effects` (beta), `noise` (psi), `obs_intercept`
+  (nu), `error` (theta), `init_mean` (mu0), and `init_cov` (sigma0). The
+  structure arguments `noise = c("full", "diag")`,
+  `error = c("none", "diag", "full")`, and
+  `initial = c("stationary", "diffuse", "values", "free")` replace the
+  switches, and the named lists `free`, `values`, `lbound`, `ubound`,
+  and `equal` replace the per-matrix arguments (`beta_free`,
+  `psi_d_values`, `mu0_fixed`, …). Values of the covariance blocks are
+  given on the covariance scale.
+- New function
+  [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
+  holds the fitting options (`seed`, `tries_explore`, `tries_local`,
+  `max_attempts`, `rescue`, `silent`, `ncores`), passed with `control`.
+- The old arguments still work in this release, with one deprecation
+  warning per call that names each replacement, and give the same fit as
+  1.0.8. Old and new names for the same block in one call are an error.
+  The old arguments will be removed in the next release.
+- Failed ids no longer stop the call. Each id is checked before the fit
+  (fewer than `k + 2` complete time points, a constant or all-missing
+  observed variable, and, with `ct = TRUE`, missing, duplicated, or
+  decreasing `time`); ids that fail the checks are skipped. An error
+  while an id is built or fitted marks that id only. Skipped and failed
+  ids stay in `output` (`NULL`) and `converged` (`FALSE`), so the output
+  is aligned with the ids in the data. One warning at the end of the
+  call counts them by reason.
+- New element `diagnostics` of the fitted object, one row per id (status
+  code, `-2LL`, largest absolute gradient, positive definite Hessian,
+  parameters and variances at bounds, smallest eigenvalues of `noise`
+  and `error`, stationarity, the fitting step, time, and the reason an
+  id did not converge). `converged(fit, details = TRUE)` returns it, and
+  [`summary()`](https://rdrr.io/r/base/summary.html) lists the ids that
+  did not converge with their reason.
+- Rescue ladder (`FitVARMxIDControl(rescue = TRUE)`, the default): ids
+  that still fail after the two rescue passes, and are not at a boundary
+  solution, are fitted again from the median estimates of the converged
+  ids, then with the other optimizer (SLSQP or CSOLNP). Ids that
+  converge on the first passes are unchanged.
+- New function
+  [`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md):
+  fits chosen ids (by default, those that did not converge) again with
+  new fitting options or starting values and merges them into the fitted
+  object.
+- New argument `stable = FALSE`. With `stable = TRUE`, every trial value
+  of `effects` is stable (discrete time: the reparameterization of
+  Ansley and Kohn; continuous time: a Lyapunov form; diagonal or
+  triangular patterns: a closed form).
+  [`coef()`](https://rdrr.io/r/stats/coef.html) and
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) report `effects` as
+  usual. With `initial = "stationary"` (the default), estimates are
+  already stable in practice; `stable = TRUE` matters mainly with
+  `initial = "diffuse"`, `"values"`, or `"free"`.
+- `se = c("model", "small")` replaces `robust`. `se = "small"`, for
+  discrete-time models without measurement error, gives the small-sample
+  (HC3-type) sandwich of the intercept (or setpoint) and `effects` from
+  the least squares regression. In a simulation (k = 2 and 3, T from 20
+  to 150), its standard errors were close to the empirical standard
+  deviations (ratio .98 to 1.08; Wald coverage .91 to .95), while the
+  model-based ones were too small at T = 20 (.81 to .88).
+- `robust = TRUE` and `se = "robust"` are deprecated and use
+  `se = "model"` with a warning: with a single time series the OpenMx
+  sandwich has one independent unit, and its standard errors were far
+  too small in the same simulation (ratio .37 to .72, coverage .50 to
+  .77, even at T = 150).
+- New argument `bias_correct = FALSE`. With `TRUE`, for the same models
+  as `se = "small"`, [`coef()`](https://rdrr.io/r/stats/coef.html)
+  returns `effects` corrected for the small-sample bias of the least
+  squares estimate (Nicholls and Pope, 1988; Pope, 1990), and `NA` for
+  ids whose estimate is not stable
+  (`converged(fit, details = TRUE)$bias_corrected`). In the simulation,
+  the correction removed 50 to 100 percent of the bias.
+- The methods [`vcov()`](https://rdrr.io/r/stats/vcov.html),
+  [`confint()`](https://rdrr.io/r/stats/confint.html), and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) take
+  `se = c("model", "small")` (default: the `se` of the fit); the logical
+  `se` of [`vcov()`](https://rdrr.io/r/stats/vcov.html) is now `sqrt`.
+  The block switches of the methods use the role names (`effects`,
+  `noise`, …). The old switches, `robust`, and a logical `se` work in
+  this release with a deprecation warning.
+- [`summary()`](https://rdrr.io/r/base/summary.html) gives the columns
+  `block`, `to`, and `from`.
+
+### Minor
+
+- `tries_explore` and `tries_local` default to 20 (were 100). In a
+  benchmark, the rescue step ran mainly in continuous-time ids with
+  short series; with 20 tries the converged ids were nearly the same
+  (net 2 fewer of 189) and the time of the rescue step fell by 65
+  percent.
+  [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
+  raises them.
+- Documentation: `initial = "diffuse"` fixes the initial mean at zero
+  and the initial covariance at the identity matrix (the help said
+  “diffuse”; results unchanged). New section “Convergence and failed
+  ids” in the help of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md).
+  The vignettes use
+  [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
+  and show
+  [`converged()`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md).
+- Internal: no [`return()`](https://rdrr.io/r/base/function.html); every
+  argument named; tests write only to
+  [`tempdir()`](https://rdrr.io/r/base/tempfile.html) and skip long fits
+  on CRAN.
+
 ## fitVARMxID 1.0.8
 
 ### Patch

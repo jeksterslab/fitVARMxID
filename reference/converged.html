@@ -13,7 +13,7 @@ at their bounds."><script id="MathJax-script" async src="https://cdn.jsdelivr.ne
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,7 +53,7 @@ at their bounds.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">converged</span><span class="op">(</span><span class="va">object</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'varmxid'</span></span>
-<span><span class="fu">converged</span><span class="op">(</span><span class="va">object</span>, prop <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">converged</span><span class="op">(</span><span class="va">object</span>, prop <span class="op">=</span> <span class="cn">FALSE</span>, details <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -74,13 +74,27 @@ If <code>prop = FALSE</code>, a named logical vector indicating,
 for each individual fit, whether the convergence criteria are met.
 If <code>prop = TRUE</code>, the proportion of cases that converged.</p></dd>
 
+
+<dt id="arg-details">details<a class="anchor" aria-label="anchor" href="#arg-details"></a></dt>
+<dd><p>Logical.
+If <code>details = TRUE</code>, the diagnostics of every id
+(<code>object$diagnostics</code>; see <code><a href="FitVARMxID.html">FitVARMxID()</a></code>) instead.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>For the <code>varmxid</code> method:
 If <code>prop = FALSE</code>, a named logical vector indicating,
 for each individual fit, whether the convergence criteria are met.
-If <code>prop = TRUE</code>, the proportion of cases that converged.</p>
+If <code>prop = TRUE</code>, the proportion of cases that converged.
+If <code>details = TRUE</code>, a data frame with one row per id:
+the data (<code>n_time</code>, <code>n_complete</code>),
+the fit (<code>status_code</code>, <code>minus2ll</code>, <code>max_abs_grad</code>, <code>hessian_pd</code>,
+<code>vcov_eigen_ratio</code>, <code>admissible</code>),
+the estimates (<code>at_bounds</code>, <code>var_at_bound</code>, <code>var_near_zero</code>,
+<code>psi_eigen_min</code>, <code>theta_eigen_min</code>, <code>stationary</code>),
+the fitting (<code>step</code>, <code>criterion</code>, <code>boundary</code>, <code>seconds</code>),
+and the outcome (<code>reason</code>, <code>message</code>, <code>converged</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>

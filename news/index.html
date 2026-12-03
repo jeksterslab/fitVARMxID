@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.8</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,35 @@
       <small>Source: <a href="https://github.com/jeksterslab/fitVARMxID/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="fitvarmxid-110">fitVARMxID 1.1.0<a class="anchor" aria-label="anchor" href="#fitvarmxid-110"></a></h2>
+<div class="section level3">
+<h3 id="major-1-1-0">Major<a class="anchor" aria-label="anchor" href="#major-1-1-0"></a></h3>
+<ul><li>New argument names in <code><a href="../reference/FitVARMxID.html">FitVARMxID()</a></code> and <code><a href="../reference/FitVARMxIDSave.html">FitVARMxIDSave()</a></code>. The model is described by blocks with role names: <code>setpoint</code> (mu), <code>intercept</code> (alpha), <code>effects</code> (beta), <code>noise</code> (psi), <code>obs_intercept</code> (nu), <code>error</code> (theta), <code>init_mean</code> (mu0), and <code>init_cov</code> (sigma0). The structure arguments <code>noise = c("full", "diag")</code>, <code>error = c("none", "diag", "full")</code>, and <code>initial = c("stationary", "diffuse", "values", "free")</code> replace the switches, and the named lists <code>free</code>, <code>values</code>, <code>lbound</code>, <code>ubound</code>, and <code>equal</code> replace the per-matrix arguments (<code>beta_free</code>, <code>psi_d_values</code>, <code>mu0_fixed</code>, …). Values of the covariance blocks are given on the covariance scale.</li>
+<li>New function <code><a href="../reference/FitVARMxIDControl.html">FitVARMxIDControl()</a></code> holds the fitting options (<code>seed</code>, <code>tries_explore</code>, <code>tries_local</code>, <code>max_attempts</code>, <code>rescue</code>, <code>silent</code>, <code>ncores</code>), passed with <code>control</code>.</li>
+<li>The old arguments still work in this release, with one deprecation warning per call that names each replacement, and give the same fit as 1.0.8. Old and new names for the same block in one call are an error. The old arguments will be removed in the next release.</li>
+<li>Failed ids no longer stop the call. Each id is checked before the fit (fewer than <code>k + 2</code> complete time points, a constant or all-missing observed variable, and, with <code>ct = TRUE</code>, missing, duplicated, or decreasing <code>time</code>); ids that fail the checks are skipped. An error while an id is built or fitted marks that id only. Skipped and failed ids stay in <code>output</code> (<code>NULL</code>) and <code>converged</code> (<code>FALSE</code>), so the output is aligned with the ids in the data. One warning at the end of the call counts them by reason.</li>
+<li>New element <code>diagnostics</code> of the fitted object, one row per id (status code, <code>-2LL</code>, largest absolute gradient, positive definite Hessian, parameters and variances at bounds, smallest eigenvalues of <code>noise</code> and <code>error</code>, stationarity, the fitting step, time, and the reason an id did not converge). <code>converged(fit, details = TRUE)</code> returns it, and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> lists the ids that did not converge with their reason.</li>
+<li>Rescue ladder (<code>FitVARMxIDControl(rescue = TRUE)</code>, the default): ids that still fail after the two rescue passes, and are not at a boundary solution, are fitted again from the median estimates of the converged ids, then with the other optimizer (SLSQP or CSOLNP). Ids that converge on the first passes are unchanged.</li>
+<li>New function <code><a href="../reference/Refit.html">Refit()</a></code>: fits chosen ids (by default, those that did not converge) again with new fitting options or starting values and merges them into the fitted object.</li>
+<li>New argument <code>stable = FALSE</code>. With <code>stable = TRUE</code>, every trial value of <code>effects</code> is stable (discrete time: the reparameterization of Ansley and Kohn; continuous time: a Lyapunov form; diagonal or triangular patterns: a closed form). <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> report <code>effects</code> as usual. With <code>initial = "stationary"</code> (the default), estimates are already stable in practice; <code>stable = TRUE</code> matters mainly with <code>initial = "diffuse"</code>, <code>"values"</code>, or <code>"free"</code>.</li>
+<li>
+<code>se = c("model", "small")</code> replaces <code>robust</code>. <code>se = "small"</code>, for discrete-time models without measurement error, gives the small-sample (HC3-type) sandwich of the intercept (or setpoint) and <code>effects</code> from the least squares regression. In a simulation (k = 2 and 3, T from 20 to 150), its standard errors were close to the empirical standard deviations (ratio .98 to 1.08; Wald coverage .91 to .95), while the model-based ones were too small at T = 20 (.81 to .88).</li>
+<li>
+<code>robust = TRUE</code> and <code>se = "robust"</code> are deprecated and use <code>se = "model"</code> with a warning: with a single time series the OpenMx sandwich has one independent unit, and its standard errors were far too small in the same simulation (ratio .37 to .72, coverage .50 to .77, even at T = 150).</li>
+<li>New argument <code>bias_correct = FALSE</code>. With <code>TRUE</code>, for the same models as <code>se = "small"</code>, <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> returns <code>effects</code> corrected for the small-sample bias of the least squares estimate (Nicholls and Pope, 1988; Pope, 1990), and <code>NA</code> for ids whose estimate is not stable (<code>converged(fit, details = TRUE)$bias_corrected</code>). In the simulation, the correction removed 50 to 100 percent of the bias.</li>
+<li>The methods <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> take <code>se = c("model", "small")</code> (default: the <code>se</code> of the fit); the logical <code>se</code> of <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> is now <code>sqrt</code>. The block switches of the methods use the role names (<code>effects</code>, <code>noise</code>, …). The old switches, <code>robust</code>, and a logical <code>se</code> work in this release with a deprecation warning.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives the columns <code>block</code>, <code>to</code>, and <code>from</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="minor-1-1-0">Minor<a class="anchor" aria-label="anchor" href="#minor-1-1-0"></a></h3>
+<ul><li>
+<code>tries_explore</code> and <code>tries_local</code> default to 20 (were 100). In a benchmark, the rescue step ran mainly in continuous-time ids with short series; with 20 tries the converged ids were nearly the same (net 2 fewer of 189) and the time of the rescue step fell by 65 percent. <code><a href="../reference/FitVARMxIDControl.html">FitVARMxIDControl()</a></code> raises them.</li>
+<li>Documentation: <code>initial = "diffuse"</code> fixes the initial mean at zero and the initial covariance at the identity matrix (the help said “diffuse”; results unchanged). New section “Convergence and failed ids” in the help of <code><a href="../reference/FitVARMxID.html">FitVARMxID()</a></code>. The vignettes use <code><a href="../reference/FitVARMxIDControl.html">FitVARMxIDControl()</a></code> and show <code><a href="../reference/converged.html">converged()</a></code>.</li>
+<li>Internal: no <code><a href="https://rdrr.io/r/base/function.html" class="external-link">return()</a></code>; every argument named; tests write only to <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir()</a></code> and skip long fits on CRAN.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.8" id="fitvarmxid-108">fitVARMxID 1.0.8<a class="anchor" aria-label="anchor" href="#fitvarmxid-108"></a></h2>
 <div class="section level3">

@@ -10,13 +10,14 @@ confint(
   object,
   parm = NULL,
   level = 0.95,
-  mu = TRUE,
-  alpha = TRUE,
-  beta = TRUE,
-  nu = TRUE,
-  psi = TRUE,
-  theta = TRUE,
-  robust = FALSE,
+  setpoint = TRUE,
+  intercept = TRUE,
+  effects = TRUE,
+  obs_intercept = TRUE,
+  noise = TRUE,
+  error = TRUE,
+  se = NULL,
+  all = FALSE,
   ncores = NULL,
   ...
 )
@@ -36,43 +37,53 @@ confint(
 
   the confidence level required.
 
-- mu:
+- setpoint:
 
-  Logical. If `mu = TRUE`, include estimates of the `mu` vector, if
-  available. If `mu = FALSE`, exclude estimates of the `mu` vector.
+  Logical. Include the `setpoint` vector (\\(\boldsymbol{\mu}\\)), if
+  estimated.
 
-- alpha:
+- intercept:
 
-  Logical. If `alpha = TRUE`, include estimates of the `alpha` vector,
-  if available. If `alpha = FALSE`, exclude estimates of the `alpha`
-  vector.
+  Logical. Include the dynamic `intercept` vector
+  (\\(\boldsymbol{\alpha}\\)), if estimated.
 
-- beta:
+- effects:
 
-  Logical. If `beta = TRUE`, include estimates of the `beta` matrix, if
-  available. If `beta = FALSE`, exclude estimates of the `beta` matrix.
+  Logical. Include the `effects` matrix (\\(\boldsymbol{\beta}\\): the
+  transition matrix in DT, the drift matrix in CT), if estimated.
 
-- nu:
+- obs_intercept:
 
-  Logical. If `nu = TRUE`, include estimates of the `nu` vector, if
-  available. If `nu = FALSE`, exclude estimates of the `nu` vector.
+  Logical. Include the `obs_intercept` vector (\\(\boldsymbol{\nu}\\)),
+  if estimated.
 
-- psi:
+- noise:
 
-  Logical. If `psi = TRUE`, include estimates of the `psi` matrix, if
-  available. If `psi = FALSE`, exclude estimates of the `psi` matrix.
+  Logical. Include the `noise` matrix (\\(\boldsymbol{\Psi}\\)), if
+  estimated.
 
-- theta:
+- error:
 
-  Logical. If `theta = TRUE`, include estimates of the `theta` matrix,
-  if available. If `theta = FALSE`, exclude estimates of the `theta`
-  matrix.
+  Logical. Include the `error` matrix (\\(\boldsymbol{\Theta}\\)), if
+  estimated.
 
-- robust:
+- se:
 
-  Logical. If `TRUE`, use robust (sandwich) sampling variance-covariance
-  matrix. If `FALSE`, use normal theory sampling variance-covariance
-  matrix.
+  Character string. The sampling covariance matrix: `"model"`, the
+  inverse of the information matrix, or `"small"`, the small-sample
+  sandwich (see the argument `se` of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md);
+  available when the fit has `se = "small"`). `NULL` (the default) uses
+  the `se` of the fit. `"robust"` and a logical `se` (now `sqrt`) are
+  deprecated: they work in this release with a warning, and `"robust"`
+  uses `"model"`.
+
+- all:
+
+  Logical. If `all = FALSE` (the default), return the converged ids
+  only. If `all = TRUE`, return every id, in the order of the data, with
+  `NA` (the same names and dimensions) for the ids that did not
+  converge.
 
 - ncores:
 
@@ -81,11 +92,13 @@ confint(
 
 - ...:
 
-  additional arguments.
+  additional arguments. The block switches of fitVARMxID 1.0 (`mu`,
+  `alpha`, `beta`, `nu`, `psi`, `theta`) and `robust` are deprecated:
+  they work in this release with a warning.
 
 ## Value
 
-Returns list of matrices of confidence intervals.
+Returns list of matrices of confidence intervals, named by id.
 
 ## Author
 
