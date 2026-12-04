@@ -35,7 +35,7 @@
 `#> loaded via a namespace (and not attached):`\
 `#>  [1] digest_0.6.39      xfun_0.63          Matrix_1.7-6       lattice_0.23-1    `\
 `#>  [5] knitr_1.52         parallel_4.6.2     RcppParallel_6.2.1 lifecycle_1.0.5   `\
-`#>  [9] cli_3.6.6.9000     rProject_0.0.87    grid_4.6.2         compiler_4.6.2    `\
+`#>  [9] cli_3.6.6.9000     rProject_0.0.90    grid_4.6.2         compiler_4.6.2    `\
 `#> [13] tools_4.6.2        evaluate_1.0.5     Rcpp_1.1.2         otel_0.3.0        `\
 `#> [17] rlang_1.3.0        MASS_7.3-66`
 
@@ -45,7 +45,7 @@
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
 `#> fitVARMxID        "fitVARMxID"        "1.1.0"     `\
-`#> rProject          "rProject"          "0.0.87"    `\
+`#> rProject          "rProject"          "0.0.90"    `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
 `#> arm               "arm"               "1.15-4"    `\
@@ -339,7 +339,7 @@
 `#> roxygen2          "roxygen2"          "8.1.2.9000"`\
 `#> rpf               "rpf"               "1.0.15"    `\
 `#> RPostgres         "RPostgres"         "1.4.10"    `\
-`#> rProject          "rProject"          "0.0.87"    `\
+`#> rProject          "rProject"          "0.0.89"    `\
 `#> rprojroot         "rprojroot"         "2.1.1"     `\
 `#> rsample           "rsample"           "1.3.2"     `\
 `#> RSQLite           "RSQLite"           "3.54.1"    `\
@@ -500,6 +500,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:            44Gi       3.8Gi        39Gi        13Mi       2.0Gi        40Gi
+    #> Mem:            44Gi       6.6Gi        24Gi        13Mi        14Gi        37Gi
     #> Swap:           22Gi          0B        22Gi
-    #> Total:          66Gi       3.8Gi        61Gi
+    #> Total:          66Gi       6.6Gi        46Gi
