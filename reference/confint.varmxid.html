@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,10 +119,7 @@ The sampling covariance matrix:
 or <code>"small"</code>, the small-sample sandwich
 (see the argument <code>se</code> of <code><a href="FitVARMxID.html">FitVARMxID()</a></code>;
 available when the fit has <code>se = "small"</code>).
-<code>NULL</code> (the default) uses the <code>se</code> of the fit.
-<code>"robust"</code> and a logical <code>se</code> (now <code>sqrt</code>) are deprecated:
-they work in this release with a warning,
-and <code>"robust"</code> uses <code>"model"</code>.</p></dd>
+<code>NULL</code> (the default) uses the <code>se</code> of the fit.</p></dd>
 
 
 <dt id="arg-all">all<a class="anchor" aria-label="anchor" href="#arg-all"></a></dt>
@@ -140,10 +137,10 @@ capped as in <code><a href="FitVARMxID.html">FitVARMxID()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>additional arguments.
-The block switches of fitVARMxID 1.0
-(<code>mu</code>, <code>alpha</code>, <code>beta</code>, <code>nu</code>, <code>psi</code>, <code>theta</code>) and <code>robust</code>
-are deprecated: they work in this release with a warning.</p></dd>
+<dd><p>Not used: any argument here is an error.
+For a block switch of fitVARMxID 1.0
+(<code>mu</code>, <code>alpha</code>, <code>beta</code>, <code>nu</code>, <code>psi</code>, <code>theta</code>) or <code>robust</code>,
+removed in 1.1.1, the error names its replacement.</p></dd>
 
 </dl></div>
     <div class="section level2">

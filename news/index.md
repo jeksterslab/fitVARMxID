@@ -1,5 +1,61 @@
 # Changelog
 
+## fitVARMxID 1.1.1
+
+### Major
+
+- The argument names of fitVARMxID 1.0 are removed: the per-matrix
+  arguments of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
+  and
+  [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md)
+  (`beta_free`, `psi_d_values`, …), the fitting options outside
+  `control` (`seed`, `ncores`, …), `robust` and `se = "robust"`, the
+  switches `mu`, `alpha`, `beta`, `nu`, `psi`, and `theta` of
+  [`coef()`](https://rdrr.io/r/stats/coef.html),
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html),
+  [`confint()`](https://rdrr.io/r/stats/confint.html),
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`print()`](https://rdrr.io/r/base/print.html), and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html), and the
+  logical `se` of [`vcov()`](https://rdrr.io/r/stats/vcov.html). Each
+  one is now an error that names its replacement. Any other unknown
+  argument in `...` is an error too; it was ignored by the methods
+  before.
+
+### Minor
+
+- Standard errors are more precise for models with measurement error.
+  The numerical Hessian of OpenMx now uses a step size of `1e-5` (the
+  OpenMx default is `1e-7`) for the fits; the user’s own OpenMx option
+  is restored afterwards. Against an independent reference, the errors
+  of the standard errors were typically below 3 percent, but reached 8
+  to 72 percent in series with an `error` variance estimated close to
+  zero; they are now at most .03 percent in all but one of the series
+  checked. They can still be imprecise when a variance is estimated very
+  close to zero. The estimates and the log-likelihood do not change in
+  practice. An id with a nearly singular Hessian (typically, a variance
+  estimated as zero) can change between converged and not converged; see
+  `var_near_zero`.
+- `converged(fit, details = TRUE)$var_near_zero` names the variances of
+  `noise` and `error` estimated at or below `1e-4` (was `1e-6`, which
+  missed most variances estimated as zero). The help page of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
+  says what this means for the standard errors.
+  [`converged()`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)
+  itself does not change.
+- Error messages and help for `method = "ols"` use the new argument
+  names.
+
+### Patch
+
+- Requires `OpenMx (>= 2.23.3)`. Earlier CRAN versions of OpenMx
+  computed the discretized process noise covariance matrix of
+  continuous-time state space models with the drift matrix transposed,
+  so fits with `ct = TRUE` and a drift matrix that is not symmetric were
+  wrong. Fit such models again with the new version. Discrete-time fits
+  are not affected.
+
 ## fitVARMxID 1.1.0
 
 ### Major

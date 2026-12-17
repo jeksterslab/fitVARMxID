@@ -67,7 +67,9 @@ print(
 
 - ...:
 
-  further arguments.
+  Other arguments of
+  [`coef.varmxid()`](https://jeksterslab.github.io/fitVARMxID/reference/coef.varmxid.md)
+  (`all`, `ncores`); any other argument is an error.
 
 ## Value
 

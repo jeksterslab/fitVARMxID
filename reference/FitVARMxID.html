@@ -11,7 +11,7 @@ for each unit ID."><script id="MathJax-script" async src="https://cdn.jsdelivr.n
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,9 +111,9 @@ If FALSE, fit a discrete-time vector autoregressive model.</p></dd>
 <dt id="arg-center">center<a class="anchor" aria-label="anchor" href="#arg-center"></a></dt>
 <dd><p>Logical.
 If <code>TRUE</code>, use the mean-centered (mean-reverting) state equation.
-When <code>center = TRUE</code>, <code>alpha</code> is implied and the set-point <code>mu</code> is
+When <code>center = TRUE</code>, <code>intercept</code> is implied and the <code>setpoint</code> is
 estimated. When <code>center = FALSE</code>,
-<code>alpha</code> is estimated and <code>mu</code> is implied.</p></dd>
+<code>intercept</code> is estimated and <code>setpoint</code> is implied.</p></dd>
 
 
 <dt id="arg-noise">noise<a class="anchor" aria-label="anchor" href="#arg-noise"></a></dt>
@@ -255,25 +255,25 @@ in closed form:
 the least squares regression of \(\boldsymbol{y}_{t}\)
 on \(\boldsymbol{y}_{t - 1}\)
 (iterated feasible generalized least squares
-when elements of <code>beta</code> are fixed),
+when elements of <code>effects</code> are fixed),
 which is maximum likelihood conditional on the first observation.
 Only pairs of rows \(t\) and \(t - 1\)
 complete on every observed variable are used;
 with missing data, <code>method = "ml"</code>, which uses partially observed rows,
 is recommended.
-<code>method = "ols"</code> supports <code>ct = FALSE</code>, <code>theta_fixed = TRUE</code>
-with <code>theta_d_values = NULL</code>, <code>nu_fixed = TRUE</code>,
-<code>mu</code> or <code>alpha</code> free or fixed as a whole,
-free or fixed elements of <code>beta</code>,
-and a free <code>psi</code> (full or diagonal);
+<code>method = "ols"</code> supports <code>ct = FALSE</code>, <code>error = "none"</code>,
+a fixed <code>obs_intercept</code>,
+<code>setpoint</code> or <code>intercept</code> free or fixed as a whole,
+free or fixed elements of <code>effects</code>,
+and a free <code>noise</code> (full or diagonal);
 other options stop with an error.
 The sampling covariance matrix is the inverse of the conditional
-information matrix (the delta method for <code>mu</code>);
+information matrix (the delta method for <code>setpoint</code>);
 with <code>se = "small"</code>,
 the small-sample (HC3-type) sandwich.
 An <code>id</code> is reported as not converged
 when it has fewer than \(k + 2\) pairs of complete rows.
-A <code>beta</code> estimate that is not stable is reported with a warning.
+An <code>effects</code> estimate that is not stable is reported with a warning.
 The -2 log-likelihood (<code>-2LL</code>) is conditional
 and not comparable with that of <code>method = "ml"</code>.
 <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
@@ -288,9 +288,9 @@ If <code>"data"</code> (the default),
 each <code>id</code> starts from estimates computed from its own data:
 the least squares regression of \(\boldsymbol{y}_{t}\)
 on \(\boldsymbol{y}_{t - 1}\) over pairs of complete rows
-for <code>beta</code>, <code>alpha</code>, and <code>psi</code>,
-the person means for <code>mu</code>,
-corrected Yule-Walker estimates when <code>theta</code> is estimated,
+for <code>effects</code>, <code>intercept</code>, and <code>noise</code>,
+the person means for <code>setpoint</code>,
+corrected Yule-Walker estimates when <code>error</code> is estimated,
 and, when <code>ct = TRUE</code>, the drift matrix and diffusion matrix
 implied by these estimates and the mean time interval.
 Starting values are projected to the stable region
@@ -337,11 +337,7 @@ In a simulation (2026; \(k\) = 2 and 3,
 of <code>effects</code> were too small for short series
 (about .81 to .88 of the empirical standard deviation at
 \(T = 20\)), and the HC3-type ones were close
-(.98 to 1.08; Wald coverage .91 to .95).
-<code>"robust"</code> (the OpenMx sandwich) is deprecated:
-with a single time series it is too small
-(.37 to .72 of the empirical standard deviation in the same study),
-so <code>"model"</code> is used with a warning.</p></dd>
+(.98 to 1.08; Wald coverage .91 to .95).</p></dd>
 
 
 <dt id="arg-bias-correct">bias_correct<a class="anchor" aria-label="anchor" href="#arg-bias-correct"></a></dt>
@@ -367,12 +363,10 @@ Fitting options from <code><a href="FitVARMxIDControl.html">FitVARMxIDControl()<
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Deprecated arguments of fitVARMxID 1.0.7 and earlier
-(<code>beta_free</code>, <code>psi_diag</code>, <code>psi_d_values</code>, <code>robust</code>, <code>seed</code>, ...).
-They work as before, with a warning
-that names each one and its replacement,
-and are removed in the release after 1.1.0.
-An old and a new argument for the same block is an error.</p></dd>
+<dd><p>Not used: any argument here is an error.
+For an argument of fitVARMxID 1.0
+(<code>beta_free</code>, <code>psi_diag</code>, <code>psi_d_values</code>, <code>robust</code>, <code>seed</code>, ...),
+removed in 1.1.1, the error names its replacement.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -396,7 +390,7 @@ a list with the following elements:</p><dl><dt>call</dt>
 with the estimates (<code>coef</code>), the sampling covariance matrices
 (<code>vcov</code>, <code>vcov_robust</code>), the conditional -2 log-likelihood
 (<code>m2ll</code>), the number of pairs of complete rows (<code>n</code>),
-and whether <code>beta</code> is stable (<code>stable</code>) (<code>method = "ols"</code>).</p></dd>
+and whether <code>effects</code> is stable (<code>stable</code>) (<code>method = "ols"</code>).</p></dd>
 
 <dt>converged</dt>
 <dd><p>A logical vector indicating converged cases.</p></dd>
@@ -644,6 +638,19 @@ that did not converge, by reason,
 and one the number of converged ids with a variance at its
 lower bound (about zero; its standard error is not usable,
 and a Wald test of a zero variance is not valid).</p>
+<p><code>var_near_zero</code> in <code><a href="converged.html">converged()</a></code> with <code>details = TRUE</code>
+names the variances of <code>noise</code> and <code>error</code>
+estimated at or below <code>1e-4</code>, in the units of the data.
+If such a variance is in fact zero,
+the standard errors of that <code>id</code>,
+also those of <code>effects</code> and of the other variances,
+are too small, since they treat the variance as known:
+in a simulation (2026), the coverage of the 95 percent
+Wald intervals was .33 to .61 for these ids
+and .94 to .97 for the others.
+Such an <code>id</code> still counts as converged.
+If the variables have a small scale
+(variances near <code>1e-4</code>), rescale them first.</p>
 <p>By default, the methods return the converged ids only
 (<code>all = TRUE</code> returns every <code>id</code>, with <code>NA</code> for the others).
 Dropping the ids that did not converge is not ignorable:
@@ -846,138 +853,138 @@ OpenMx 2.0: Extended structural equation and statistical modeling.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0028415738 -0.0199122172  0.5466784932 -0.0201029611 -0.0487578579 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0028415738 -0.0199122172  0.5466784932 -0.0201029613 -0.0487578580 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.2974501640  0.0007904391  0.0001392242  0.0010550294 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`3`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0042622834 -0.0017317444  0.5281054351 -0.3325010444  0.0108537124 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0042622834 -0.0017317444  0.5281054349 -0.3325010443  0.0108537121 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3614197701  0.0009432482 -0.0002017399  0.0011560434 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3614197704  0.0009432482 -0.0002017399  0.0011560434 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`4`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -1.309553e-02  3.261013e-03  1.608442e-01 -1.218245e-01 -2.989187e-02 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  4.818154e-01  7.231707e-04  4.352509e-06  1.007466e-03 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4.818154e-01  7.231707e-04  4.352508e-06  1.007466e-03 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`5`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0011103680  0.0033150458  0.2990589774  0.0348644291 -0.0801678505 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0011103680  0.0033150458  0.2990589770  0.0348644289 -0.0801678508 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.4658907353  0.0009954764 -0.0001656674  0.0008606443 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.4658907351  0.0009954764 -0.0001656674  0.0008606443 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`1`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    2.224532e-05  2.743981e-06 -5.545679e-06  5.372421e-06  1.426040e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    2.743981e-06  4.246264e-05 -8.499495e-08  2.690252e-07 -6.085398e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -5.545679e-06 -8.499495e-08  8.856646e-03  5.015747e-04 -6.327641e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  5.372421e-06  2.690252e-07  5.015747e-04  8.222976e-03 -5.459666e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.426040e-05 -6.085398e-06 -6.327641e-04 -5.459666e-05  7.838306e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  1.561901e-06  2.505696e-05 -3.580777e-05 -5.711479e-04  4.375484e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -6.352675e-11  4.505869e-10 -6.469559e-08 -2.624277e-09 -2.275135e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.053203e-09  1.586236e-09 -1.336701e-08 -4.601494e-08 -4.223467e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   2.046229e-10 -5.691371e-10 -2.213696e-09  1.244493e-09 -6.470439e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    2.224532e-05  2.743978e-06 -5.546254e-06  5.372262e-06  1.426044e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    2.743978e-06  4.246264e-05 -8.597228e-08  2.688377e-07 -6.085782e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -5.546254e-06 -8.597228e-08  8.856829e-03  5.016226e-04 -6.328810e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  5.372262e-06  2.688377e-07  5.016226e-04  8.222976e-03 -5.460701e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.426044e-05 -6.085782e-06 -6.328810e-04 -5.460701e-05  7.838473e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  1.561418e-06  2.505689e-05 -3.585433e-05 -5.711767e-04  4.374939e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -6.352840e-11  4.506895e-10 -6.470746e-08 -2.599337e-09 -2.269064e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.052111e-09  1.585311e-09 -1.344950e-08 -4.601780e-08 -4.237818e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   2.045105e-10 -5.690354e-10 -2.213622e-09  1.290046e-09 -6.457614e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    1.561901e-06 -6.352675e-11  1.053203e-09  2.046229e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    2.505696e-05  4.505869e-10  1.586236e-09 -5.691371e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -3.580777e-05 -6.469559e-08 -1.336701e-08 -2.213696e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -5.711479e-04 -2.624277e-09 -4.601494e-08  1.244493e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  4.375484e-04 -2.275135e-09 -4.223467e-08 -6.470439e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  7.234789e-03  3.297187e-09  1.121172e-08 -1.024612e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   3.297187e-09  1.981855e-08  1.237304e-09  7.716086e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.121172e-08  1.237304e-09  9.256911e-09  1.150872e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -1.024612e-07  7.716086e-11  1.150872e-09  1.716566e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    1.561418e-06 -6.352840e-11  1.052111e-09  2.045105e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    2.505689e-05  4.506895e-10  1.585311e-09 -5.690354e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -3.585433e-05 -6.470746e-08 -1.344950e-08 -2.213622e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -5.711767e-04 -2.599337e-09 -4.601780e-08  1.290046e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  4.374939e-04 -2.269064e-09 -4.237818e-08 -6.457614e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  7.234890e-03  3.311904e-09  1.103712e-08 -1.024723e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   3.311904e-09  1.981857e-08  1.237245e-09  7.716143e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.103712e-08  1.237245e-09  9.257246e-09  1.150914e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -1.024723e-07  7.716143e-11  1.150914e-09  1.716566e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    3.711418e-05  1.027996e-06 -1.260771e-06 -1.485940e-06 -6.233817e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    1.027996e-06  2.111878e-05 -5.443470e-07 -5.153087e-06  3.401071e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -1.260771e-06 -5.443470e-07  7.020176e-03  1.240194e-03 -7.462776e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.485940e-06 -5.153087e-06  1.240194e-03  9.418100e-03 -1.527850e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -6.233817e-06  3.401071e-06 -7.462776e-04 -1.527850e-04  6.909686e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] -5.118303e-07 -6.251941e-06 -1.317386e-04 -9.990457e-04  1.212422e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.731527e-10  4.489876e-10 -8.318924e-08 -4.770047e-09 -5.433723e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   4.319133e-10  1.152086e-09 -1.639204e-09 -2.996720e-08 -4.177987e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -6.248173e-11 -1.488202e-10 -2.635851e-10 -5.382152e-10 -5.007705e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    3.711419e-05  1.027997e-06 -1.261097e-06 -1.486564e-06 -6.233832e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    1.027997e-06  2.111878e-05 -5.441472e-07 -5.153028e-06  3.401094e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -1.261097e-06 -5.441472e-07  7.020160e-03  1.240256e-03 -7.462438e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.486564e-06 -5.153028e-06  1.240256e-03  9.418386e-03 -1.528442e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -6.233832e-06  3.401094e-06 -7.462438e-04 -1.528442e-04  6.909722e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] -5.121766e-07 -6.252372e-06 -1.318085e-04 -9.992959e-04  1.212499e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.730593e-10  4.489126e-10 -8.318409e-08 -4.759713e-09 -5.442085e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   4.312882e-10  1.152270e-09 -1.542645e-09 -3.006160e-08 -4.177018e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -6.283064e-11 -1.487382e-10 -2.309346e-10 -5.640727e-10 -4.990877e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -5.118303e-07  1.731527e-10  4.319133e-10 -6.248173e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -6.251941e-06  4.489876e-10  1.152086e-09 -1.488202e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -1.317386e-04 -8.318924e-08 -1.639204e-09 -2.635851e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -9.990457e-04 -4.770047e-09 -2.996720e-08 -5.382152e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.212422e-03 -5.433723e-10 -4.177987e-08 -5.007705e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  9.204289e-03 -6.422430e-10 -4.319382e-09 -6.168217e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -6.422430e-10  1.249909e-08  2.199576e-09  3.881159e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -4.319382e-09  2.199576e-09  8.528147e-09  2.938805e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -6.168217e-08  3.881159e-10  2.938805e-09  2.226702e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -5.121766e-07  1.730593e-10  4.312882e-10 -6.283064e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -6.252372e-06  4.489126e-10  1.152270e-09 -1.487382e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -1.318085e-04 -8.318409e-08 -1.542645e-09 -2.309346e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -9.992959e-04 -4.759713e-09 -3.006160e-08 -5.640727e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.212499e-03 -5.442085e-10 -4.177018e-08 -4.990877e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  9.204675e-03 -6.676209e-10 -4.393126e-09 -6.171610e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -6.676209e-10  1.249911e-08  2.199561e-09  3.881019e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -4.393126e-09  2.199561e-09  8.528494e-09  2.938913e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -6.171610e-08  3.881019e-10  2.938913e-09  2.226707e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`3`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    4.014791e-05 -2.654772e-05 -4.975888e-06  3.445467e-08  6.951659e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -2.654772e-05  4.483617e-05 -7.483951e-06  1.159837e-05 -2.039465e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -4.975888e-06 -7.483951e-06  8.624402e-03 -1.818891e-03  2.783387e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  3.445467e-08  1.159837e-05 -1.818891e-03  1.025330e-02 -5.999305e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  6.951659e-06 -2.039465e-05  2.783387e-03 -5.999305e-04  6.799176e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] -1.948972e-06  7.272921e-06 -6.212819e-04  3.312095e-03 -1.494249e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -1.436171e-09  1.121873e-09 -8.826951e-08  6.923803e-08 -1.230879e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -5.397378e-09 -2.352106e-09  1.363975e-07 -6.777601e-08  2.831785e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   4.202905e-09 -3.178659e-10 -8.093874e-08  6.969072e-09 -5.253601e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    4.014791e-05 -2.654771e-05 -4.975625e-06  3.475468e-08  6.951733e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -2.654771e-05  4.483616e-05 -7.484598e-06  1.159744e-05 -2.039440e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -4.975625e-06 -7.484598e-06  8.624543e-03 -1.818945e-03  2.783359e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  3.475468e-08  1.159744e-05 -1.818945e-03  1.025304e-02 -5.998133e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  6.951733e-06 -2.039440e-05  2.783359e-03 -5.998133e-04  6.799069e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] -1.949051e-06  7.272733e-06 -6.214275e-04  3.312017e-03 -1.494257e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -1.435934e-09  1.121643e-09 -8.826189e-08  6.929778e-08 -1.226499e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -5.396723e-09 -2.352541e-09  1.363729e-07 -6.765505e-08  2.840567e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   4.202743e-09 -3.177502e-10 -8.094416e-08  6.963136e-09 -5.265893e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -1.948972e-06 -1.436171e-09 -5.397378e-09  4.202905e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    7.272921e-06  1.121873e-09 -2.352106e-09 -3.178659e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -6.212819e-04 -8.826951e-08  1.363975e-07 -8.093874e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  3.312095e-03  6.923803e-08 -6.777601e-08  6.969072e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -1.494249e-03 -1.230879e-08  2.831785e-08 -5.253601e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  8.032900e-03  3.707881e-09  4.571270e-09 -7.610074e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   3.707881e-09  1.776848e-08 -3.803153e-09  8.297652e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   4.571270e-09 -3.803153e-09  1.136257e-08 -4.702840e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -7.610074e-08  8.297652e-10 -4.702840e-09  2.676434e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -1.949051e-06 -1.435934e-09 -5.396723e-09  4.202743e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    7.272733e-06  1.121643e-09 -2.352541e-09 -3.177502e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -6.214275e-04 -8.826189e-08  1.363729e-07 -8.094416e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  3.312017e-03  6.929778e-08 -6.765505e-08  6.963136e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -1.494257e-03 -1.226499e-08  2.840567e-08 -5.265893e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  8.032976e-03  3.710323e-09  4.544990e-09 -7.607333e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   3.710323e-09  1.776845e-08 -3.803107e-09  8.297791e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   4.544990e-09 -3.803107e-09  1.136244e-08 -4.702798e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -7.607333e-08  8.297791e-10 -4.702798e-09  2.676431e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`4`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    1.043713e-05 -3.604408e-06  4.814650e-06 -1.627673e-06 -1.951301e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -3.604408e-06  3.796606e-05  3.510010e-07 -3.005757e-06  7.858388e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  4.814650e-06  3.510010e-07  9.866429e-03  3.394486e-05  2.403929e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.627673e-06 -3.005757e-06  3.394486e-05  1.342183e-02 -2.791617e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -1.951301e-07  7.858388e-06  2.403929e-04 -2.791617e-05  5.470072e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  7.292062e-08 -1.813772e-06 -3.691564e-06  3.342626e-04  1.486108e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.859225e-10  6.040471e-10 -1.935654e-08  1.709417e-08  1.076524e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.407571e-10 -3.193382e-09  6.487842e-09 -4.785071e-08 -6.134790e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -2.788010e-10 -8.535863e-10 -6.864999e-09  3.845076e-10 -7.499612e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    1.043713e-05 -3.604407e-06  4.814483e-06 -1.627806e-06 -1.950334e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -3.604407e-06  3.796606e-05  3.521745e-07 -3.004570e-06  7.858687e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  4.814483e-06  3.521745e-07  9.865937e-03  3.418339e-05  2.406001e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.627806e-06 -3.004570e-06  3.418339e-05  1.342143e-02 -2.775423e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -1.950334e-07  7.858687e-06  2.406001e-04 -2.775423e-05  5.469967e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  7.301106e-08 -1.813228e-06 -3.518385e-06  3.344289e-04  1.495984e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.859203e-10  6.042866e-10 -1.927756e-08  1.714159e-08  1.079609e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.407528e-10 -3.191363e-09  6.775178e-09 -4.763079e-08 -6.118025e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -2.788237e-10 -8.534545e-10 -6.773533e-09  3.717278e-10 -7.500276e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    7.292062e-08  1.859225e-10  1.407571e-10 -2.788010e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -1.813772e-06  6.040471e-10 -3.193382e-09 -8.535863e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -3.691564e-06 -1.935654e-08  6.487842e-09 -6.864999e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  3.342626e-04  1.709417e-08 -4.785071e-08  3.845076e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.486108e-05  1.076524e-08 -6.134790e-08 -7.499612e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  7.419240e-03 -1.731573e-09  1.845481e-08 -9.165280e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -1.731573e-09  1.046050e-08  6.370861e-11  1.155199e-12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.845481e-08  6.370861e-11  7.297568e-09  9.070795e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -9.165280e-08  1.155199e-12  9.070795e-11  2.030675e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    7.301106e-08  1.859203e-10  1.407528e-10 -2.788237e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -1.813228e-06  6.042866e-10 -3.191363e-09 -8.534545e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -3.518385e-06 -1.927756e-08  6.775178e-09 -6.773533e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  3.344289e-04  1.714159e-08 -4.763079e-08  3.717278e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.495984e-05  1.079609e-08 -6.118025e-08 -7.500276e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  7.419051e-03 -1.701849e-09  1.858643e-08 -9.163029e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -1.701849e-09  1.046049e-08  6.375945e-11  1.159748e-12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.858643e-08  6.375945e-11  7.297128e-09  9.075192e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -9.163029e-08  1.159748e-12  9.075192e-11  2.030675e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`5`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    2.115795e-05 -6.312472e-06 -9.188275e-07 -7.449681e-06  2.701806e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -6.312472e-06  2.876534e-05  3.472107e-08  9.724068e-08 -8.259868e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -9.188275e-07  3.472107e-08  9.209112e-03 -1.527449e-03  1.910699e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -7.449681e-06  9.724068e-08 -1.527449e-03  8.067536e-03 -3.230960e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  2.701806e-07 -8.259868e-07  1.910699e-03 -3.230960e-04  9.374424e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] -5.845216e-08 -7.868417e-06 -3.159824e-04  1.665046e-03 -1.546000e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -1.656482e-10 -2.957205e-11 -6.106568e-08  1.078826e-08 -2.332543e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -1.084749e-09 -4.363321e-10  1.330559e-08 -2.485749e-08 -2.714780e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   5.232117e-10  2.351659e-10 -6.298580e-10 -7.715171e-09  2.274270e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    2.115795e-05 -6.312471e-06 -9.190925e-07 -7.449637e-06  2.699165e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -6.312471e-06  2.876534e-05  3.527609e-08  9.705394e-08 -8.259431e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -9.190925e-07  3.527609e-08  9.208967e-03 -1.527457e-03  1.910785e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -7.449637e-06  9.705394e-08 -1.527457e-03  8.067526e-03 -3.231555e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  2.699165e-07 -8.259431e-07  1.910785e-03 -3.231555e-04  9.374553e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] -5.868322e-08 -7.868712e-06 -3.160665e-04  1.665075e-03 -1.546101e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  -1.656921e-10 -2.962799e-11 -6.108821e-08  1.076466e-08 -2.394127e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -1.084744e-09 -4.360799e-10  1.338459e-08 -2.490565e-08 -2.717002e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   5.231743e-10  2.351077e-10 -6.498216e-10 -7.737617e-09  2.271935e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -5.845216e-08 -1.656482e-10 -1.084749e-09  5.232117e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -7.868417e-06 -2.957205e-11 -4.363321e-10  2.351659e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -3.159824e-04 -6.106568e-08  1.330559e-08 -6.298580e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  1.665046e-03  1.078826e-08 -2.485749e-08 -7.715171e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -1.546000e-03 -2.332543e-09 -2.714780e-08  2.274270e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  8.178087e-03  1.633293e-09  1.088768e-08 -8.226833e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.633293e-09  1.982450e-08 -3.299128e-09  5.501885e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.088768e-08 -3.299128e-09  8.842608e-09 -2.854290e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -8.226833e-08  5.501885e-10 -2.854290e-09  1.481804e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -5.868322e-08 -1.656921e-10 -1.084744e-09  5.231743e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -7.868712e-06 -2.962799e-11 -4.360799e-10  2.351077e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] -3.160665e-04 -6.108821e-08  1.338459e-08 -6.498216e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  1.665075e-03  1.076466e-08 -2.490565e-08 -7.737617e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -1.546101e-03 -2.394127e-09 -2.717002e-08  2.271935e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  8.178095e-03  1.646500e-09  1.075542e-08 -8.224255e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.646500e-09  1.982450e-08 -3.299143e-09  5.501789e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.075542e-08 -3.299143e-09  8.842632e-09 -2.854322e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  -8.224255e-08  5.501789e-10 -2.854322e-09  1.481806e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="converged.html">converged</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    1    2    3    4    5 </span>
@@ -985,112 +992,112 @@ OpenMx 2.0: Extended structural equation and statistical modeling.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`1`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     est           se          z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    5.794708e-03 4.716494e-03  1.2286050 2.192199e-01 -0.0034494505</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    7.106203e-03 6.516337e-03  1.0905211 2.754837e-01 -0.0056655826</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  3.316128e-01 9.410975e-02  3.5236813 4.255959e-04  0.1471610479</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.976311e-02 9.068063e-02 -0.2179420 8.274743e-01 -0.1974938797</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  2.701811e-02 8.853421e-02  0.3051714 7.602356e-01 -0.1465057554</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  5.392600e-01 8.505756e-02  6.3399419 2.298518e-10  0.3725502458</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   9.953216e-04 1.407784e-04  7.0701312 1.547873e-12  0.0007194011</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   6.207966e-05 9.621284e-05  0.6452326 5.187765e-01 -0.0001264940</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   9.262859e-04 1.310178e-04  7.0699240 1.550186e-12  0.0006694957</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    5.794708e-03 4.716494e-03  1.2286050 2.192200e-01 -0.0034494507</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    7.106203e-03 6.516337e-03  1.0905211 2.754837e-01 -0.0056655827</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  3.316128e-01 9.411073e-02  3.5236448 4.256545e-04  0.1471591382</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.976311e-02 9.068063e-02 -0.2179420 8.274743e-01 -0.1974938773</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  2.701811e-02 8.853515e-02  0.3051682 7.602381e-01 -0.1465075954</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  5.392600e-01 8.505816e-02  6.3398976 2.299180e-10  0.3725490805</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   9.953216e-04 1.407784e-04  7.0701288 1.547899e-12  0.0007194010</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   6.207966e-05 9.621458e-05  0.6452209 5.187840e-01 -0.0001264975</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   9.262859e-04 1.310178e-04  7.0699239 1.550186e-12  0.0006694957</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   0.0150388672</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   0.0150388673</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   0.0198779880</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] 0.5160645051</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] 0.1579676535</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] 0.2005419718</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] 0.7059697647</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  0.0012712422</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  0.0002506534</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] 0.5160664147</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] 0.1579676510</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] 0.2005438117</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] 0.7059709300</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  0.0012712423</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  0.0002506568</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  0.0011830761</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     est           se          z            p          2.5%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -0.0028415738 6.092141e-03 -0.4664327 6.409058e-01 -1.478195e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -0.0199122172 4.595517e-03 -4.3329654 1.471142e-05 -2.891927e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.5466784932 8.378649e-02  6.5246617 6.815520e-11  3.824600e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -0.0201029611 9.704690e-02 -0.2071469 8.358952e-01 -2.103114e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -0.0487578579 8.312452e-02 -0.5865641 5.574965e-01 -2.116789e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.2974501640 9.593898e-02  3.1004098 1.932531e-03  1.094132e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0007904391 1.117993e-04  7.0701593 1.547559e-12  5.713164e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0001392242 9.234797e-05  1.5076043 1.316558e-01 -4.177449e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0010550294 1.492214e-04  7.0702303 1.546768e-12  7.625609e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -0.0199122172 4.595517e-03 -4.3329652 1.471144e-05 -2.891927e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.5466784932 8.378639e-02  6.5246690 6.815187e-11  3.824602e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -0.0201029613 9.704837e-02 -0.2071437 8.358976e-01 -2.103143e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -0.0487578580 8.312474e-02 -0.5865626 5.574975e-01 -2.116793e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.2974501640 9.594100e-02  3.1003448 1.932955e-03  1.094093e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0007904391 1.117994e-04  7.0701547 1.547611e-12  5.713163e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0001392242 9.234984e-05  1.5075737 1.316637e-01 -4.177817e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0010550294 1.492216e-04  7.0702216 1.546865e-12  7.625606e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    0.0090988032</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -0.0109051689</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.7108969939</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.1701054640</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.1141632088</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.4854871169</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0010095617</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0003202229</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0013474980</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    0.0090988038</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -0.0109051685</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.7108968097</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.1701083449</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.1141636333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.4854910606</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0010095619</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0003202266</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0013474983</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`3`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     est           se          z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -0.0042622834 0.0063362381 -0.6726836 5.011486e-01 -0.0166810818</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -0.0017317444 0.0066959813 -0.2586244 7.959250e-01 -0.0148556265</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.5281054351 0.0928676581  5.6866453 1.295591e-08  0.3460881700</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -0.3325010444 0.1012585985 -3.2836821 1.024604e-03 -0.5309642505</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.0108537124 0.0824571144  0.1316286 8.952781e-01 -0.1507592621</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.3614197701 0.0896264488  4.0325124 5.518369e-05  0.1857551584</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0009432482 0.0001332985  7.0762127 1.481474e-12  0.0006819881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -0.0002017399 0.0001065954 -1.8925772 5.841411e-02 -0.0004106630</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0011560434 0.0001635981  7.0663616 1.590486e-12  0.0008353970</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -0.0042622834 0.0063362377 -0.6726836 5.011486e-01 -0.0166810811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   -0.0017317444 0.0066959808 -0.2586244 7.959250e-01 -0.0148556257</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.5281054349 0.0928684155  5.6865990 1.295943e-08  0.3460866852</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -0.3325010443 0.1012572794 -3.2837248 1.024449e-03 -0.5309616651</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.0108537121 0.0824564702  0.1316296 8.952773e-01 -0.1507579997</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.3614197704 0.0896268720  4.0324934 5.518816e-05  0.1857543292</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0009432482 0.0001332984  7.0762179 1.481419e-12  0.0006819883</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -0.0002017399 0.0001065948 -1.8925877 5.841273e-02 -0.0004106618</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0011560434 0.0001635980  7.0663654 1.590442e-12  0.0008353972</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    8.156515e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]    8.156514e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    1.139214e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  7.101227e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.340378e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.724667e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  5.370844e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  7.101242e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.340404e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.724654e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  5.370852e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.204508e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   7.183114e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   7.181963e-06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   1.476690e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`4`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     est           se           z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -1.309553e-02 0.0032306541 -4.05352143 5.045238e-05 -0.0194274914</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    3.261013e-03 0.0061616608  0.52924253 5.966372e-01 -0.0088156203</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  1.608442e-01 0.0993298996  1.61929312 1.053842e-01 -0.0338388031</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.218245e-01 0.1158526136 -1.05154757 2.930072e-01 -0.3488914848</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -2.989187e-02 0.0739599364 -0.40416302 6.860928e-01 -0.1748506828</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  4.818154e-01 0.0861350109  5.59372356 2.222507e-08  0.3129939207</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   7.231707e-04 0.0001022766  7.07073376 1.541166e-12  0.0005227122</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   4.352509e-06 0.0000854258  0.05095075 9.593648e-01 -0.0001630790</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   1.007466e-03 0.0001425018  7.06984977 1.551015e-12  0.0007281677</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -0.0067635600</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    0.0153376462</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.3555272484</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.1052424154</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.1150669406</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.6506369590</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0009236291</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0001717840</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0012867644</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -1.309553e-02 3.230654e-03 -4.05352145 5.045237e-05 -0.0194274914</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    3.261013e-03 6.161660e-03  0.52924258 5.966372e-01 -0.0088156191</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  1.608442e-01 9.932742e-02  1.61933349 1.053755e-01 -0.0338339498</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] -1.218245e-01 1.158509e-01 -1.05156303 2.930001e-01 -0.3488881476</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -2.989187e-02 7.395923e-02 -0.40416689 6.860900e-01 -0.1748492925</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  4.818154e-01 8.613391e-02  5.59379500 2.221593e-08  0.3129960766</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   7.231707e-04 1.022765e-04  7.07074015 1.541095e-12  0.0005227124</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   4.352508e-06 8.542323e-05  0.05095228 9.593635e-01 -0.0001630739</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   1.007466e-03 1.425017e-04  7.06985058 1.551006e-12  0.0007281678</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  97.5%</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -0.006763560</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    0.015337645</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.355522395</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.105239078</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.115065550</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.650634803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.000923629</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.000171779</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.001286764</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`5`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                     est           se          z            p          2.5%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   -0.0011103680 4.599777e-03 -0.2413961 8.092482e-01 -0.0101257647</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]    0.0033150458 5.363332e-03  0.6180944 5.365131e-01 -0.0071968927</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.2990589774 9.596412e-02  3.1163625 1.830970e-03  0.1109727658</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.0348644291 8.981946e-02  0.3881612 6.978968e-01 -0.1411784844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -0.0801678505 9.682161e-02 -0.8279954 4.076731e-01 -0.2699347206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.4658907353 9.043278e-02  5.1517907 2.580109e-07  0.2886457510</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0009954764 1.407995e-04  7.0701702 1.547438e-12  0.0007195145</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -0.0001656674 9.403514e-05 -1.7617606 7.810975e-02 -0.0003499729</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0008606443 1.217294e-04  7.0701455 1.547713e-12  0.0006220592</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.2990589770 9.596337e-02  3.1163869 1.830819e-03  0.1109742374</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.0348644289 8.981941e-02  0.3881614 6.978966e-01 -0.1411783751</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] -0.0801678508 9.682228e-02 -0.8279897 4.076763e-01 -0.2699360262</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.4658907351 9.043282e-02  5.1517883 2.580142e-07  0.2886456684</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0009954764 1.407995e-04  7.0701695 1.547446e-12  0.0007195144</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  -0.0001656674 9.403527e-05 -1.7617582 7.811015e-02 -0.0003499732</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0008606443 1.217295e-04  7.0701396 1.547779e-12  0.0006220590</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                  97.5%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[1,1]   7.905029e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mu[2,1]   1.382698e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] 4.871452e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] 2.109073e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] 1.095990e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] 6.431357e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1] 4.871437e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1] 2.109072e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2] 1.096003e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2] 6.431358e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]  1.271438e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  1.863808e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]  1.863833e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]  1.099230e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
@@ -1232,188 +1239,188 @@ OpenMx 2.0: Extended structural equation and statistical modeling.
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0022590236 -0.0140464491  0.5466784932 -0.0201029609 -0.0487578582 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0022590236 -0.0140464491  0.5466784933 -0.0201029609 -0.0487578582 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.2974501650  0.0007904391  0.0001392242  0.0010550295 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.2974501651  0.0007904391  0.0001392242  0.0010550295 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`3`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0019925643 -0.0025230684  0.5281054864 -0.3325010262  0.0108537075 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0019925643 -0.0025230684  0.5281054861 -0.3325010259  0.0108537074 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3614197820  0.0009432483 -0.0002017400  0.0011560434 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  0.3614197821  0.0009432483 -0.0002017400  0.0011560434 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`4`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -1.089166e-02  9.437629e-05  1.608479e-01 -1.218304e-01 -2.989201e-02 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -1.089166e-02  9.437631e-05  1.608479e-01 -1.218304e-01 -2.989201e-02 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  4.818154e-01  7.231711e-04  4.354432e-06  1.007466e-03 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4.818154e-01  7.231711e-04  4.354433e-06  1.007466e-03 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`5`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0005130395  0.0018096495  0.2990566796  0.0348620021 -0.0801683251 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.0005130395  0.0018096495  0.2990566796  0.0348620022 -0.0801683251 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  0.4658898986  0.0009954749 -0.0001656666  0.0008606358 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`1`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.041604e-05  6.394453e-07 -5.053065e-05  1.064716e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  6.394453e-07  9.499932e-06 -2.801566e-06 -4.336125e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -5.053065e-05 -2.801566e-06  8.856853e-03  5.015771e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   1.064716e-06 -4.336125e-05  5.015771e-04  8.222883e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -4.233779e-05 -5.315655e-06 -6.328424e-04 -5.455462e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -2.536059e-06 -3.652733e-05 -3.574031e-05 -5.709891e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    3.364238e-10  1.976760e-10 -6.474303e-08 -2.604166e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    1.039589e-09  9.395534e-10 -1.352695e-08 -4.604865e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.107367e-10  4.625440e-10 -2.258629e-09  1.264153e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.041604e-05  6.394373e-07 -5.053008e-05  1.064779e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  6.394373e-07  9.499929e-06 -2.801191e-06 -4.336081e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -5.053008e-05 -2.801191e-06  8.856829e-03  5.016226e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   1.064779e-06 -4.336081e-05  5.016226e-04  8.222976e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -4.233849e-05 -5.314621e-06 -6.328810e-04 -5.460700e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -2.534513e-06 -3.652722e-05 -3.585432e-05 -5.711767e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    3.364471e-10  1.979225e-10 -6.470746e-08 -2.599335e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    1.039470e-09  9.394373e-10 -1.344952e-08 -4.601783e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.107829e-10  4.625783e-10 -2.213623e-09  1.290044e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -4.233779e-05 -2.536059e-06  3.364238e-10  1.039589e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -5.315655e-06 -3.652733e-05  1.976760e-10  9.395534e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -6.328424e-04 -3.574031e-05 -6.474303e-08 -1.352695e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.455462e-05 -5.709891e-04 -2.604166e-09 -4.604865e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   7.838351e-03  4.376544e-04 -2.239131e-09 -4.236162e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   4.376544e-04  7.234708e-03  3.354088e-09  1.102995e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -2.239131e-09  3.354088e-09  1.981857e-08  1.237180e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -4.236162e-08  1.102995e-08  1.237180e-09  9.257448e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -6.421594e-09 -1.024542e-07  7.712861e-11  1.150846e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -4.233849e-05 -2.534513e-06  3.364471e-10  1.039470e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -5.314621e-06 -3.652722e-05  1.979225e-10  9.394373e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -6.328810e-04 -3.585432e-05 -6.470746e-08 -1.344952e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.460700e-05 -5.711767e-04 -2.599335e-09 -4.601783e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   7.838473e-03  4.374939e-04 -2.269056e-09 -4.237818e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   4.374939e-04  7.234890e-03  3.311908e-09  1.103712e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -2.269056e-09  3.311908e-09  1.981857e-08  1.237245e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -4.237818e-08  1.103712e-08  1.237245e-09  9.257246e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -6.457617e-09 -1.024723e-07  7.716144e-11  1.150914e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  2.107367e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  4.625440e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -2.258629e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   1.264153e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -6.421594e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -1.024542e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    7.712861e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    1.150846e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.716567e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  2.107829e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  4.625783e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -2.213623e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   1.290044e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -6.457617e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -1.024723e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    7.716144e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    1.150914e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.716566e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.032514e-05  1.895335e-06  4.493444e-06 -4.394636e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  1.895335e-06  1.388421e-05  4.931794e-07  3.218013e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   4.493444e-06  4.931794e-07  7.020036e-03  1.240211e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -4.394636e-07  3.218013e-06  1.240211e-03  9.418047e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   1.328033e-04  2.597418e-05 -7.460892e-04 -1.525947e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   2.323229e-05  1.760397e-04 -1.317536e-04 -9.990952e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.460836e-10  2.929628e-10 -8.316573e-08 -4.744438e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -5.795055e-10  6.484645e-10 -1.462846e-09 -2.981591e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -1.337679e-10 -1.334642e-09 -1.844472e-10 -4.715276e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.032521e-05  1.895313e-06  4.490721e-06 -4.443323e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  1.895313e-06  1.388426e-05  4.920378e-07  3.214699e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   4.490721e-06  4.920378e-07  7.020160e-03  1.240256e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -4.443323e-07  3.214699e-06  1.240256e-03  9.418386e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   1.328073e-04  2.597334e-05 -7.462438e-04 -1.528442e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   2.323196e-05  1.760430e-04 -1.318085e-04 -9.992958e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.468701e-10  2.920437e-10 -8.318409e-08 -4.759712e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -5.844269e-10  6.452988e-10 -1.542610e-09 -3.006156e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -1.357707e-10 -1.336269e-09 -2.309222e-10 -5.640459e-10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.328033e-04  2.323229e-05 -1.460836e-10 -5.795055e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  2.597418e-05  1.760397e-04  2.929628e-10  6.484645e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -7.460892e-04 -1.317536e-04 -8.316573e-08 -1.462846e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.525947e-04 -9.990952e-04 -4.744438e-09 -2.981591e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   6.909494e-03  1.212504e-03 -5.093197e-10 -4.153899e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   1.212504e-03  9.204464e-03 -6.262669e-10 -4.278871e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -5.093197e-10 -6.262669e-10  1.249909e-08  2.199596e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -4.153899e-08 -4.278871e-09  2.199596e-09  8.528124e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -4.899661e-09 -6.165283e-08  3.881257e-10  2.938821e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.328073e-04  2.323196e-05 -1.468701e-10 -5.844269e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  2.597334e-05  1.760430e-04  2.920437e-10  6.452988e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -7.462438e-04 -1.318085e-04 -8.318409e-08 -1.542610e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.528442e-04 -9.992958e-04 -4.759712e-09 -3.006156e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   6.909722e-03  1.212499e-03 -5.442133e-10 -4.177017e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   1.212499e-03  9.204675e-03 -6.676213e-10 -4.393096e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -5.442133e-10 -6.676213e-10  1.249911e-08  2.199561e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -4.177017e-08 -4.393096e-09  2.199561e-09  8.528494e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -4.990877e-09 -6.171607e-08  3.881019e-10  2.938913e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -1.337679e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.334642e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -1.844472e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -4.715276e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -4.899661e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -6.165283e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    3.881257e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    2.938821e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.226703e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -1.357707e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.336269e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -2.309222e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.640459e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -4.990877e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -6.171607e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    3.881019e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    2.938913e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.226707e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`3`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  9.428515e-06 -2.010198e-06  3.931428e-05 -8.901848e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -2.010198e-06  1.178478e-05 -1.526394e-05  5.685553e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   3.931428e-05 -1.526394e-05  8.624709e-03 -1.819081e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -8.901848e-06  5.685553e-05 -1.819081e-03  1.025325e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   2.714043e-05 -1.585734e-05  2.783455e-03 -5.999011e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -6.235683e-06  3.202438e-05 -6.215006e-04  3.312001e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.087607e-09  5.405434e-10 -8.827806e-08  6.927073e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -1.891371e-09 -3.578691e-09  1.362891e-07 -6.783630e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.633134e-09  1.093029e-09 -8.086503e-08  7.041711e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  9.428509e-06 -2.010191e-06  3.931342e-05 -8.901023e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -2.010191e-06  1.178478e-05 -1.526296e-05  5.685438e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   3.931342e-05 -1.526296e-05  8.624543e-03 -1.818945e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -8.901023e-06  5.685438e-05 -1.818945e-03  1.025304e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   2.713960e-05 -1.585640e-05  2.783359e-03 -5.998132e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -6.235064e-06  3.202401e-05 -6.214276e-04  3.312017e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.087440e-09  5.406472e-10 -8.826095e-08  6.929760e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -1.890649e-09 -3.577341e-09  1.363731e-07 -6.765460e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.632563e-09  1.092519e-09 -8.094427e-08  6.963582e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  2.714043e-05 -6.235683e-06 -1.087607e-09 -1.891371e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.585734e-05  3.202438e-05  5.405434e-10 -3.578691e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   2.783455e-03 -6.215006e-04 -8.827806e-08  1.362891e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.999011e-04  3.312001e-03  6.927073e-08 -6.783630e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   6.799224e-03 -1.494355e-03 -1.230399e-08  2.828585e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -1.494355e-03  8.033098e-03  3.687353e-09  4.355745e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.230399e-08  3.687353e-09  1.776847e-08 -3.803155e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    2.828585e-08  4.355745e-09 -3.803155e-09  1.136289e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -5.178099e-09 -7.602076e-08  8.297939e-10 -4.702978e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  2.713960e-05 -6.235064e-06 -1.087440e-09 -1.890649e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.585640e-05  3.202401e-05  5.406472e-10 -3.577341e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   2.783359e-03 -6.214276e-04 -8.826095e-08  1.363731e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.998132e-04  3.312017e-03  6.929760e-08 -6.765460e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   6.799070e-03 -1.494257e-03 -1.226506e-08  2.840586e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -1.494257e-03  8.032976e-03  3.710347e-09  4.544898e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.226506e-08  3.710347e-09  1.776846e-08 -3.803108e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    2.840586e-08  4.544898e-09 -3.803108e-09  1.136245e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -5.265983e-09 -7.607306e-08  8.297793e-10 -4.702799e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.633134e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  1.093029e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -8.086503e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   7.041711e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -5.178099e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -7.602076e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    8.297939e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -4.702978e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.676436e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  1.632563e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  1.092519e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -8.094427e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   6.963582e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -5.265983e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -7.607306e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    8.297793e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -4.702799e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.676431e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`4`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  9.037935e-06  5.974619e-08  1.324667e-04 -9.196419e-07</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  5.974619e-08  1.220646e-05  1.226674e-06  1.729195e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   1.324667e-04  1.226674e-06  9.866028e-03  3.400859e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -9.196419e-07  1.729195e-04  3.400859e-05  1.342179e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -1.461508e-05  3.633945e-06  2.406514e-04 -2.793440e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -9.033890e-08 -2.074631e-05 -3.704149e-06  3.343181e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.128867e-10  5.656405e-10 -1.922137e-08  1.712053e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    3.085200e-10 -2.323795e-09  6.579849e-09 -4.783589e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -3.238958e-10 -1.741863e-10 -6.781743e-09  2.555336e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  9.037925e-06  5.976708e-08  1.324657e-04 -9.172743e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  5.976708e-08  1.220639e-05  1.228553e-06  1.729148e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   1.324657e-04  1.228553e-06  9.865942e-03  3.421064e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -9.172743e-07  1.729148e-04  3.421064e-05  1.342143e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -1.461561e-05  3.636234e-06  2.406011e-04 -2.775399e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -8.783476e-08 -2.074477e-05 -3.518109e-06  3.344296e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.129057e-10  5.658288e-10 -1.922467e-08  1.714255e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    3.104207e-10 -2.320482e-09  6.733185e-09 -4.759476e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -3.237362e-10 -1.740477e-10 -6.774046e-09  2.543474e-10</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -1.461508e-05 -9.033890e-08 -1.128867e-10  3.085200e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  3.633945e-06 -2.074631e-05  5.656405e-10 -2.323795e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   2.406514e-04 -3.704149e-06 -1.922137e-08  6.579849e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -2.793440e-05  3.343181e-04  1.712053e-08 -4.783589e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   5.470013e-03  1.497026e-05  1.080062e-08 -6.123695e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   1.497026e-05  7.419052e-03 -1.724874e-09  1.862463e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    1.080062e-08 -1.724874e-09  1.046051e-08  6.375059e-11</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -6.123695e-08  1.862463e-08  6.375059e-11  7.297322e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -7.487980e-09 -9.158371e-08  1.161757e-12  9.085050e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -1.461561e-05 -8.783476e-08 -1.129057e-10  3.104207e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  3.636234e-06 -2.074477e-05  5.658288e-10 -2.320482e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   2.406011e-04 -3.518109e-06 -1.922467e-08  6.733185e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -2.775399e-05  3.344296e-04  1.714255e-08 -4.759476e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   5.469971e-03  1.497446e-05  1.079425e-08 -6.118042e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   1.497446e-05  7.419047e-03 -1.701852e-09  1.858512e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    1.079425e-08 -1.701852e-09  1.046051e-08  6.378777e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -6.118042e-08  1.858512e-08  6.378777e-11  7.297133e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   -7.500684e-09 -9.163103e-08  1.160037e-12  9.082939e-11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -3.238958e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.741863e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -6.781743e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   2.555336e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -7.487980e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -9.158371e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    1.161757e-12</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    9.085050e-11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -3.237362e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.740477e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -6.774046e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   2.543474e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -7.500684e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -9.163103e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    1.160037e-12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    9.082939e-11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.030672e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`5`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  9.968768e-06 -1.649483e-06  3.243268e-06 -5.834085e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.649483e-06  8.582767e-06 -5.967519e-07  3.749327e-06</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   3.243268e-06 -5.967519e-07  9.209062e-03 -1.527508e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.834085e-06  3.749327e-06 -1.527508e-03  8.067549e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -2.883378e-05  4.309788e-06  1.910896e-03 -3.232642e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   4.103476e-06 -2.945862e-05 -3.161722e-04  1.665121e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.880354e-10 -1.666757e-12 -6.117359e-08  1.071892e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -6.858058e-10 -2.628520e-10  1.323083e-08 -2.498565e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    3.083421e-10  3.772055e-10 -6.093995e-10 -7.790843e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  9.968765e-06 -1.649481e-06  3.243369e-06 -5.834361e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -1.649481e-06  8.582763e-06 -5.970010e-07  3.749463e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   3.243369e-06 -5.970010e-07  9.208955e-03 -1.527446e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -5.834361e-06  3.749463e-06 -1.527446e-03  8.067446e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -2.883280e-05  4.309158e-06  1.910781e-03 -3.231549e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   4.102748e-06 -2.945767e-05 -3.160643e-04  1.665061e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -1.882768e-10 -1.905605e-12 -6.113309e-08  1.077727e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -6.861782e-10 -2.632182e-10  1.336250e-08 -2.492222e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    3.084088e-10  3.771732e-10 -6.413827e-10 -7.782765e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -2.883378e-05  4.103476e-06 -1.880354e-10 -6.858058e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  4.309788e-06 -2.945862e-05 -1.666757e-12 -2.628520e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   1.910896e-03 -3.161722e-04 -6.117359e-08  1.323083e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -3.232642e-04  1.665121e-03  1.071892e-08 -2.498565e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   9.374898e-03 -1.546337e-03 -2.479700e-09 -2.729010e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -1.546337e-03  8.178261e-03  1.560531e-09  1.061952e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -2.479700e-09  1.560531e-09  1.982444e-08 -3.299166e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -2.729010e-08  1.061952e-08 -3.299166e-09  8.842717e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.274509e-08 -8.226259e-08  5.501844e-10 -2.854363e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -2.883280e-05  4.102748e-06 -1.882768e-10 -6.861782e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  4.309158e-06 -2.945767e-05 -1.905605e-12 -2.632182e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   1.910781e-03 -3.160643e-04 -6.113309e-08  1.336250e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -3.231549e-04  1.665061e-03  1.077727e-08 -2.492222e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   9.374542e-03 -1.546093e-03 -2.403145e-09 -2.717624e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -1.546093e-03  8.178012e-03  1.648205e-09  1.075495e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   -2.403145e-09  1.648205e-09  1.982441e-08 -3.299117e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -2.717624e-08  1.075495e-08 -3.299117e-09  8.842518e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    2.272116e-08 -8.225604e-08  5.501723e-10 -2.854267e-09</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 psi[2,2]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  3.083421e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  3.772055e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -6.093995e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -7.790843e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   2.274509e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -8.226259e-08</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    5.501844e-10</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -2.854363e-09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.481769e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  3.084088e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  3.771732e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  -6.413827e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -7.782765e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   2.272116e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  -8.225604e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    5.501723e-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -2.854267e-09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.481763e-08</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="converged.html">converged</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    1    2    3    4    5 </span>
@@ -1421,112 +1428,112 @@ OpenMx 2.0: Extended structural equation and statistical modeling.
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`1`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      est           se          z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  3.681113e-03 3.227389e-03  1.1405855 2.540424e-01 -0.0026444527</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  3.388633e-03 3.082196e-03  1.0994218 2.715841e-01 -0.0026523597</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   3.316128e-01 9.411085e-02  3.5236400 4.256621e-04  0.1471588903</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.976311e-02 9.068011e-02 -0.2179432 8.274734e-01 -0.1974928680</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   2.701811e-02 8.853446e-02  0.3051705 7.602363e-01 -0.1465062504</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   5.392600e-01 8.505709e-02  6.3399772 2.297991e-10  0.3725511754</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    9.953216e-04 1.407785e-04  7.0701276 1.547913e-12  0.0007194009</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    6.207966e-05 9.621564e-05  0.6452139 5.187886e-01 -0.0001264995</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    9.262859e-04 1.310178e-04  7.0699236 1.550190e-12  0.0006694957</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  3.681113e-03 3.227389e-03  1.1405855 2.540425e-01 -0.0026444529</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  3.388633e-03 3.082195e-03  1.0994219 2.715841e-01 -0.0026523589</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   3.316128e-01 9.411073e-02  3.5236448 4.256545e-04  0.1471591383</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.976311e-02 9.068063e-02 -0.2179420 8.274743e-01 -0.1974938773</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   2.701811e-02 8.853515e-02  0.3051682 7.602381e-01 -0.1465075951</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   5.392600e-01 8.505816e-02  6.3398976 2.299180e-10  0.3725490805</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    9.953216e-04 1.407784e-04  7.0701288 1.547899e-12  0.0007194010</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    6.207966e-05 9.621458e-05  0.6452209 5.187840e-01 -0.0001264975</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    9.262859e-04 1.310178e-04  7.0699239 1.550186e-12  0.0006694957</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] 0.0100066784</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] 0.0094296263</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.5160666626</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.1579666420</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.2005424674</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.7059688352</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] 0.0100066787</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] 0.0094296254</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  0.5160664146</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  0.1579676511</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  0.2005438122</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  0.7059709302</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   0.0012712423</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0002506588</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   0.0002506568</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   0.0011830761</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`2`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      est           se          z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0022590236 3.213276e-03 -0.7030282 4.820382e-01 -8.556929e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -0.0140464491 3.726152e-03 -3.7696925 1.634488e-04 -2.134957e-02</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.5466784932 8.378565e-02  6.5247267 6.812562e-11  3.824616e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -0.0201029609 9.704662e-02 -0.2071475 8.358947e-01 -2.103108e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -0.0487578582 8.312337e-02 -0.5865722 5.574910e-01 -2.116767e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.2974501650 9.593990e-02  3.1003803 1.932723e-03  1.094114e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0007904391 1.117993e-04  7.0701583 1.547570e-12  5.713164e-04</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    0.0001392242 9.234784e-05  1.5076064 1.316553e-01 -4.177424e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0010550295 1.492214e-04  7.0702281 1.546792e-12  7.625608e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0022590236 3.213286e-03 -0.7030259 4.820396e-01 -8.556949e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -0.0140464491 3.726159e-03 -3.7696856 1.634533e-04 -2.134959e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.5466784933 8.378639e-02  6.5246690 6.815187e-11  3.824602e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -0.0201029609 9.704837e-02 -0.2071437 8.358976e-01 -2.103143e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -0.0487578582 8.312474e-02 -0.5865626 5.574975e-01 -2.116793e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.2974501651 9.594100e-02  3.1003448 1.932955e-03  1.094093e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0007904391 1.117994e-04  7.0701547 1.547611e-12  5.713163e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    0.0001392242 9.234984e-05  1.5075737 1.316637e-01 -4.177817e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0010550295 1.492216e-04  7.0702216 1.546865e-12  7.625606e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  0.0040388814</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -0.0067433245</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.7108953563</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   0.1701049267</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   0.1141609470</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.4854889082</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0010095617</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    0.0003202226</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0013474981</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  0.0040389020</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -0.0067433111</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.7108968098</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   0.1701083449</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   0.1141636333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.4854910615</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0010095619</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    0.0003202266</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0013474983</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`3`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      est           se          z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0019925643 0.0030705887 -0.6489193 5.163905e-01 -0.0080108076</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -0.0025230684 0.0034328974 -0.7349676 4.623592e-01 -0.0092514237</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.5281054864 0.0928693108  5.6865447 1.296355e-08  0.3460849820</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -0.3325010262 0.1012583325 -3.2836905 1.024574e-03 -0.5309637110</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   0.0108537075 0.0824574061  0.1316280 8.952785e-01 -0.1507598387</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.3614197820 0.0896275535  4.0324629 5.519534e-05  0.1857530052</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0009432483 0.0001332984  7.0762148 1.481452e-12  0.0006819882</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -0.0002017400 0.0001065969 -1.8925506 5.841766e-02 -0.0004106660</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0011560434 0.0001635982  7.0663588 1.590519e-12  0.0008353969</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0019925643 0.0030705878 -0.6489195 5.163904e-01 -0.0080108057</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] -0.0025230684 0.0034328962 -0.7349679 4.623591e-01 -0.0092514213</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.5281054861 0.0928684185  5.6865993 1.295940e-08  0.3460867306</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -0.3325010259 0.1012572779 -3.2837247 1.024449e-03 -0.5309616438</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   0.0108537074 0.0824564731  0.1316295 8.952773e-01 -0.1507580101</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.3614197821 0.0896268714  4.0324936 5.518813e-05  0.1857543420</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0009432483 0.0001332984  7.0762177 1.481421e-12  0.0006819883</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -0.0002017400 0.0001065948 -1.8925877 5.841271e-02 -0.0004106619</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0011560434 0.0001635980  7.0663655 1.590442e-12  0.0008353972</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  4.025679e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  4.205287e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   7.101260e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.340383e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   1.724673e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   5.370866e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1]  4.025677e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  4.205285e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   7.101242e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.340404e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   1.724654e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   5.370852e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    1.204508e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    7.186055e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    7.181955e-06</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.476690e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`4`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      est           se           z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -1.089166e-02 3.006316e-03 -3.62292643 2.912887e-04 -0.0167839320</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  9.437629e-05 3.493774e-03  0.02701271 9.784496e-01 -0.0067532944</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   1.608479e-01 9.932788e-02  1.61936326 1.053691e-01 -0.0338311481</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.218304e-01 1.158524e-01 -1.05159947 2.929833e-01 -0.3488969646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -2.989201e-02 7.395954e-02 -0.40416706 6.860899e-01 -0.1748500416</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   4.818154e-01 8.613392e-02  5.59379376 2.221608e-08  0.3129960085</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    7.231711e-04 1.022766e-04  7.07073676 1.541132e-12  0.0005227126</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    4.354432e-06 8.542436e-05  0.05097413 9.593461e-01 -0.0001630742</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.007466e-03 1.425016e-04  7.06985232 1.550987e-12  0.0007281675</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -1.089166e-02 3.006314e-03 -3.62292842 2.912864e-04 -0.0167839288</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  9.437631e-05 3.493765e-03  0.02701278 9.784495e-01 -0.0067532767</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   1.608479e-01 9.932745e-02  1.61937030 1.053676e-01 -0.0338303025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  -1.218304e-01 1.158509e-01 -1.05161362 2.929769e-01 -0.3488939047</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -2.989201e-02 7.395925e-02 -0.40416863 6.860887e-01 -0.1748494769</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   4.818154e-01 8.613389e-02  5.59379587 2.221581e-08  0.3129960723</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    7.231711e-04 1.022766e-04  7.07073800 1.541119e-12  0.0005227126</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    4.354433e-06 8.542326e-05  0.05097479 9.593456e-01 -0.0001630721</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    1.007466e-03 1.425016e-04  7.06985226 1.550987e-12  0.0007281675</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                    97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0049993904</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  0.0069420470</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.3555269937</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   0.1052362419</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   0.1150660233</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.6506347766</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0049993936</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  0.0069420293</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.3555261485</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   0.1052331851</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]   0.1150654585</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.6506347130</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0009236296</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    0.0001717831</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]    0.0001717809</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0012867636</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`5`</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                      est           se          z            p          2.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0005130395 3.157336e-03 -0.1624913 8.709190e-01 -0.0067013035</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  0.0018096495 2.929636e-03  0.6177045 5.367701e-01 -0.0039323316</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.2990566796 9.596386e-02  3.1163470 1.831067e-03  0.1109709766</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   0.0348620021 8.981954e-02  0.3881338 6.979170e-01 -0.1411810529</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -0.0801683251 9.682406e-02 -0.8279794 4.076822e-01 -0.2699399939</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.4658898986 9.043374e-02  5.1517266 2.580991e-07  0.2886430273</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0009954749 1.407993e-04  7.0701699 1.547442e-12  0.0007195134</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -0.0001656666 9.403572e-05 -1.7617412 7.811303e-02 -0.0003499732</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0008606358 1.217279e-04  7.0701599 1.547552e-12  0.0006220535</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] -0.0005130395 3.157335e-03 -0.1624913 8.709190e-01 -0.0067013026</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1]  0.0018096495 2.929635e-03  0.6177047 5.367700e-01 -0.0039323303</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]   0.2990566796 9.596330e-02  3.1163651 1.830954e-03  0.1109720685</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]   0.0348620022 8.981896e-02  0.3881363 6.979151e-01 -0.1411799277</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  -0.0801683251 9.682222e-02 -0.8279951 4.076733e-01 -0.2699363837</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]   0.4658898986 9.043236e-02  5.1518051 2.579911e-07  0.2886457285</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]    0.0009954749 1.407992e-04  7.0701747 1.547387e-12  0.0007195136</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   -0.0001656666 9.403467e-05 -1.7617610 7.810968e-02 -0.0003499712</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]    0.0008606358 1.217277e-04  7.0701741 1.547394e-12  0.0006220540</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                   97.5%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] 5.675225e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] 7.551631e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  4.871424e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  2.109051e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.096033e-01</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  6.431368e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[1,1] 5.675224e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> alpha[2,1] 7.551629e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,1]  4.871413e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,1]  2.109039e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[1,2]  1.095997e-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> beta[2,2]  6.431341e-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[1,1]   1.271436e-03</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.864002e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,1]   1.863795e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> psi[2,2]   1.099218e-03</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>

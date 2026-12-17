@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fitVARMxID</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,6 +34,24 @@
       <small>Source: <a href="https://github.com/jeksterslab/fitVARMxID/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.1" id="fitvarmxid-111">fitVARMxID 1.1.1<a class="anchor" aria-label="anchor" href="#fitvarmxid-111"></a></h2>
+<div class="section level3">
+<h3 id="major-1-1-1">Major<a class="anchor" aria-label="anchor" href="#major-1-1-1"></a></h3>
+<ul><li>The argument names of fitVARMxID 1.0 are removed: the per-matrix arguments of <code><a href="../reference/FitVARMxID.html">FitVARMxID()</a></code> and <code><a href="../reference/FitVARMxIDSave.html">FitVARMxIDSave()</a></code> (<code>beta_free</code>, <code>psi_d_values</code>, …), the fitting options outside <code>control</code> (<code>seed</code>, <code>ncores</code>, …), <code>robust</code> and <code>se = "robust"</code>, the switches <code>mu</code>, <code>alpha</code>, <code>beta</code>, <code>nu</code>, <code>psi</code>, and <code>theta</code> of <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>, <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, and the logical <code>se</code> of <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>. Each one is now an error that names its replacement. Any other unknown argument in <code>...</code> is an error too; it was ignored by the methods before.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="minor-1-1-1">Minor<a class="anchor" aria-label="anchor" href="#minor-1-1-1"></a></h3>
+<ul><li>Standard errors are more precise for models with measurement error. The numerical Hessian of OpenMx now uses a step size of <code>1e-5</code> (the OpenMx default is <code>1e-7</code>) for the fits; the user’s own OpenMx option is restored afterwards. Against an independent reference, the errors of the standard errors were typically below 3 percent, but reached 8 to 72 percent in series with an <code>error</code> variance estimated close to zero; they are now at most .03 percent in all but one of the series checked. They can still be imprecise when a variance is estimated very close to zero. The estimates and the log-likelihood do not change in practice. An id with a nearly singular Hessian (typically, a variance estimated as zero) can change between converged and not converged; see <code>var_near_zero</code>.</li>
+<li>
+<code>converged(fit, details = TRUE)$var_near_zero</code> names the variances of <code>noise</code> and <code>error</code> estimated at or below <code>1e-4</code> (was <code>1e-6</code>, which missed most variances estimated as zero). The help page of <code><a href="../reference/FitVARMxID.html">FitVARMxID()</a></code> says what this means for the standard errors. <code><a href="../reference/converged.html">converged()</a></code> itself does not change.</li>
+<li>Error messages and help for <code>method = "ols"</code> use the new argument names.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="patch-1-1-1">Patch<a class="anchor" aria-label="anchor" href="#patch-1-1-1"></a></h3>
+<ul><li>Requires <code>OpenMx (&gt;= 2.23.3)</code>. Earlier CRAN versions of OpenMx computed the discretized process noise covariance matrix of continuous-time state space models with the drift matrix transposed, so fits with <code>ct = TRUE</code> and a drift matrix that is not symmetric were wrong. Fit such models again with the new version. Discrete-time fits are not affected.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="fitvarmxid-110">fitVARMxID 1.1.0<a class="anchor" aria-label="anchor" href="#fitvarmxid-110"></a></h2>
 <div class="section level3">

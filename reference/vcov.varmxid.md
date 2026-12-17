@@ -65,9 +65,7 @@ vcov(
   sandwich (see the argument `se` of
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md);
   available when the fit has `se = "small"`). `NULL` (the default) uses
-  the `se` of the fit. `"robust"` and a logical `se` (now `sqrt`) are
-  deprecated: they work in this release with a warning, and `"robust"`
-  uses `"model"`.
+  the `se` of the fit.
 
 - sqrt:
 
@@ -88,9 +86,9 @@ vcov(
 
 - ...:
 
-  additional arguments. The block switches of fitVARMxID 1.0 (`mu`,
-  `alpha`, `beta`, `nu`, `psi`, `theta`) and `robust` are deprecated:
-  they work in this release with a warning.
+  Not used: any argument here is an error. For a block switch of
+  fitVARMxID 1.0 (`mu`, `alpha`, `beta`, `nu`, `psi`, `theta`) or
+  `robust`, removed in 1.1.1, the error names its replacement.
 
 ## Value
 
