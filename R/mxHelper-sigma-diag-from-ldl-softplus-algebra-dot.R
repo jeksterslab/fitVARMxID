@@ -1,4 +1,4 @@
-# nolint start: object_name_linter, object_length_linter.
+# nolint start: object_name_linter, object_length_linter. Reason: house style.
 #' OpenMx Algebra of a Diagonal Covariance Matrix (Internal)
 #'
 #' Builds the OpenMx algebra of a diagonal covariance matrix

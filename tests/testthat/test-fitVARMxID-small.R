@@ -56,8 +56,11 @@ lapply(
         # beta[i, j]: equation i, predictor j
         testthat::expect_equal(
           object = unname(obj = se[paste0(
-            "beta[", c(1, 2, 1, 2), ",",
-            c(1, 1, 2, 2), "]"
+            "beta[",
+            c(1, 2, 1, 2),
+            ",",
+            c(1, 1, 2, 2),
+            "]"
           )]),
           expected = c(t(x = HC3(y = y))),
           tolerance = 1e-8

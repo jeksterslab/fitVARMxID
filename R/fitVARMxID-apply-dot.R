@@ -3,7 +3,15 @@
                              ncores,
                              ...) {
   # one dispatcher for lapply, mclapply, and parLapply;
-  # one OpenMx thread per worker when ncores > 1
+  # one OpenMx thread per worker when ncores > 1;
+  # the Hessian step size is set for the call and restored after it
+  step <- .FitVARMxIDHessianStep()
+  on.exit(
+    expr = .FitVARMxIDHessianStep(
+      value = step
+    ),
+    add = TRUE
+  )
   if (ncores > 1L) {
     # nocov start
     threads <- OpenMx::mxOption(
@@ -42,6 +50,10 @@
         # attached on the workers.
         expr = library(package = OpenMx)
         # nolint end
+      )
+      parallel::clusterCall(
+        cl = cl,
+        fun = .FitVARMxIDHessianStep
       )
       out <- parallel::parLapply(
         cl = cl,

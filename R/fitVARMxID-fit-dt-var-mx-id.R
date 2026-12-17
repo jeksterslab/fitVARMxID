@@ -201,9 +201,9 @@
 #'   If FALSE, fit a discrete-time vector autoregressive model.
 #' @param center Logical.
 #'   If `TRUE`, use the mean-centered (mean-reverting) state equation.
-#'   When `center = TRUE`, `alpha` is implied and the set-point `mu` is
+#'   When `center = TRUE`, `intercept` is implied and the `setpoint` is
 #'   estimated. When `center = FALSE`,
-#'   `alpha` is estimated and `mu` is implied.
+#'   `intercept` is estimated and `setpoint` is implied.
 #' @param noise Character string.
 #'   Structure of the `noise` block
 #'   (\eqn{\boldsymbol{\Psi}}: the process noise covariance matrix in DT,
@@ -325,10 +325,6 @@
 #'   (about .81 to .88 of the empirical standard deviation at
 #'   \eqn{T = 20}), and the HC3-type ones were close
 #'   (.98 to 1.08; Wald coverage .91 to .95).
-#'   `"robust"` (the OpenMx sandwich) is deprecated:
-#'   with a single time series it is too small
-#'   (.37 to .72 of the empirical standard deviation in the same study),
-#'   so `"model"` is used with a warning.
 #' @param bias_correct Logical.
 #'   If `TRUE`, `coef()` returns `effects` corrected for the small-sample
 #'   bias of the least squares estimate
@@ -350,25 +346,25 @@
 #'   the least squares regression of \eqn{\boldsymbol{y}_{t}}
 #'   on \eqn{\boldsymbol{y}_{t - 1}}
 #'   (iterated feasible generalized least squares
-#'   when elements of `beta` are fixed),
+#'   when elements of `effects` are fixed),
 #'   which is maximum likelihood conditional on the first observation.
 #'   Only pairs of rows \eqn{t} and \eqn{t - 1}
 #'   complete on every observed variable are used;
 #'   with missing data, `method = "ml"`, which uses partially observed rows,
 #'   is recommended.
-#'   `method = "ols"` supports `ct = FALSE`, `theta_fixed = TRUE`
-#'   with `theta_d_values = NULL`, `nu_fixed = TRUE`,
-#'   `mu` or `alpha` free or fixed as a whole,
-#'   free or fixed elements of `beta`,
-#'   and a free `psi` (full or diagonal);
+#'   `method = "ols"` supports `ct = FALSE`, `error = "none"`,
+#'   a fixed `obs_intercept`,
+#'   `setpoint` or `intercept` free or fixed as a whole,
+#'   free or fixed elements of `effects`,
+#'   and a free `noise` (full or diagonal);
 #'   other options stop with an error.
 #'   The sampling covariance matrix is the inverse of the conditional
-#'   information matrix (the delta method for `mu`);
+#'   information matrix (the delta method for `setpoint`);
 #'   with `se = "small"`,
 #'   the small-sample (HC3-type) sandwich.
 #'   An `id` is reported as not converged
 #'   when it has fewer than \eqn{k + 2} pairs of complete rows.
-#'   A `beta` estimate that is not stable is reported with a warning.
+#'   An `effects` estimate that is not stable is reported with a warning.
 #'   The -2 log-likelihood (`-2LL`) is conditional
 #'   and not comparable with that of `method = "ml"`.
 #'   `coef()`, `vcov()`, `confint()`, `summary()`, and `plot()`
@@ -380,9 +376,9 @@
 #'   each `id` starts from estimates computed from its own data:
 #'   the least squares regression of \eqn{\boldsymbol{y}_{t}}
 #'   on \eqn{\boldsymbol{y}_{t - 1}} over pairs of complete rows
-#'   for `beta`, `alpha`, and `psi`,
-#'   the person means for `mu`,
-#'   corrected Yule-Walker estimates when `theta` is estimated,
+#'   for `effects`, `intercept`, and `noise`,
+#'   the person means for `setpoint`,
+#'   corrected Yule-Walker estimates when `error` is estimated,
 #'   and, when `ct = TRUE`, the drift matrix and diffusion matrix
 #'   implied by these estimates and the mean time interval.
 #'   Starting values are projected to the stable region
@@ -415,12 +411,10 @@
 #'   Fitting options from [FitVARMxIDControl()]
 #'   (`seed`, `tries_explore`, `tries_local`, `max_attempts`,
 #'   `rescue`, `silent`, `ncores`).
-#' @param ... Deprecated arguments of fitVARMxID 1.0.7 and earlier
-#'   (`beta_free`, `psi_diag`, `psi_d_values`, `robust`, `seed`, ...).
-#'   They work as before, with a warning
-#'   that names each one and its replacement,
-#'   and are removed in the release after 1.1.0.
-#'   An old and a new argument for the same block is an error.
+#' @param ... Not used: any argument here is an error.
+#'   For an argument of fitVARMxID 1.0
+#'   (`beta_free`, `psi_diag`, `psi_d_values`, `robust`, `seed`, ...),
+#'   removed in 1.1.1, the error names its replacement.
 #'
 #' @return Returns an object of class `varmxid` which is
 #'   a list with the following elements:
@@ -434,7 +428,7 @@
 #'         with the estimates (`coef`), the sampling covariance matrices
 #'         (`vcov`, `vcov_robust`), the conditional -2 log-likelihood
 #'         (`m2ll`), the number of pairs of complete rows (`n`),
-#'         and whether `beta` is stable (`stable`) (`method = "ols"`).}
+#'         and whether `effects` is stable (`stable`) (`method = "ols"`).}
 #'     \item{converged}{A logical vector indicating converged cases.}
 #'     \item{se}{The `se` of the fit, the default of the methods.}
 #'     \item{fitting}{A data frame with one row per `id`:
@@ -482,6 +476,20 @@
 #' and one the number of converged ids with a variance at its
 #' lower bound (about zero; its standard error is not usable,
 #' and a Wald test of a zero variance is not valid).
+#'
+#' `var_near_zero` in [converged()] with `details = TRUE`
+#' names the variances of `noise` and `error`
+#' estimated at or below `1e-4`, in the units of the data.
+#' If such a variance is in fact zero,
+#' the standard errors of that `id`,
+#' also those of `effects` and of the other variances,
+#' are too small, since they treat the variance as known:
+#' in a simulation (2026), the coverage of the 95 percent
+#' Wald intervals was .33 to .61 for these ids
+#' and .94 to .97 for the others.
+#' Such an `id` still counts as converged.
+#' If the variables have a small scale
+#' (variances near `1e-4`), rescale them first.
 #'
 #' By default, the methods return the converged ids only
 #' (`all = TRUE` returns every `id`, with `NA` for the others).
@@ -629,8 +637,7 @@ FitVARMxID <- function(data,
     se = se,
     bias_correct = bias_correct,
     control = control,
-    dots = list(...),
-    call_names = names(x = match.call())[-1]
+    dots = list(...)
   )
   args <- prepared$args
   se <- prepared$se

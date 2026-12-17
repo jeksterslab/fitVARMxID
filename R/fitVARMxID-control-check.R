@@ -21,7 +21,9 @@
     if (!ok) {
       stop(
         paste0(
-          "`", i, "` must be a single nonnegative integer."
+          "`",
+          i,
+          "` must be a single nonnegative integer."
         )
       )
     }
@@ -31,7 +33,9 @@
     if (!(is.logical(x = x) && length(x = x) == 1 && !is.na(x = x))) {
       stop(
         paste0(
-          "`", i, "` must be `TRUE` or `FALSE`."
+          "`",
+          i,
+          "` must be `TRUE` or `FALSE`."
         )
       )
     }

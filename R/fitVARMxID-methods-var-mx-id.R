@@ -6,7 +6,8 @@
 #'   If `means = TRUE`, return the means over the ids.
 #'   Otherwise, the function returns the estimates of each id.
 #' @param digits Integer indicating the number of decimal places to display.
-#' @param ... further arguments.
+#' @param ... Other arguments of [coef.varmxid()] (`all`, `ncores`);
+#'   any other argument is an error.
 #' @inheritParams coef.varmxid
 #' @return Prints means or raw estimates
 #'   depending on the value of the argument `means`.
@@ -54,7 +55,8 @@ print.varmxid <- function(x,
 #'   one row per parameter.
 #'   Otherwise, one row per id and parameter.
 #' @param digits Integer indicating the number of decimal places to display.
-#' @param ... further arguments.
+#' @param ... Other arguments of [coef.varmxid()] (`all`, `ncores`);
+#'   any other argument is an error.
 #' @inheritParams coef.varmxid
 #' @return A data frame of class `summary.varmxid`
 #'   with the columns `id` (if `means = FALSE`),
@@ -248,10 +250,10 @@ print.summary.varmxid <- function(x,
 #' @param ncores Positive integer.
 #'   Number of cores to use,
 #'   capped as in [FitVARMxID()].
-#' @param ... additional arguments.
-#'   The block switches of fitVARMxID 1.0
-#'   (`mu`, `alpha`, `beta`, `nu`, `psi`, `theta`) and `robust`
-#'   are deprecated: they work in this release with a warning.
+#' @param ... Not used: any argument here is an error.
+#'   For a block switch of fitVARMxID 1.0
+#'   (`mu`, `alpha`, `beta`, `nu`, `psi`, `theta`) or `robust`,
+#'   removed in 1.1.1, the error names its replacement.
 #' @return Returns a list of vectors of parameter estimates,
 #'   named by id.
 #'
@@ -369,9 +371,6 @@ coef.varmxid <- function(object,
 #'   (see the argument `se` of [FitVARMxID()];
 #'   available when the fit has `se = "small"`).
 #'   `NULL` (the default) uses the `se` of the fit.
-#'   `"robust"` and a logical `se` (now `sqrt`) are deprecated:
-#'   they work in this release with a warning,
-#'   and `"robust"` uses `"model"`.
 #' @param sqrt Logical.
 #'   If `sqrt = TRUE`, return the standard errors
 #'   (the square roots of the diagonals) instead of the matrices.
@@ -576,20 +575,17 @@ confint.varmxid <- function(object,
     ncores = ncores,
     ...
   )
-  ses <- suppressWarnings(
-    expr = vcov.varmxid(
-      object = object,
-      setpoint = setpoint,
-      intercept = intercept,
-      effects = effects,
-      obs_intercept = obs_intercept,
-      noise = noise,
-      error = error,
-      se = se,
-      sqrt = TRUE,
-      ncores = ncores,
-      ...
-    )
+  ses <- vcov.varmxid(
+    object = object,
+    setpoint = setpoint,
+    intercept = intercept,
+    effects = effects,
+    obs_intercept = obs_intercept,
+    noise = noise,
+    error = error,
+    se = se,
+    sqrt = TRUE,
+    ncores = ncores
   )
   out <- .FitVARMxIDApply(
     x = seq_along(along.with = coefs),

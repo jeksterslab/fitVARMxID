@@ -56,9 +56,9 @@ If FALSE, fit a discrete-time vector autoregressive model.}
 
 \item{center}{Logical.
 If \code{TRUE}, use the mean-centered (mean-reverting) state equation.
-When \code{center = TRUE}, \code{alpha} is implied and the set-point \code{mu} is
+When \code{center = TRUE}, \code{intercept} is implied and the \code{setpoint} is
 estimated. When \code{center = FALSE},
-\code{alpha} is estimated and \code{mu} is implied.}
+\code{intercept} is estimated and \code{setpoint} is implied.}
 
 \item{path}{Character string.
 Path to the directory where the individual fitted model objects are saved.
@@ -195,25 +195,25 @@ in closed form:
 the least squares regression of \eqn{\boldsymbol{y}_{t}}
 on \eqn{\boldsymbol{y}_{t - 1}}
 (iterated feasible generalized least squares
-when elements of \code{beta} are fixed),
+when elements of \code{effects} are fixed),
 which is maximum likelihood conditional on the first observation.
 Only pairs of rows \eqn{t} and \eqn{t - 1}
 complete on every observed variable are used;
 with missing data, \code{method = "ml"}, which uses partially observed rows,
 is recommended.
-\code{method = "ols"} supports \code{ct = FALSE}, \code{theta_fixed = TRUE}
-with \code{theta_d_values = NULL}, \code{nu_fixed = TRUE},
-\code{mu} or \code{alpha} free or fixed as a whole,
-free or fixed elements of \code{beta},
-and a free \code{psi} (full or diagonal);
+\code{method = "ols"} supports \code{ct = FALSE}, \code{error = "none"},
+a fixed \code{obs_intercept},
+\code{setpoint} or \code{intercept} free or fixed as a whole,
+free or fixed elements of \code{effects},
+and a free \code{noise} (full or diagonal);
 other options stop with an error.
 The sampling covariance matrix is the inverse of the conditional
-information matrix (the delta method for \code{mu});
+information matrix (the delta method for \code{setpoint});
 with \code{se = "small"},
 the small-sample (HC3-type) sandwich.
 An \code{id} is reported as not converged
 when it has fewer than \eqn{k + 2} pairs of complete rows.
-A \code{beta} estimate that is not stable is reported with a warning.
+An \code{effects} estimate that is not stable is reported with a warning.
 The -2 log-likelihood (\verb{-2LL}) is conditional
 and not comparable with that of \code{method = "ml"}.
 \code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, and \code{plot()}
@@ -226,9 +226,9 @@ If \code{"data"} (the default),
 each \code{id} starts from estimates computed from its own data:
 the least squares regression of \eqn{\boldsymbol{y}_{t}}
 on \eqn{\boldsymbol{y}_{t - 1}} over pairs of complete rows
-for \code{beta}, \code{alpha}, and \code{psi},
-the person means for \code{mu},
-corrected Yule-Walker estimates when \code{theta} is estimated,
+for \code{effects}, \code{intercept}, and \code{noise},
+the person means for \code{setpoint},
+corrected Yule-Walker estimates when \code{error} is estimated,
 and, when \code{ct = TRUE}, the drift matrix and diffusion matrix
 implied by these estimates and the mean time interval.
 Starting values are projected to the stable region
@@ -273,11 +273,7 @@ In a simulation (2026; \eqn{k} = 2 and 3,
 of \code{effects} were too small for short series
 (about .81 to .88 of the empirical standard deviation at
 \eqn{T = 20}), and the HC3-type ones were close
-(.98 to 1.08; Wald coverage .91 to .95).
-\code{"robust"} (the OpenMx sandwich) is deprecated:
-with a single time series it is too small
-(.37 to .72 of the empirical standard deviation in the same study),
-so \code{"model"} is used with a warning.}
+(.98 to 1.08; Wald coverage .91 to .95).}
 
 \item{bias_correct}{Logical.
 If \code{TRUE}, \code{coef()} returns \code{effects} corrected for the small-sample
@@ -297,12 +293,10 @@ Fitting options from \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}
 (\code{seed}, \code{tries_explore}, \code{tries_local}, \code{max_attempts},
 \code{rescue}, \code{silent}, \code{ncores}).}
 
-\item{...}{Deprecated arguments of fitVARMxID 1.0.7 and earlier
-(\code{beta_free}, \code{psi_diag}, \code{psi_d_values}, \code{robust}, \code{seed}, ...).
-They work as before, with a warning
-that names each one and its replacement,
-and are removed in the release after 1.1.0.
-An old and a new argument for the same block is an error.}
+\item{...}{Not used: any argument here is an error.
+For an argument of fitVARMxID 1.0
+(\code{beta_free}, \code{psi_diag}, \code{psi_d_values}, \code{robust}, \code{seed}, ...),
+removed in 1.1.1, the error names its replacement.}
 }
 \value{
 Returns an object of class \code{varmxid}, with the same general

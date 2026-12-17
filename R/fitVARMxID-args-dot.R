@@ -18,20 +18,19 @@
                             se,
                             bias_correct,
                             control,
-                            dots,
-                            call_names) {
+                            dots) {
   # the arguments of FitVARMxID() and FitVARMxIDSave() as the internal
   # Greek arguments of .FitVARMxID(), once per call (before the per-id
-  # dispatch); `call_names`: the names of the caller's match.call()
-  if (identical(x = se, y = "robust")) {
-    warning(
-      "`se = \"robust\"` is deprecated (fitVARMxID 1.1.0): ",
-      "OpenMx robust SEs are too small for a single series; ",
-      "`se = \"model\"` is used.",
-      call. = FALSE
+  # dispatch); `dots`: the arguments caught in `...`, all errors
+  if (length(x = dots) > 0) {
+    .CheckFitVARMxIDDots(
+      dots = dots,
+      removed = .FitVARMxIDRemoved()
     )
-    se <- "model"
   }
+  .CheckFitVARMxIDRobust(
+    se = se
+  )
   se <- match.arg(
     arg = se,
     choices = c("model", "small")
@@ -74,28 +73,9 @@
     ubound = ubound,
     equal = equal
   )
-  used <- c(
-    unlist(
-      x = lapply(
-        X = list(free, values, lbound, ubound, equal),
-        FUN = names
-      )
-    ),
-    intersect(
-      x = call_names,
-      y = c("noise", "error", "initial", "se", "control")
-    )
-  )
-  deprecated <- .FitVARMxIDDeprecated(
-    dots = dots,
-    internal = internal,
-    used = used,
-    se = se,
+  .CheckFitVARMxIDControl(
     control = control
   )
-  internal <- deprecated$internal
-  se <- deprecated$se
-  control <- deprecated$control
   flag <- is.logical(x = bias_correct) && length(x = bias_correct) == 1 &&
     !is.na(x = bias_correct)
   if (!flag) {

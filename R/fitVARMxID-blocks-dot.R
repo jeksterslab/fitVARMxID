@@ -107,7 +107,12 @@
       if (!pd) {
         stop(
           paste0(
-            "`values$", block, "` must be a ", k, " by ", k,
+            "`values$",
+            block,
+            "` must be a ",
+            k,
+            " by ",
+            k,
             " symmetric positive definite covariance matrix ",
             "(or a list of them, one per `id`)."
           )
@@ -133,8 +138,13 @@
         if (any(!is.na(x = off))) {
           stop(
             paste0(
-              "`", which, "$", block, "` bounds the variances only: ",
-              "give a vector of length ", k,
+              "`",
+              which,
+              "$",
+              block,
+              "` bounds the variances only: ",
+              "give a vector of length ",
+              k,
               " (or a matrix with `NA` off the diagonal)."
             )
           )
@@ -145,7 +155,11 @@
       if (any(!is.na(x = x) & x <= 0)) {
         stop(
           paste0(
-            "`", which, "$", block, "` must be positive (variances)."
+            "`",
+            which,
+            "$",
+            block,
+            "` must be positive (variances)."
           )
         )
       }
@@ -172,8 +186,14 @@
         if (!ok) {
           stop(
             paste0(
-              "`free$", block, "` must be `TRUE`, `FALSE`, ",
-              "or a ", k, " by ", k, " symmetric logical matrix."
+              "`free$",
+              block,
+              "` must be `TRUE`, `FALSE`, ",
+              "or a ",
+              k,
+              " by ",
+              k,
+              " symmetric logical matrix."
             )
           )
         }

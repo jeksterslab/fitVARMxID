@@ -135,7 +135,8 @@
             only.values = TRUE
           )$values
           out[[paste0(block, "_eigen_min")]] <- min(eig)
-          small <- which(x = diag(x = x) <= 1e-6)
+          # the estimates of a variance of zero stop near 2e-6, not at zero
+          small <- which(x = diag(x = x) <= 1e-4)
           near <- c(
             near,
             if (length(x = small) > 0) {
