@@ -57,7 +57,8 @@ if estimated.}
 Number of cores to use,
 capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 
-\item{...}{further arguments.}
+\item{...}{Other arguments of \code{\link[=coef.varmxid]{coef.varmxid()}} (\code{all}, \code{ncores});
+any other argument is an error.}
 }
 \value{
 A data frame of class \code{summary.varmxid}

@@ -37,8 +37,12 @@
     if (!is.list(x = x) || (length(x = x) > 0 && is.null(x = names(x = x)))) {
       stop(
         paste0(
-          "`", i, "` must be a named list, for example ",
-          "`", i, " = list(effects = ...)`."
+          "`",
+          i,
+          "` must be a named list, for example ",
+          "`",
+          i,
+          " = list(effects = ...)`."
         )
       )
     }
@@ -46,7 +50,9 @@
     if (length(x = bad) > 0) {
       stop(
         paste0(
-          "Unknown block in `", i, "`: ",
+          "Unknown block in `",
+          i,
+          "`: ",
           paste0("`", bad, "`", collapse = ", "),
           ". The blocks are ",
           paste0("`", blocks, "`", collapse = ", "),
@@ -92,7 +98,9 @@
   if (initial %in% c("stationary", "diffuse") && length(x = init) > 0) {
     stop(
       paste0(
-        "`initial = \"", initial, "\"` sets the initial condition: ",
+        "`initial = \"",
+        initial,
+        "\"` sets the initial condition: ",
         "use `initial = \"values\"` or `\"free\"` to set ",
         paste0("`", init, "`", collapse = ", "),
         "."

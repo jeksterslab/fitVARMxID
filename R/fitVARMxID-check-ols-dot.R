@@ -30,18 +30,18 @@
   }
   bad <- c(
     "`ct = TRUE`" = isTRUE(x = ct),
-    "`theta_fixed = FALSE`" = isFALSE(x = theta_fixed),
-    "`theta_d_values` (nonzero measurement error)" = isTRUE(x = theta_fixed) &&
+    "a free `error`" = isFALSE(x = theta_fixed),
+    "`values$error` (nonzero measurement error)" = isTRUE(x = theta_fixed) &&
       !is.null(x = theta_d_values),
-    "`nu_fixed = FALSE`" = isFALSE(x = nu_fixed),
-    "`mu_free` with fixed elements" = isTRUE(x = center) &&
+    "a free `obs_intercept`" = isFALSE(x = nu_fixed),
+    "`free$setpoint` with fixed elements" = isTRUE(x = center) &&
       isFALSE(x = mu_fixed) && Partly(mu_free),
-    "`alpha_free` with fixed elements" = isFALSE(x = center) &&
+    "`free$intercept` with fixed elements" = isFALSE(x = center) &&
       isFALSE(x = alpha_fixed) && Partly(alpha_free),
-    "`psi_fixed = TRUE`" = isTRUE(x = psi_fixed),
-    "`psi_d_free` with fixed elements" = Partly(psi_d_free),
-    "`psi_l_free` with fixed elements" = Lower(psi_l_free),
-    "`psi_d_equal = TRUE`" = isTRUE(x = psi_d_equal)
+    "a fixed `noise`" = isTRUE(x = psi_fixed),
+    "`free$noise` with fixed variances" = Partly(psi_d_free),
+    "`free$noise` with fixed covariances" = Lower(psi_l_free),
+    "`equal$noise`" = isTRUE(x = psi_d_equal)
   )
   if (any(bad)) {
     stop(

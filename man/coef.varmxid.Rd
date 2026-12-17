@@ -55,10 +55,10 @@ that did not converge.}
 Number of cores to use,
 capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 
-\item{...}{additional arguments.
-The block switches of fitVARMxID 1.0
-(\code{mu}, \code{alpha}, \code{beta}, \code{nu}, \code{psi}, \code{theta}) and \code{robust}
-are deprecated: they work in this release with a warning.}
+\item{...}{Not used: any argument here is an error.
+For a block switch of fitVARMxID 1.0
+(\code{mu}, \code{alpha}, \code{beta}, \code{nu}, \code{psi}, \code{theta}) or \code{robust},
+removed in 1.1.1, the error names its replacement.}
 }
 \value{
 Returns a list of vectors of parameter estimates,

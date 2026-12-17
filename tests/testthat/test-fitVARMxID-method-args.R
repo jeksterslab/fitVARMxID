@@ -40,36 +40,24 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "old switches warn once"),
+      desc = paste(text, "removed arguments are errors"),
       code = {
-        testthat::expect_warning(
-          object = out <- MethodArgs(dots = list(psi = FALSE, beta = FALSE)),
-          regexp = "`psi` -> `noise`"
+        testthat::expect_error(
+          object = MethodArgs(dots = list(psi = FALSE, beta = FALSE)),
+          regexp = "`psi` was removed.*use `noise`.\n`beta` was removed"
         )
-        testthat::expect_false(object = out$psi)
-        testthat::expect_false(object = out$beta)
-        testthat::expect_true(object = out$mu)
-      }
-    )
-    testthat::test_that(
-      desc = paste(text, "robust and a logical se"),
-      code = {
-        testthat::expect_warning(
-          object = out <- MethodArgs(dots = list(robust = TRUE)),
-          regexp = "robust SEs dropped"
+        testthat::expect_error(
+          object = MethodArgs(dots = list(FALSE)),
+          regexp = "must be named"
         )
-        testthat::expect_identical(object = out$se, expected = "model")
-        testthat::expect_warning(
-          object = out <- MethodArgs(se = TRUE),
-          regexp = "logical `se` -> `sqrt`"
+        testthat::expect_error(
+          object = MethodArgs(se = TRUE),
+          regexp = "use `sqrt`"
         )
-        testthat::expect_true(object = out$sqrt)
-        testthat::expect_identical(object = out$se, expected = "model")
-        testthat::expect_warning(
-          object = out <- MethodArgs(se = "robust"),
-          regexp = "robust SEs dropped"
+        testthat::expect_error(
+          object = MethodArgs(se = "robust"),
+          regexp = "was removed in fitVARMxID 1.1.1"
         )
-        testthat::expect_identical(object = out$se, expected = "model")
         testthat::expect_error(object = MethodArgs(se = "other"))
       }
     )

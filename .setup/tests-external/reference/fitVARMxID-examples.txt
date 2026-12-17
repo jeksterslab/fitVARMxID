@@ -33,9 +33,7 @@ fit <- FitVARMxID(
   observed = paste0("y", seq_len(p)),
   id = "id",
   center = TRUE,
-  seed = 42,
-  silent = TRUE,
-  ncores = 1
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 1)
 )
 print(fit)
 summary(fit)
@@ -44,16 +42,13 @@ vcov(fit)
 converged(fit)
 confint(fit)
 plot(fit)
-# DT, center = FALSE, robust standard errors
+# DT, center = FALSE
 fit <- FitVARMxID(
   data = data,
   observed = paste0("y", seq_len(p)),
   id = "id",
   center = FALSE,
-  robust = TRUE,
-  seed = 42,
-  silent = TRUE,
-  ncores = 1
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 1)
 )
 summary(fit)
 coef(fit)
@@ -66,9 +61,7 @@ fit <- FitVARMxID(
   observed = paste0("y", seq_len(p)),
   id = "id",
   start = "default",
-  seed = 42,
-  silent = TRUE,
-  ncores = 2
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 2)
 )
 summary(fit)
 vcov(fit)
@@ -78,9 +71,7 @@ fit <- FitVARMxID(
   observed = paste0("y", seq_len(p)),
   id = "id",
   method = "ols",
-  seed = 42,
-  silent = TRUE,
-  ncores = 1
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 1)
 )
 summary(fit)
 coef(fit)
@@ -94,23 +85,41 @@ fit <- FitVARMxID(
   time = "time",
   ct = TRUE,
   center = TRUE,
-  seed = 42,
-  silent = TRUE,
-  ncores = 1
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 1)
 )
 summary(fit)
 coef(fit)
 vcov(fit)
 confint(fit)
-# DT, measurement error
+# DT, measurement error: its own data, with measurement error and strong
+# dynamics, so that no variance is estimated at its bound (a fit at the
+# bound takes another path under another BLAS)
+time <- 200
+beta <- 0.80 * diag(p)
+psi <- 0.50 * diag(p)
+psi_l <- t(chol(psi))
+mu0 <- simStateSpace::SSMMeanEta(beta = beta, alpha = alpha)
+sigma0 <- simStateSpace::SSMCovEta(beta = beta, psi = psi)
+sigma0_l <- t(chol(sigma0))
+sim <- simStateSpace::SimSSMFixed(
+  n = n,
+  time = time,
+  mu0 = mu0,
+  sigma0_l = sigma0_l,
+  alpha = alpha,
+  beta = beta,
+  psi_l = psi_l,
+  nu = rep(x = 0, times = p),
+  lambda = diag(p),
+  theta_l = t(chol(0.50 * diag(p)))
+)
+data_error <- as.data.frame(sim)
 fit <- FitVARMxID(
-  data = data,
+  data = data_error,
   observed = paste0("y", seq_len(p)),
   id = "id",
-  theta_fixed = FALSE,
-  seed = 42,
-  silent = TRUE,
-  ncores = 1
+  error = "diag",
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 1)
 )
 summary(fit)
 vcov(fit)
@@ -145,9 +154,7 @@ fit <- FitVARMxIDSave(
   center = TRUE,
   path = path,
   prefix = "ref",
-  seed = 42,
-  silent = TRUE,
-  ncores = 1
+  control = FitVARMxIDControl(seed = 42, silent = TRUE, ncores = 1)
 )
 summary(fit)
 coef(fit)

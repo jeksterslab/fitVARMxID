@@ -51,7 +51,8 @@ if estimated.}
 
 \item{digits}{Integer indicating the number of decimal places to display.}
 
-\item{...}{further arguments.}
+\item{...}{Other arguments of \code{\link[=coef.varmxid]{coef.varmxid()}} (\code{all}, \code{ncores});
+any other argument is an error.}
 }
 \value{
 Prints means or raw estimates

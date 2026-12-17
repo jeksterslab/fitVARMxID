@@ -190,8 +190,7 @@ FitVARMxIDSave <- function(data,
     se = se,
     bias_correct = bias_correct,
     control = control,
-    dots = list(...),
-    call_names = names(x = match.call())[-1]
+    dots = list(...)
   )
   se <- prepared$se
   silent <- prepared$args$silent

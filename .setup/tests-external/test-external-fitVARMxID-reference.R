@@ -152,19 +152,56 @@ lapply(
     } else {
       reference <- utils::read.csv(file = reference_file)
       message(
-        text, ": ",
-        sum(current$hash == reference$hash), " of ", nrow(x = reference),
+        text,
+        ": ",
+        sum(current$hash == reference$hash),
+        " of ",
+        nrow(x = reference),
         " calls identical to the bit"
       )
       if (nrow(x = current) == nrow(x = reference)) {
         differ <- current$hash != reference$hash
         if (any(differ)) {
           message(
-            text, ": not identical: ",
+            text,
+            ": not identical: ",
             paste(
-              current$fun[differ], current$call[differ], current$what[differ],
-              sep = "/", collapse = ", "
+              current$fun[differ],
+              current$call[differ],
+              current$what[differ],
+              sep = "/",
+              collapse = ", "
             )
+          )
+        }
+      }
+      # the rows outside the tolerance go to stderr, which knitr does not
+      # capture, so a failed build shows them in its log
+      Rel <- function(a, b) {
+        ifelse(test = b == 0, yes = abs(x = a - b), no = abs(x = a / b - 1))
+      }
+      cols <- c("fun", "call", "what", "n")
+      if (nrow(x = current) != nrow(x = reference)) {
+        cat(text, ": rows differ; reference, then current\n", file = stderr())
+        utils::write.csv(x = reference[, cols], file = stderr())
+        utils::write.csv(x = current[, cols], file = stderr())
+      } else {
+        far <- current$n != reference$n |
+          Rel(a = current$sum, b = reference$sum) > tol |
+          Rel(a = current$sum_abs, b = reference$sum_abs) > tol |
+          Rel(a = current$sum_sq, b = reference$sum_sq) > tol
+        if (any(far)) {
+          cat(text, ": outside the tolerance\n", file = stderr())
+          utils::write.csv(
+            x = data.frame(
+              reference[far, cols],
+              n_current = current$n[far],
+              sum = current$sum[far],
+              sum_reference = reference$sum[far],
+              sum_abs = current$sum_abs[far],
+              sum_abs_reference = reference$sum_abs[far]
+            ),
+            file = stderr()
           )
         }
       }
@@ -186,6 +223,10 @@ lapply(
     current
   },
   text = "test-external-fitVARMxID-reference",
-  folder = file.path(".setup", "tests-external", "reference"),
+  folder = rprojroot::is_rstudio_project$find_file(
+    ".setup",
+    "tests-external",
+    "reference"
+  ),
   tol = 1e-06
 )

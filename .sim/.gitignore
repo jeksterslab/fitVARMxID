@@ -4,3 +4,4 @@ make.err
 make-*.sh
 make-*.out
 make-*.err
+output/

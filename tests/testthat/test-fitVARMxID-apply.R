@@ -76,6 +76,58 @@ lapply(
       }
     )
     testthat::test_that(
+      desc = paste(text, "Hessian step size set and restored"),
+      code = {
+        Step <- function(...) {
+          as.character(
+            x = OpenMx::mxOption(key = "Gradient step size")
+          )
+        }
+        Fail <- function(...) {
+          stop("failed")
+        }
+        default <- Step()
+        on.exit(
+          expr = fitVARMxID:::.FitVARMxIDHessianStep(
+            value = default
+          ),
+          add = TRUE
+        )
+        Check <- function(ncores) {
+          before <- Step()
+          out <- fitVARMxID:::.FitVARMxIDApply(
+            x = list(a = 1, b = 2),
+            fun = Step,
+            ncores = ncores
+          )
+          for (j in out) {
+            testthat::expect_identical(
+              object = as.numeric(x = j),
+              expected = 1e-5
+            )
+          }
+          testthat::expect_identical(object = Step(), expected = before)
+          if (ncores == 1L) {
+            testthat::expect_error(
+              object = fitVARMxID:::.FitVARMxIDApply(
+                x = list(a = 1),
+                fun = Fail,
+                ncores = ncores
+              ),
+              regexp = "failed"
+            )
+            testthat::expect_identical(object = Step(), expected = before)
+          }
+        }
+        Check(ncores = 1L)
+        # the user's own value
+        fitVARMxID:::.FitVARMxIDHessianStep(value = 1e-4)
+        Check(ncores = 1L)
+        testthat::skip_on_cran()
+        Check(ncores = 2L)
+      }
+    )
+    testthat::test_that(
       desc = paste(text, "control"),
       code = {
         control <- fitVARMxID:::.FitVARMxIDControl()
