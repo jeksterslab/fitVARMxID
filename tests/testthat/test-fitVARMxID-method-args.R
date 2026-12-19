@@ -56,7 +56,7 @@ lapply(
         )
         testthat::expect_error(
           object = MethodArgs(se = "robust"),
-          regexp = "was removed in fitVARMxID 1.1.1"
+          regexp = "was removed in fitVARMxID 1.1.0"
         )
         testthat::expect_error(object = MethodArgs(se = "other"))
       }

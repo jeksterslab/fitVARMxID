@@ -1,6 +1,6 @@
 #' Check the Arguments Caught in `...`
 #'
-#' The arguments removed in fitVARMxID 1.1.1 are an error
+#' The arguments removed in fitVARMxID 1.1.0 are an error
 #' that names the replacement of each;
 #' any other argument in `...` is an error too,
 #' so that a removed or misspelled argument is never ignored.
@@ -30,7 +30,7 @@
         paste0(
           "`",
           old,
-          "` was removed in fitVARMxID 1.1.1: use ",
+          "` was removed in fitVARMxID 1.1.0: use ",
           removed[old],
           ".",
           collapse = "\n"
