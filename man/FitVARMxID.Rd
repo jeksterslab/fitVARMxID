@@ -280,7 +280,7 @@ Fitting options from \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}
 \item{...}{Not used: any argument here is an error.
 For an argument of fitVARMxID 1.0
 (\code{beta_free}, \code{psi_diag}, \code{psi_d_values}, \code{robust}, \code{seed}, ...),
-removed in 1.1.1, the error names its replacement.}
+removed in 1.1.0, the error names its replacement.}
 }
 \value{
 Returns an object of class \code{varmxid} which is

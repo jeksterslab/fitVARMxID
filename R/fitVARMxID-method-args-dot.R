@@ -5,7 +5,7 @@
                                   sqrt = FALSE) {
   # the block switches of the methods (role names) as the Greek switches
   # of .FitVARMxIDParIdx(), and the SE choice (`NULL`: the fit's `se`);
-  # the switches removed in 1.1.1 are an error that names the new ones
+  # the switches removed in 1.1.0 are an error that names the new ones
   .CheckFitVARMxIDDots(
     dots = dots,
     removed = c(
@@ -20,7 +20,7 @@
   )
   if (is.logical(x = se)) {
     stop(
-      "A logical `se` was removed in fitVARMxID 1.1.1: use `sqrt`.",
+      "A logical `se` was removed in fitVARMxID 1.1.0: use `sqrt`.",
       call. = FALSE
     )
   }

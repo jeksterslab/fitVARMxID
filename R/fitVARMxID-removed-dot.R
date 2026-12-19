@@ -1,5 +1,5 @@
 .FitVARMxIDRemoved <- function() {
-  # the arguments of FitVARMxID() removed in 1.1.1, with their replacements:
+  # the arguments of FitVARMxID() removed in 1.1.0, with their replacements:
   # the per-matrix arguments (the internal arguments of .FitVARMxID()),
   # `robust`, and the fitting options
   pattern <- "^(mu0|sigma0|mu|alpha|beta|psi|nu|theta)_(.*)$"

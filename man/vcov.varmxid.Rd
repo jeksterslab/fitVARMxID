@@ -72,7 +72,7 @@ capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 \item{...}{Not used: any argument here is an error.
 For a block switch of fitVARMxID 1.0
 (\code{mu}, \code{alpha}, \code{beta}, \code{nu}, \code{psi}, \code{theta}) or \code{robust},
-removed in 1.1.1, the error names its replacement.}
+removed in 1.1.0, the error names its replacement.}
 }
 \value{
 Returns a list of sampling variance-covariance matrices,

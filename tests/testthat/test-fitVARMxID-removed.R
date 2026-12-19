@@ -67,7 +67,7 @@ lapply(
               regexp = paste0(
                 "`",
                 old,
-                "` was removed in fitVARMxID 1.1.1: use ",
+                "` was removed in fitVARMxID 1.1.0: use ",
                 removed[[old]]
               ),
               fixed = TRUE
@@ -75,7 +75,7 @@ lapply(
           }
           testthat::expect_error(
             object = fun(se = "robust"),
-            regexp = "was removed in fitVARMxID 1.1.1"
+            regexp = "was removed in fitVARMxID 1.1.0"
           )
           testthat::expect_error(
             object = fun(psi_bad = 1),
@@ -134,7 +134,7 @@ lapply(
               regexp = paste0(
                 "`",
                 name,
-                "` was removed in fitVARMxID 1.1.1: use `",
+                "` was removed in fitVARMxID 1.1.0: use `",
                 old[[name]],
                 "`."
               ),
@@ -153,7 +153,7 @@ lapply(
           )
           testthat::expect_error(
             object = fun(fit, se = "robust"),
-            regexp = "was removed in fitVARMxID 1.1.1"
+            regexp = "was removed in fitVARMxID 1.1.0"
           )
         }
       }

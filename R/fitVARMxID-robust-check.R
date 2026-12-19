@@ -10,7 +10,7 @@
 .CheckFitVARMxIDRobust <- function(se) {
   if (identical(x = se, y = "robust")) {
     stop(
-      "`se = \"robust\"` was removed in fitVARMxID 1.1.1 ",
+      "`se = \"robust\"` was removed in fitVARMxID 1.1.0 ",
       "(too small for a single series): ",
       "use `se = \"model\"` or `se = \"small\"`.",
       call. = FALSE

@@ -414,7 +414,7 @@
 #' @param ... Not used: any argument here is an error.
 #'   For an argument of fitVARMxID 1.0
 #'   (`beta_free`, `psi_diag`, `psi_d_values`, `robust`, `seed`, ...),
-#'   removed in 1.1.1, the error names its replacement.
+#'   removed in 1.1.0, the error names its replacement.
 #'
 #' @return Returns an object of class `varmxid` which is
 #'   a list with the following elements:

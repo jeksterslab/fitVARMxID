@@ -1,6 +1,6 @@
 ## Release summary
 
-This is a minor update (1.0.6 -> 1.1.1; 1.0.7, 1.0.8, and 1.1.0 were not
+This is a minor update (1.0.6 -> 1.1.0; 1.0.7 and 1.0.8 were not
 submitted to CRAN).
 
 - New argument names in `FitVARMxID()` and `FitVARMxIDSave()` (blocks with
@@ -14,21 +14,25 @@ submitted to CRAN).
   too small with a single time series.
 - Requires OpenMx (>= 2.23.3), which fixes the continuous-time state space
   models with a drift matrix that is not symmetric.
+- Requires simStateSpace (>= 1.3.0; same maintainer) and, as simStateSpace does,
+  R (>= 4.3.0).
 - No exported function was removed.
 
 ## Test environments
 
-(TODO: these are the checks of 1.1.0; run them again for 1.1.1.)
+(TODO: drop Remotes from DESCRIPTION once simStateSpace 1.3.0 is on CRAN.)
 
-- Local: Linux (x86_64), R 4.6.2.
-- win-builder: R-devel (2026-12-09 r91045), R 4.6.2 (release), and R 4.5.3
-  (oldrelease).
-- R-hub (GitHub Actions, `--as-cran`): Ubuntu (release, next, clang, gcc 16),
-  `--run-donttest`, sanitizers (clang-asan, clang-ubsan, gcc-asan), valgrind,
-  rchk, alternative BLAS (ATLAS, MKL, BLIS), and compilers (gcc 16, clang 23,
-  Debian clang, LTO).
-- GitHub Actions: macOS (release), Windows (release, oldrelease, ARM release),
-  and Ubuntu (release, devel, oldrelease; x86_64 and ARM).
+(TODO: the R-hub and GitHub Actions checks below are of the same code before its
+version number was changed; run them again for the final tarball.)
+
+- win-builder: TODO for 1.1.0 (R-devel, R-release, R-oldrelease).
+- R-hub (GitHub Actions, `--as-cran`, 2026-12-19): ubuntu-release, ubuntu-next,
+  ubuntu-clang, ubuntu-gcc16, nosuggests, donttest, atlas, blis, mkl, gcc16,
+  clang23, debian-clang, lto, nold, vnu: Status: OK. The package has no compiled
+  code, so the sanitizers, valgrind, and rchk were not run.
+- GitHub Actions (`--as-cran`, 2026-12-19): macOS (R 4.6.2), Windows (R 4.6.2,
+  also on ARM, and R 4.5.3), and Ubuntu (R-devel and R 4.6.2, also on ARM, and
+  R 4.5.3): Status: OK.
 
 ## R CMD check results
 
@@ -36,10 +40,12 @@ submitted to CRAN).
 
 ## Reverse dependencies
 
+metaDyn is the only reverse dependency on CRAN.
+
 - metaDyn 1.0.4 (same maintainer) uses the removed argument names, so its
-  examples and tests fail with fitVARMxID 1.1.1. The fix is ready: metaDyn 1.1.0,
+  examples and tests fail with fitVARMxID 1.1.0. The fix is ready: metaDyn 1.2.0,
   on GitHub (https://github.com/jeksterslab/metaDyn), uses the new names and
   requires fitVARMxID (>= 1.1.0), so it can be submitted only after fitVARMxID
-  1.1.1 is on CRAN. We will submit it as soon as fitVARMxID 1.1.1 is accepted.
-  Its unit tests pass with fitVARMxID 1.1.1 (971 checks, 0 failures).
-  (TODO: R CMD check --as-cran of metaDyn 1.0.4 and 1.1.0 with 1.1.1.)
+  1.1.0 is on CRAN. We will submit it as soon as fitVARMxID 1.1.0 is accepted.
+  (TODO: metaDyn 1.2.0 must be public; R CMD check --as-cran of metaDyn 1.0.4
+  and 1.2.0 with 1.1.0.)
