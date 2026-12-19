@@ -30,7 +30,7 @@
 `#> [1] stats     graphics  grDevices utils     datasets  methods   base     `\
 `#> `\
 `#> other attached packages:`\
-`#> [1] fitVARMxID_1.1.1    OpenMx_2.23.3       simStateSpace_1.3.0`\
+`#> [1] fitVARMxID_1.1.0    OpenMx_2.23.3       simStateSpace_1.3.0`\
 `#> `\
 `#> loaded via a namespace (and not attached):`\
 `#>  [1] digest_0.6.39      xfun_0.63          Matrix_1.7-6       lattice_0.23-1    `\
@@ -44,7 +44,7 @@
 \
 `utils``::`[`installed.packages`](https://rdrr.io/r/utils/installed.packages.html)`(``)``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Package"``, ``"Version"``)``]`\
 `#>                   Package             Version     `\
-`#> fitVARMxID        "fitVARMxID"        "1.1.1"     `\
+`#> fitVARMxID        "fitVARMxID"        "1.1.0"     `\
 `#> rProject          "rProject"          "0.0.117"   `\
 `#> abind             "abind"             "1.4-8"     `\
 `#> Amelia            "Amelia"            "1.8.3"     `\
@@ -469,7 +469,7 @@
     #> Socket(s):                               1
     #> Stepping:                                0
     #> Frequency boost:                         enabled
-    #> CPU(s) scaling MHz:                      67%
+    #> CPU(s) scaling MHz:                      68%
     #> CPU max MHz:                             5060.9761
     #> CPU min MHz:                             1219.5129
     #> BogoMIPS:                                4991.10
@@ -504,6 +504,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:            44Gi       6.3Gi        22Gi        20Mi        16Gi        38Gi
+    #> Mem:            44Gi       5.5Gi        22Gi        21Mi        17Gi        38Gi
     #> Swap:           22Gi          0B        22Gi
-    #> Total:          66Gi       6.3Gi        44Gi
+    #> Total:          66Gi       5.5Gi        44Gi

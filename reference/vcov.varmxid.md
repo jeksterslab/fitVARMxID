@@ -88,7 +88,7 @@ vcov(
 
   Not used: any argument here is an error. For a block switch of
   fitVARMxID 1.0 (`mu`, `alpha`, `beta`, `nu`, `psi`, `theta`) or
-  `robust`, removed in 1.1.1, the error names its replacement.
+  `robust`, removed in 1.1.0, the error names its replacement.
 
 ## Value
 
