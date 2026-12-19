@@ -1,7 +1,7 @@
 fitVARMxID
 ================
 Ivan Jacob Agaloos Pesigan
-2026-12-17
+2026-12-19
 
 <!-- README.md is generated from .setup/readme/README.Rmd. Please edit that file -->
 

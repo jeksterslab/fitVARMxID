@@ -37,8 +37,9 @@ submitted to CRAN).
 ## Reverse dependencies
 
 - metaDyn 1.0.4 (same maintainer) uses the removed argument names, so its
-  examples and tests fail with fitVARMxID 1.1.1. The fix is ready: metaDyn 1.1.0
-  uses the new names and requires fitVARMxID (>= 1.1.0), so it can be submitted
-  only after fitVARMxID 1.1.1 is on CRAN. It will be submitted on acceptance.
+  examples and tests fail with fitVARMxID 1.1.1. The fix is ready: metaDyn 1.1.0,
+  on GitHub (https://github.com/jeksterslab/metaDyn), uses the new names and
+  requires fitVARMxID (>= 1.1.0), so it can be submitted only after fitVARMxID
+  1.1.1 is on CRAN. We will submit it as soon as fitVARMxID 1.1.1 is accepted.
   Its unit tests pass with fitVARMxID 1.1.1 (971 checks, 0 failures).
   (TODO: R CMD check --as-cran of metaDyn 1.0.4 and 1.1.0 with 1.1.1.)
