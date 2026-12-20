@@ -2,139 +2,62 @@
 
 ## Model
 
-The measurement model is given by
-``` math
-\begin{equation}
-  \mathbf{y}_{i, t}
-  =
-  \boldsymbol{\eta}_{i, t}
-\end{equation}
-```
-where $`\mathbf{y}_{i, t}`$, and $`\boldsymbol{\eta}_{i, t}`$ are random
-variables.
+The measurement model is given by \begin{equation} \mathbf{y}\_{i, t} =
+\boldsymbol{\eta}\_{i, t} \end{equation} where \mathbf{y}\_{i, t}, and
+\boldsymbol{\eta}\_{i, t} are random variables.
 
-The dynamic structure is given by
-``` math
-\begin{equation}
-   \mathrm{d}
-   \boldsymbol{\eta}_{i, t}
-   =
-   \left(
-   \boldsymbol{\alpha}
-   +
-   \boldsymbol{\beta}
-   \boldsymbol{\eta}_{i, t}
-   \right)
-   \mathrm{d} t
-   +
-   \boldsymbol{\Psi}^{\frac{1}{2}}
-   \mathrm{d}
-   \mathbf{W}_{i, t}
-\end{equation}
-```
-where $`\mathrm{d}\boldsymbol{W}`$ is a Wiener process or Brownian
-motion, which represents random fluctuations,
-$`\boldsymbol{\eta}_{i, t}`$, and $`\boldsymbol{\eta}_{i, t - 1}`$ are
-random variables, and $`\boldsymbol{\alpha}`$, $`\boldsymbol{\beta}`$,
-and $`\boldsymbol{\Psi}`$ are model parameters. Here,
-$`\boldsymbol{\eta}_{i, t}`$ is a vector of latent variables at time
-$`t`$ and individual $`i`$, and $`\boldsymbol{\eta}_{i, t - 1}`$
-represents a vector of latent variables at time $`t - 1`$ and individual
-$`i`$. $`\boldsymbol{\alpha}`$ denotes a vector of intercepts,
-$`\boldsymbol{\beta}`$ a matrix of auto and cross effect coefficients,
-and $`\boldsymbol{\Psi}`$ the covariance matrix of the random
-fluctuations.
+The dynamic structure is given by \begin{equation} \mathrm{d}
+\boldsymbol{\eta}\_{i, t} = \left( \boldsymbol{\alpha} +
+\boldsymbol{\beta} \boldsymbol{\eta}\_{i, t} \right) \mathrm{d} t +
+\boldsymbol{\Psi}^{\frac{1}{2}} \mathrm{d} \mathbf{W}\_{i, t}
+\end{equation} where \mathrm{d}\boldsymbol{W} is a Wiener process or
+Brownian motion, which represents random fluctuations,
+\boldsymbol{\eta}\_{i, t} is a random variable, and \boldsymbol{\alpha},
+\boldsymbol{\beta}, and \boldsymbol{\Psi} are model parameters. Here,
+\boldsymbol{\eta}\_{i, t} is a vector of latent variables at time t and
+individual i. \boldsymbol{\alpha} denotes a vector of intercepts,
+\boldsymbol{\beta} a matrix of auto and cross effect coefficients, and
+\boldsymbol{\Psi} the diffusion matrix, the covariance matrix of the
+random fluctuations per unit of time.
 
 ## Data Generation
 
 ### Notation
 
-Let $`t = 1000`$ be the number of time points and $`n = 100`$ be the
-number of individuals.
+Let t = 1000 be the number of time points and n = 100 be the number of
+individuals.
 
-Let the initial condition $`\boldsymbol{\eta}_{0}`$ be given by
+Let the initial condition \boldsymbol{\eta}\_{0} be given by
 
-``` math
-\begin{equation}
-\boldsymbol{\eta}_{0} \sim \mathcal{N} \left( \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}, \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0} \right)
+\begin{equation} \boldsymbol{\eta}\_{0} \sim \mathcal{N} \left(
+\boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0},
+\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} \right) \end{equation}
+
+\begin{equation} \boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0} = \left(
+\begin{array}{c} 2.5648173 \\\\ 5.7043283 \\\\ 4.7496423 \\\\
+\end{array} \right) \end{equation}
+
+\begin{equation} \boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} =
+\left( \begin{array}{ccc} 0.1401837 & 0.1245498 & 0.0264402 \\\\
+0.1245498 & 0.2858063 & 0.1435024 \\\\ 0.0264402 & 0.1435024 & 0.2059558
+\\\\ \end{array} \right) . \end{equation}
+
+Let the constant vector \boldsymbol{\alpha} be given by
+
+\begin{equation} \boldsymbol{\alpha} = \left( \begin{array}{c} 0.914806
+\\\\ 0.9370754 \\\\ 0.2861395 \\\\ \end{array} \right) . \end{equation}
+
+Let the drift matrix \boldsymbol{\beta} be given by
+
+\begin{equation} \boldsymbol{\beta} = \left( \begin{array}{ccc}
+-0.3566749 & 0 & 0 \\\\ 0.7707534 & -0.5108256 & 0 \\\\ -0.4499449 &
+0.7292862 & -0.6931472 \\\\ \end{array} \right) . \end{equation}
+
+Let the dynamic process noise \boldsymbol{\Psi} be given by
+
+\begin{equation} \boldsymbol{\Psi} = \left( \begin{array}{ccc} 0.1 & 0 &
+0 \\\\ 0 & 0.1 & 0 \\\\ 0 & 0 & 0.1 \\\\ \end{array} \right) .
 \end{equation}
-```
-
-``` math
-\begin{equation}
-\boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}
-=
-\left(
-\begin{array}{c}
-  2.5648173 \\
-  5.7043283 \\
-  4.7496423 \\
-\end{array}
-\right)
-\end{equation}
-```
-
-``` math
-\begin{equation}
-\boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0}
-=
-\left(
-\begin{array}{ccc}
-  0.1401837 & 0.1245498 & 0.0264402 \\
-  0.1245498 & 0.2858063 & 0.1435024 \\
-  0.0264402 & 0.1435024 & 0.2059558 \\
-\end{array}
-\right) .
-\end{equation}
-```
-
-Let the constant vector $`\boldsymbol{\alpha}`$ be given by
-
-``` math
-\begin{equation}
-\boldsymbol{\alpha}
-=
-\left(
-\begin{array}{c}
-  0.914806 \\
-  0.9370754 \\
-  0.2861395 \\
-\end{array}
-\right) .
-\end{equation}
-```
-
-Let the drift matrix $`\boldsymbol{\Phi}`$ be given by
-
-``` math
-\begin{equation}
-\boldsymbol{\Phi}
-=
-\left(
-\begin{array}{ccc}
-  -0.3566749 & 0 & 0 \\
-  0.7707534 & -0.5108256 & 0 \\
-  -0.4499449 & 0.7292862 & -0.6931472 \\
-\end{array}
-\right) .
-\end{equation}
-```
-
-Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
-
-``` math
-\begin{equation}
-\boldsymbol{\Psi}
-=
-\left(
-\begin{array}{ccc}
-  0.1 & 0 & 0 \\
-  0 & 0.1 & 0 \\
-  0 & 0 & 0.1 \\
-\end{array}
-\right) .
-\end{equation}
-```
 
 ### R Function Arguments
 
@@ -172,9 +95,6 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 `#> [1,] 0.3162278 0.0000000 0.0000000`\
 `#> [2,] 0.0000000 0.3162278 0.0000000`\
 `#> [3,] 0.0000000 0.0000000 0.3162278`\
-`# set-point`\
-`mu`\
-`#> [1] 2.564817 5.704328 4.749642`\
 `nu`\
 `#> [1] 0 0 0`\
 `lambda`\
@@ -248,7 +168,7 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 [`library`](https://rdrr.io/r/base/library.html)`(`[`OpenMx`](https://openmx.ssri.psu.edu/)`)`\
 [`library`](https://rdrr.io/r/base/library.html)`(`[`fitVARMxID`](https://github.com/jeksterslab/fitVARMxID)`)`
 
-The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
+The `FitVARMxID` function fits a CT-VAR model on each individual i.
 
 > **Note:** Use the argument `ncores` of
 > [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
@@ -263,7 +183,7 @@ The `FitVARMxID` function fits a CT-VAR model on each individual $`i`$.
 `  time ``=`` ``"time"``,`\
 `  center ``=`` ``FALSE``,`\
 `  control ``=`` `[`FitVARMxIDControl`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)`(`\
-`    ncores ``=`` ``parallel``::`[`detectCores`](https://rdrr.io/r/parallel/detectCores.html)`(``)`\
+`    ncores ``=`` ``2`\
 `  ``)`\
 `)`
 
@@ -286,11 +206,11 @@ fits the ids that did not converge again.
 [`summary`](https://rdrr.io/r/base/summary.html)`(`\
 `  ``fit``,`\
 `  means ``=`` ``TRUE``,`\
-`  ncores ``=`` ``parallel``::`[`detectCores`](https://rdrr.io/r/parallel/detectCores.html)`(``)`\
+`  ncores ``=`` ``2`\
 `)`\
 `#> Call:`\
 `#> FitVARMxID(data = data, observed = c("y1", "y2", "y3"), id = "id", `\
-`#>     time = "time", ct = TRUE, center = FALSE, control = FitVARMxIDControl(ncores = parallel::detectCores()))`\
+`#>     time = "time", ct = TRUE, center = FALSE, control = FitVARMxIDControl(ncores = 2))`\
 `#> `\
 `#> Convergence:`\
 `#> 100.0%`\

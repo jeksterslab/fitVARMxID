@@ -25,9 +25,10 @@ FitVARMxIDControl(
 - seed:
 
   Random seed for reproducibility. Each id sets the seed before each of
-  its fitting passes, so the fit of an id does not depend on `ncores` or
-  on the other ids in `data`. The caller's random number stream is
-  restored on exit.
+  its fitting passes, so the fit of an id does not depend on `ncores`.
+  It does not depend on the other ids in `data` either, unless the `id`
+  needs the peer starts of `rescue`. The caller's random number stream
+  is restored on exit.
 
 - tries_explore:
 

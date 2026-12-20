@@ -48,7 +48,8 @@ are met. If `prop = TRUE`, the proportion of cases that converged. If
 (`at_bounds`, `var_at_bound`, `var_near_zero`, `psi_eigen_min`,
 `theta_eigen_min`, `stationary`), the fitting (`step`, `criterion`,
 `boundary`, `seconds`), and the outcome (`reason`, `message`,
-`converged`).
+`converged`); with `se = "small"` or `bias_correct = TRUE`, also
+`se_small` and `bias_corrected`: whether these are available.
 
 ## Author
 

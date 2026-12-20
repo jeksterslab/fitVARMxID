@@ -104,6 +104,9 @@
 
 ### Minor
 
+- Faster setup: the OpenMx model is built in full for one id and copied
+  for the others, with their own data and starting values. The models,
+  and so the results, are the same.
 - `tries_explore` and `tries_local` default to 20 (were 100). In a
   benchmark, the rescue step ran mainly in continuous-time ids with
   short series; with 20 tries the converged ids were nearly the same
@@ -145,6 +148,78 @@
 
 ### Patch
 
+- `error = "full"` (and any full covariance block): a fit could stop
+  with a variance at zero although a better solution exists, and was
+  reported as converged (9 of 500 series with `T = 1000` in a
+  simulation, `-2LL` up to 3.4 too high). Such a fit now runs once more
+  from a positive variance, and the better fit is kept
+  (`step = "restart"`).
+- `converged(fit, details = TRUE)$var_near_zero` and its warning now
+  report a `noise` or `error` whose smallest eigenvalue is at or below
+  `1e-4` (was `1e-8`, which missed 52 of 75 singular matrices in the
+  same simulation).
+- [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md)
+  with one value per id in `values`: each id now gets its own; every id
+  got those of the first id. A list of another length is an error.
+- Fixed elements of `effects` are used exactly as given. They were moved
+  to a stable matrix without a message (for example, 1.02 to 0.98; with
+  `stable = TRUE`, 0.995 to 0.98). When the model cannot use them
+  (`initial = "stationary"` or `stable = TRUE`), the call stops and says
+  why.
+- Fixed covariance matrices (`values$noise` and others) are used exactly
+  as given; 1e-8 was added to the diagonal of their LDL decomposition.
+- Bounds given in `lbound` and `ubound` are kept. The rescue passes
+  could widen them, so that an estimate outside the bounds was reported
+  as converged. Such an id is now reported as not converged
+  (`reason = "bounds"`), except for a variance at its lower bound.
+- `lbound` or `ubound` of a covariance block with `NA` for some
+  variances no longer fails.
+- `method = "ols"`: `lbound`, `ubound`, and `initial = "values"` or
+  `"free"`, which were ignored, are errors; a model with one variable
+  and a fixed intercept no longer fails; an id with a singular `noise`
+  is reported as not converged and no longer stops the call; generalized
+  least squares iterations that do not settle are reported as not
+  converged.
+- `se = "small"`: `NA` for an id without enough complete pairs, or with
+  a pair of leverage 1, with one warning and the column `se_small` of
+  `converged(fit, details = TRUE)`. The model-based standard errors were
+  returned without a message.
+- Help: a notation table; the order of rows and ids; the real defaults
+  in continuous time (`effects` start at -0.1, upper bound -1e-10); what
+  bounds and `equal` mean in a symmetric covariance block; references
+  for `stable`, `se`, and `bias_correct`.
+- `bias_correct = TRUE` with `se = "small"`: the standard errors of
+  `effects` are now those of the corrected estimate (the HC3-type
+  covariance through the derivative of the correction). They were those
+  of the uncorrected estimate, up to 7 percent smaller. In a simulation
+  (k = 2 and 3, T from 20 to 150; 2,000 replications), the mean distance
+  of the Wald coverage from .95 fell from .015 to .012.
+- [`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
+  of a fit with `bias_correct = TRUE` no longer uses the bias of the old
+  fit or fails, and recomputes only the refitted ids.
+- Rescue ladder: the fit from the median estimates of the other ids was
+  skipped when the gradient and Hessian of the old fit were good. It is
+  now always run.
+- A fit with a missing element in its gradient is no longer accepted as
+  converged.
+- `FitVARMxIDSave(overwrite = FALSE)` stops when a saved file is from
+  other data or arguments, a successful fit deletes the error file of an
+  earlier run, and ids with `/` or a backslash are an error.
+- [`confint()`](https://rdrr.io/r/stats/confint.html) uses `parm` (names
+  or positions).
+- One warning counts the converged ids with a variance estimated near
+  zero (`var_near_zero`).
+- Tibbles work with `ct = TRUE`. An id with an infinite `time` or value
+  is skipped. Rows with a missing `id` give a warning.
+- [`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md)
+  lists the parameters of [`coef()`](https://rdrr.io/r/stats/coef.html)
+  only (not the initial condition), and
+  [`summary()`](https://rdrr.io/r/base/summary.html) no longer shortens
+  ids that start with `DTVAR_ID` or `CTVAR_ID`.
+- `stable = TRUE` no longer fails for continuous-time models with
+  variances above about 700, and stops when `noise` is fixed at zero.
+- Where R cannot fork (Windows), the workers use one OpenMx thread each
+  and the optimizer of the session.
 - Requires `OpenMx (>= 2.23.3)`. Earlier CRAN versions of OpenMx
   computed the discretized process noise covariance matrix of
   continuous-time state space models with the drift matrix transposed,

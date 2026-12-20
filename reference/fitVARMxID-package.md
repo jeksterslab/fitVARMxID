@@ -1,7 +1,7 @@
 # fitVARMxID: Fit the Vector Autoregressive Model for Multiple Individuals
 
 Fit the vector autoregressive model for multiple individuals using the
-'OpenMx' package (Hunter, 2017
+'OpenMx' package (Hunter, 2018
 [doi:10.1080/10705511.2017.1369354](https://doi.org/10.1080/10705511.2017.1369354)
 ).
 

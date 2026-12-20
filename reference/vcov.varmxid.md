@@ -75,9 +75,8 @@ vcov(
 - all:
 
   Logical. If `all = FALSE` (the default), return the converged ids
-  only. If `all = TRUE`, return every id, in the order of the data, with
-  `NA` (the same names and dimensions) for the ids that did not
-  converge.
+  only. If `all = TRUE`, return every id, in sorted order, with `NA`
+  (the same names and dimensions) for the ids that did not converge.
 
 - ncores:
 
@@ -93,7 +92,10 @@ vcov(
 ## Value
 
 Returns a list of sampling variance-covariance matrices, or of vectors
-of standard errors if `sqrt = TRUE`, named by id.
+of standard errors if `sqrt = TRUE`, named by id. For a fit with
+`bias_correct = TRUE`, `se = "small"` gives those of the corrected
+`effects` that [`coef()`](https://rdrr.io/r/stats/coef.html) returns,
+and `se = "model"` those of the uncorrected estimates.
 
 ## Author
 

@@ -2,166 +2,73 @@
 
 ## Model
 
-The measurement model is given by
-``` math
-\begin{equation}
-  \mathbf{y}_{i, t}
-  =
-  \boldsymbol{\eta}_{i, t}
-\end{equation}
-```
-where $`\mathbf{y}_{i, t}`$, and $`\boldsymbol{\eta}_{i, t}`$ are random
-variables.
+The measurement model is given by \begin{equation} \mathbf{y}\_{i, t} =
+\boldsymbol{\eta}\_{i, t} \end{equation} where \mathbf{y}\_{i, t}, and
+\boldsymbol{\eta}\_{i, t} are random variables.
 
-The dynamic structure is given by
-``` math
-\begin{equation}
-  \boldsymbol{\eta}_{i, t}
-  =
-  \boldsymbol{\alpha}
-  +
-  \boldsymbol{\beta}
-  \boldsymbol{\eta}_{i, t - 1}
-  +
-  \boldsymbol{\zeta}_{i, t},
-  \quad
-  \mathrm{with}
-  \quad
-  \boldsymbol{\zeta}_{i, t}
-  \sim
-  \mathcal{N}
-  \left(
-  \mathbf{0},
-  \boldsymbol{\Psi}
-  \right)
-\end{equation}
-```
-where $`\boldsymbol{\eta}_{i, t}`$, $`\boldsymbol{\eta}_{i, t - 1}`$,
-and $`\boldsymbol{\zeta}_{i, t}`$ are random variables, and
-$`\boldsymbol{\alpha}`$, $`\boldsymbol{\beta}`$, and
-$`\boldsymbol{\Psi}`$ are model parameters. Here,
-$`\boldsymbol{\eta}_{i, t}`$ is a vector of latent variables at time
-$`t`$ and individual $`i`$, $`\boldsymbol{\eta}_{i, t - 1}`$ represents
-a vector of latent variables at time $`t - 1`$ and individual $`i`$, and
-$`\boldsymbol{\zeta}_{i, t}`$ represents a vector of dynamic noise at
-time $`t`$ and individual $`i`$. $`\boldsymbol{\alpha}`$ denotes a
-vector of intercepts, $`\boldsymbol{\beta}`$ a matrix of autoregression
-and cross regression coefficients, and $`\boldsymbol{\Psi}`$ the
-covariance matrix of $`\boldsymbol{\zeta}_{i, t}`$.
+The dynamic structure is given by \begin{equation}
+\boldsymbol{\eta}\_{i, t} = \boldsymbol{\alpha} + \boldsymbol{\beta}
+\boldsymbol{\eta}\_{i, t - 1} + \boldsymbol{\zeta}\_{i, t}, \quad
+\mathrm{with} \quad \boldsymbol{\zeta}\_{i, t} \sim \mathcal{N} \left(
+\mathbf{0}, \boldsymbol{\Psi} \right) \end{equation} where
+\boldsymbol{\eta}\_{i, t}, \boldsymbol{\eta}\_{i, t - 1}, and
+\boldsymbol{\zeta}\_{i, t} are random variables, and
+\boldsymbol{\alpha}, \boldsymbol{\beta}, and \boldsymbol{\Psi} are model
+parameters. Here, \boldsymbol{\eta}\_{i, t} is a vector of latent
+variables at time t and individual i, \boldsymbol{\eta}\_{i, t - 1}
+represents a vector of latent variables at time t - 1 and individual i,
+and \boldsymbol{\zeta}\_{i, t} represents a vector of dynamic noise at
+time t and individual i. \boldsymbol{\alpha} denotes a vector of
+intercepts, \boldsymbol{\beta} a matrix of autoregression and cross
+regression coefficients, and \boldsymbol{\Psi} the covariance matrix of
+\boldsymbol{\zeta}\_{i, t}.
 
 An alternative representation of the dynamic noise is given by
-``` math
-\begin{equation}
-  \boldsymbol{\zeta}_{i, t}
-  =
-  \boldsymbol{\Psi}^{\frac{1}{2}}
-  \mathbf{z}_{i, t},
-  \quad
-  \mathrm{with}
-  \quad
-  \mathbf{z}_{i, t}
-  \sim
-  \mathcal{N}
-  \left(
-  \mathbf{0},
-  \mathbf{I}
-  \right)
-\end{equation}
-```
-where
-$`\left( \boldsymbol{\Psi}^{\frac{1}{2}} \right) \left( \boldsymbol{\Psi}^{\frac{1}{2}} \right)^{\prime} = \boldsymbol{\Psi}`$
-.
+\begin{equation} \boldsymbol{\zeta}\_{i, t} =
+\boldsymbol{\Psi}^{\frac{1}{2}} \mathbf{z}\_{i, t}, \quad \mathrm{with}
+\quad \mathbf{z}\_{i, t} \sim \mathcal{N} \left( \mathbf{0}, \mathbf{I}
+\right) \end{equation} where \left( \boldsymbol{\Psi}^{\frac{1}{2}}
+\right) \left( \boldsymbol{\Psi}^{\frac{1}{2}} \right)^{\prime} =
+\boldsymbol{\Psi} .
 
 ## Data Generation
 
 ### Notation
 
-Let $`t = 1000`$ be the number of time points and $`n = 100`$ be the
-number of individuals.
+Let t = 1000 be the number of time points and n = 100 be the number of
+individuals.
 
-Let the initial condition $`\boldsymbol{\eta}_{0}`$ be given by
+Let the initial condition \boldsymbol{\eta}\_{0} be given by
 
-``` math
-\begin{equation}
-\boldsymbol{\eta}_{0} \sim \mathcal{N} \left( \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}, \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0} \right)
+\begin{equation} \boldsymbol{\eta}\_{0} \sim \mathcal{N} \left(
+\boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0},
+\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} \right) \end{equation}
+
+\begin{equation} \boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0} = \left(
+\begin{array}{c} 3.0493535 \\\\ 6.1543804 \\\\ 4.8859127 \\\\
+\end{array} \right) \end{equation}
+
+\begin{equation} \boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} =
+\left( \begin{array}{ccc} 0.1960784 & 0.1183232 & 0.0298539 \\\\
+0.1183232 & 0.3437711 & 0.1381855 \\\\ 0.0298539 & 0.1381855 & 0.2663828
+\\\\ \end{array} \right) . \end{equation}
+
+Let the constant vector \boldsymbol{\alpha} be given by
+
+\begin{equation} \boldsymbol{\alpha} = \left( \begin{array}{c} 0.914806
+\\\\ 0.9370754 \\\\ 0.2861395 \\\\ \end{array} \right) . \end{equation}
+
+Let the transition matrix \boldsymbol{\beta} be given by
+
+\begin{equation} \boldsymbol{\beta} = \left( \begin{array}{ccc} 0.7 & 0
+& 0 \\\\ 0.5 & 0.6 & 0 \\\\ -0.1 & 0.4 & 0.5 \\\\ \end{array} \right) .
 \end{equation}
-```
 
-``` math
-\begin{equation}
-\boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}
-=
-\left(
-\begin{array}{c}
-  3.0493535 \\
-  6.1543804 \\
-  4.8859127 \\
-\end{array}
-\right)
+Let the dynamic process noise \boldsymbol{\Psi} be given by
+
+\begin{equation} \boldsymbol{\Psi} = \left( \begin{array}{ccc} 0.1 & 0 &
+0 \\\\ 0 & 0.1 & 0 \\\\ 0 & 0 & 0.1 \\\\ \end{array} \right) .
 \end{equation}
-```
-
-``` math
-\begin{equation}
-\boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0}
-=
-\left(
-\begin{array}{ccc}
-  0.1960784 & 0.1183232 & 0.0298539 \\
-  0.1183232 & 0.3437711 & 0.1381855 \\
-  0.0298539 & 0.1381855 & 0.2663828 \\
-\end{array}
-\right) .
-\end{equation}
-```
-
-Let the constant vector $`\boldsymbol{\alpha}`$ be given by
-
-``` math
-\begin{equation}
-\boldsymbol{\alpha}
-=
-\left(
-\begin{array}{c}
-  0.914806 \\
-  0.9370754 \\
-  0.2861395 \\
-\end{array}
-\right) .
-\end{equation}
-```
-
-Let the transition matrix $`\boldsymbol{\beta}`$ be given by
-
-``` math
-\begin{equation}
-\boldsymbol{\beta}
-=
-\left(
-\begin{array}{ccc}
-  0.7 & 0 & 0 \\
-  0.5 & 0.6 & 0 \\
-  -0.1 & 0.4 & 0.5 \\
-\end{array}
-\right) .
-\end{equation}
-```
-
-Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
-
-``` math
-\begin{equation}
-\boldsymbol{\Psi}
-=
-\left(
-\begin{array}{ccc}
-  0.1 & 0 & 0 \\
-  0 & 0.1 & 0 \\
-  0 & 0 & 0.1 \\
-\end{array}
-\right) .
-\end{equation}
-```
 
 ### R Function Arguments
 
@@ -198,10 +105,7 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 `#>           [,1]      [,2]      [,3]`\
 `#> [1,] 0.3162278 0.0000000 0.0000000`\
 `#> [2,] 0.0000000 0.3162278 0.0000000`\
-`#> [3,] 0.0000000 0.0000000 0.3162278`\
-`# set-point`\
-`mu`\
-`#> [1] 3.049353 6.154380 4.885913`
+`#> [3,] 0.0000000 0.0000000 0.3162278`
 
 ### Visualizing the Dynamics Without Process Noise (n = 5 with Different Initial Condition)
 
@@ -254,7 +158,7 @@ Let the dynamic process noise $`\boldsymbol{\Psi}`$ be given by
 [`library`](https://rdrr.io/r/base/library.html)`(`[`OpenMx`](https://openmx.ssri.psu.edu/)`)`\
 [`library`](https://rdrr.io/r/base/library.html)`(`[`fitVARMxID`](https://github.com/jeksterslab/fitVARMxID)`)`
 
-The `FitVARMxID` function fits a DT-VAR model on each individual $`i`$.
+The `FitVARMxID` function fits a DT-VAR model on each individual i.
 
 > **Note:** Use the argument `ncores` of
 > [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
@@ -267,7 +171,7 @@ The `FitVARMxID` function fits a DT-VAR model on each individual $`i`$.
 `  id ``=`` ``"id"``,`\
 `  center ``=`` ``FALSE``,`\
 `  control ``=`` `[`FitVARMxIDControl`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)`(`\
-`    ncores ``=`` ``parallel``::`[`detectCores`](https://rdrr.io/r/parallel/detectCores.html)`(``)`\
+`    ncores ``=`` ``2`\
 `  ``)`\
 `)`
 
@@ -290,11 +194,11 @@ fits the ids that did not converge again.
 [`summary`](https://rdrr.io/r/base/summary.html)`(`\
 `  ``fit``,`\
 `  means ``=`` ``TRUE``,`\
-`  ncores ``=`` ``parallel``::`[`detectCores`](https://rdrr.io/r/parallel/detectCores.html)`(``)`\
+`  ncores ``=`` ``2`\
 `)`\
 `#> Call:`\
 `#> FitVARMxID(data = data, observed = c("y1", "y2", "y3"), id = "id", `\
-`#>     center = FALSE, control = FitVARMxIDControl(ncores = parallel::detectCores()))`\
+`#>     center = FALSE, control = FitVARMxIDControl(ncores = 2))`\
 `#> `\
 `#> Convergence:`\
 `#> 100.0%`\

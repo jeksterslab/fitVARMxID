@@ -59,9 +59,8 @@ coef(
 - all:
 
   Logical. If `all = FALSE` (the default), return the converged ids
-  only. If `all = TRUE`, return every id, in the order of the data, with
-  `NA` (the same names and dimensions) for the ids that did not
-  converge.
+  only. If `all = TRUE`, return every id, in sorted order, with `NA`
+  (the same names and dimensions) for the ids that did not converge.
 
 - ncores:
 
@@ -76,7 +75,8 @@ coef(
 
 ## Value
 
-Returns a list of vectors of parameter estimates, named by id.
+Returns a list of vectors of parameter estimates, named by id. For a fit
+with `bias_correct = TRUE`, `effects` are the corrected estimates.
 
 ## Author
 

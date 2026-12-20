@@ -37,7 +37,10 @@ FitVARMxID(
 
   Data frame. A data frame object of data for potentially multiple
   subjects that contain a column of subject ID numbers (i.e., an ID
-  variable), and at least one column of observed values.
+  variable), and at least one column of observed values. The rows of
+  each `id` must be in time order. In discrete time, consecutive rows
+  are one time step apart: keep a missed occasion as a row with `NA`.
+  The output has the ids in sorted order (`sort(unique(id))`).
 
 - observed:
 
@@ -123,24 +126,40 @@ FitVARMxID(
   of the fixed elements. Mean blocks are vectors and `effects` is a
   matrix. Covariance blocks are covariance matrices (symmetric and
   positive definite). Each element can also be a list with one value per
-  `id`. A block left out starts from the data (`start = "data"`) or from
-  the defaults: zero for the mean blocks, a diagonal `effects` matrix
-  with 0.001 (DT) or -0.001 (CT), and identity covariance matrices
-  (`softplus(1)` on the diagonal).
+  `id`, in the order of the sorted ids. Fixed elements are used exactly
+  as given. Fixed `effects` that are not stable are an error with
+  `initial = "stationary"` (the default) or `stable = TRUE`; free
+  starting values are moved to a stable matrix. A block left out starts
+  from the data (`start = "data"`) or from the defaults: zero for the
+  mean blocks, a diagonal `effects` matrix with 0.001 (DT) or -0.1 (CT),
+  and identity covariance matrices (an `effects` block fixed as a whole
+  without a value is zero; to fix single elements, give their values
+  here).
 
 - lbound, ubound:
 
   Named lists by block. Lower and upper bounds of the free elements. For
   `effects`, the defaults are `-2.5` and `2.5` in DT; in CT, no lower
-  bound and an upper bound of `-1e-05` on the diagonal. For the
+  bound and an upper bound of `-1e-10` on the diagonal. For the
   covariance blocks, the bounds apply to the variances only (a vector,
-  or a matrix with `NA` off the diagonal); they must be positive.
+  or a matrix with `NA` off the diagonal); they must be positive. They
+  are exact for a diagonal block. For a symmetric block they apply to
+  the diagonal of \\(\boldsymbol{D}\\) in \\(\boldsymbol{L}
+  \boldsymbol{D} \boldsymbol{L}^{\prime}\\), the variance of each
+  variable given the variables before it, not to the variance itself:
+  with \\(\boldsymbol{D}\\) an identity matrix and \\(L\_{2, 1} = 1\\),
+  the variances are 1 and 2. The fit never moves a bound given here: an
+  `id` whose estimate is at such a bound did not converge
+  (`reason = "bounds"`), except for a variance at its lower bound.
+  `method = "ols"` takes no bounds.
 
 - equal:
 
   Named list by block. `equal$noise = TRUE` (or `error`, `init_cov`)
   constrains the free variances of the block to be equal, estimated as a
-  single shared parameter.
+  single shared parameter. In a symmetric block, the elements of
+  \\(\boldsymbol{D}\\) are equal (see `lbound`), not the variances; use
+  a diagonal block for equal variances.
 
 - stable:
 
@@ -149,8 +168,8 @@ FitVARMxID(
   unit circle; in continuous time, the eigenvalues of the drift matrix
   have negative real parts), so the estimates are stable too. `effects`
   is then a function of other parameters: with every element free, the
-  reparameterization of Ansley and Kohn (discrete time) or the Lyapunov
-  form \\((-\boldsymbol{\Psi} / 2 + \boldsymbol{M})
+  reparameterization of Ansley and Kohn (1986; discrete time) or the
+  Lyapunov form \\((-\boldsymbol{\Psi} / 2 + \boldsymbol{M})
   \boldsymbol{V}^{-1}\\), with \\(\boldsymbol{V}\\) positive definite
   and \\(\boldsymbol{M}\\) skew-symmetric (continuous time); with a
   diagonal or triangular pattern in `free$effects`, the diagonal through
@@ -177,16 +196,18 @@ FitVARMxID(
   \\(t\\) and \\(t - 1\\) complete on every observed variable are used;
   with missing data, `method = "ml"`, which uses partially observed
   rows, is recommended. `method = "ols"` supports `ct = FALSE`,
-  `error = "none"`, a fixed `obs_intercept`, `setpoint` or `intercept`
-  free or fixed as a whole, free or fixed elements of `effects`, and a
-  free `noise` (full or diagonal); other options stop with an error. The
+  `error = "none"`, `initial = "stationary"` or `"diffuse"` (neither is
+  used), a fixed `obs_intercept`, `setpoint` or `intercept` free or
+  fixed as a whole, free or fixed elements of `effects`, and a free
+  `noise` (full or diagonal); other options stop with an error. The
   sampling covariance matrix is the inverse of the conditional
   information matrix (the delta method for `setpoint`); with
   `se = "small"`, the small-sample (HC3-type) sandwich. An `id` is
   reported as not converged when it has fewer than \\(k + 2\\) pairs of
-  complete rows. An `effects` estimate that is not stable is reported
-  with a warning. The -2 log-likelihood (`-2LL`) is conditional and not
-  comparable with that of `method = "ml"`.
+  complete rows, when `noise` is singular, or when the generalized least
+  squares iterations do not settle. An `effects` estimate that is not
+  stable is reported with a warning. The -2 log-likelihood (`-2LL`) is
+  conditional and not comparable with that of `method = "ml"`.
   [`coef()`](https://rdrr.io/r/stats/coef.html),
   [`vcov()`](https://rdrr.io/r/stats/vcov.html),
   [`confint()`](https://rdrr.io/r/stats/confint.html),
@@ -215,14 +236,15 @@ FitVARMxID(
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)).
   A fit that ends at a boundary solution skips the rescue passes: a
   parameter sits at a bound that is not an allowed one and that the
-  rescue passes cannot widen, its gradient points out of the admissible
-  region, and the gradient of every other parameter is below `1e-2`.
-  With `ct = TRUE`, this is typically a drift diagonal at its upper
-  bound (`-1e-10`): the data look non-stationary. Such an `id` is
-  reported as not converged (`fitting$boundary` is `TRUE`); its
-  estimates are the constrained maximum, and its standard errors are not
-  valid. If `"default"`, every `id` starts from the same default values
-  (see `values`) and the fit starts with
+  rescue passes cannot widen (a bound from `lbound` or `ubound`, for
+  example), its gradient points out of the admissible region, and the
+  gradient of every other parameter is below `1e-2`. With `ct = TRUE`,
+  this is typically a drift diagonal at its upper bound (`-1e-10`): the
+  data look non-stationary. Such an `id` is reported as not converged
+  (`fitting$boundary` is `TRUE`); its estimates are the constrained
+  maximum, and its standard errors are not valid. If `"default"`, every
+  `id` starts from the same default values (see `values`) and the fit
+  starts with
   [`OpenMx::mxTryHard()`](https://rdrr.io/pkg/OpenMx/man/mxTryHard.html),
   as in fitVARMxID 1.0.6 and earlier. Values given in `values` are never
   replaced.
@@ -233,15 +255,18 @@ FitVARMxID(
   default. `"model"` (the default): the inverse of the information
   matrix. `"small"`: for discrete-time models without measurement error,
   with `effects` and the `setpoint` (or `intercept`) free, the
-  small-sample (HC3-type) sandwich of the `intercept`/`setpoint` and
-  `effects` blocks from the least squares regression of
-  \\(\boldsymbol{y}\_{t}\\) on \\(\boldsymbol{y}\_{t - 1}\\) (the delta
-  method for the `setpoint`); the other blocks use `"model"`. In a
-  simulation (2026; \\(k\\) = 2 and 3, \\(T\\) from 20 to 150), the
-  model-based standard errors of `effects` were too small for short
-  series (about .81 to .88 of the empirical standard deviation at \\(T =
-  20\\)), and the HC3-type ones were close (.98 to 1.08; Wald coverage
-  .91 to .95).
+  small-sample (HC3-type; MacKinnon and White, 1985) sandwich of the
+  `intercept`/`setpoint` and `effects` blocks from the least squares
+  regression of \\(\boldsymbol{y}\_{t}\\) on \\(\boldsymbol{y}\_{t -
+  1}\\) (the delta method for the `setpoint`); the other blocks use
+  `"model"`. For an `id` with fewer than \\(k + 2\\) pairs of complete
+  rows, or with a pair that alone determines an estimate (leverage 1),
+  these standard errors are `NA`, with one warning per call
+  (`converged(fit, details = TRUE)$se_small`). In a simulation (2026;
+  \\(k\\) = 2 and 3, \\(T\\) from 20 to 150), the model-based standard
+  errors of `effects` were too small for short series (about .81 to .88
+  of the empirical standard deviation at \\(T = 20\\)), and the HC3-type
+  ones were close (.98 to 1.08; Wald coverage .91 to .95).
 
 - bias_correct:
 
@@ -253,7 +278,12 @@ FitVARMxID(
   estimate, or corrected estimate, is not stable
   (`converged(fit, details = TRUE)$bias_corrected`). In the simulation
   above, the correction removed 50 to 100 percent of the bias at little
-  cost in variance. Default: `FALSE`.
+  cost in variance. With `se = "small"`, the standard errors of
+  `effects` are those of the corrected estimate, slightly larger (for
+  one variable, by \\(3 / T\\)): in a simulation (2026; \\(k\\) = 2 and
+  3, \\(T\\) from 20 to 150), they brought the Wald coverage closer to
+  .95. With `se = "model"`, they are those of the uncorrected estimate.
+  Default: `FALSE`.
 
 - control:
 
@@ -309,16 +339,16 @@ elements:
 
   A data frame with one row per `id`: `step`, the fitting pass that
   ended the fit (`"run"`, `"tryhard"`, `"rescue1"`, `"rescue2"`,
-  `"peer"`, or `"optimizer"`; see `start` and
+  `"restart"`, `"peer"`, or `"optimizer"`; see `start` and
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md);
   `"ols"` for `method = "ols"`; `"skipped"` for an `id` that was not
   fitted), `criterion`, the test that accepted the fit (`"gradient"`:
-  the largest absolute gradient is below `1e-2`; `"newton"`: the
-  improvement in `-2LL` that a Newton step would still make is below
-  `1e-4`; `NA` if the fit did not converge or for `method = "ols"`),
-  `boundary`, `TRUE` if the fit did not converge because it ended at a
-  boundary solution (see `start`), and `seconds`, the time spent fitting
-  the `id`.
+  the largest absolute gradient is below `1e-2`; `"newton"`: the Newton
+  decrement, twice the improvement in `-2LL` that a Newton step would
+  still make, is below `1e-4`; `NA` if the fit did not converge or for
+  `method = "ols"`), `boundary`, `TRUE` if the fit did not converge
+  because it ended at a boundary solution (see `start`), and `seconds`,
+  the time spent fitting the `id`.
 
 - diagnostics:
 
@@ -352,7 +382,8 @@ null vector by default), \\(\boldsymbol{\Lambda}\\) a matrix of factor
 loadings, and \\(\boldsymbol{\Theta}\_{i}\\) the covariance matrix of
 \\(\boldsymbol{\varepsilon}\\). In this model,
 \\(\boldsymbol{\Lambda}\\) is an identity matrix and
-\\(\boldsymbol{\Theta}\_{i}\\) is a diagonal matrix.
+\\(\boldsymbol{\Theta}\_{i}\\) is zero (`error = "none"`, the default),
+diagonal (`"diag"`), or symmetric (`"full"`).
 
 ### Discrete-Time Dynamic Structure
 
@@ -398,6 +429,26 @@ If `center = TRUE`, the dynamic structure is parameterized as follows
 \mathrm{d} t + \boldsymbol{\Psi}\_{i}^{\frac{1}{2}} \mathrm{d}
 \boldsymbol{W}\_{i, t} \$\$
 
+### Notation
+
+The blocks of the arguments `free`, `values`, `lbound`, `ubound`, and
+`equal`, their symbols, and their names in the output:
+
+|  |  |  |
+|----|----|----|
+| **Block** | **Symbol** | **Output** |
+| `setpoint` | \\(\boldsymbol{\mu}\\) | `mu[i,1]` |
+| `intercept` | \\(\boldsymbol{\alpha}\\) | `alpha[i,1]` |
+| `effects` | \\(\boldsymbol{\beta}\\) | `beta[i,j]`, from variable `j` to variable `i` |
+| `noise` | \\(\boldsymbol{\Psi}\\) | `psi[i,j]` |
+| `obs_intercept` | \\(\boldsymbol{\nu}\\) | `nu[i,1]` |
+| `error` | \\(\boldsymbol{\Theta}\\) | `theta[i,j]` |
+| `init_mean` | \\(\boldsymbol{\mu}\_{0}\\) | not reported |
+| `init_cov` | \\(\boldsymbol{\Sigma}\_{0}\\) | not reported |
+
+[`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md)
+gives the block and the variables of each parameter.
+
 ## Convergence and failed ids
 
 An `id` has converged when the optimizer status is 0, the gradient (or
@@ -409,24 +460,33 @@ fitting effort (starting values, tries, optimizer) is.
 
 Before fitting, an `id` is skipped (`reason = "data"`) when it has fewer
 than \\(k + 2\\) time points complete on every observed variable, an
-observed variable that is constant or all missing, or, with `ct = TRUE`,
-a missing, duplicated, or decreasing `time`. An error while building or
-fitting one `id` marks that `id` (`reason = "error"`); the other ids are
-fitted. One warning at the end of the call gives the number of ids that
-did not converge, by reason, and one the number of converged ids with a
-variance at its lower bound (about zero; its standard error is not
-usable, and a Wald test of a zero variance is not valid).
+observed variable that is constant or all missing, an infinite value,
+or, with `ct = TRUE`, a missing, infinite, duplicated, or decreasing
+`time`. Rows with a missing `id` are not used (with a warning). An error
+while building or fitting one `id` marks that `id` (`reason = "error"`);
+the other ids are fitted. One warning at the end of the call gives the
+number of ids that did not converge, by reason, and one the number of
+converged ids with a variance at its lower bound (about zero; its
+standard error is not usable, and a Wald test of a zero variance is not
+valid). Another warning gives the number of converged ids with a
+variance estimated near zero (`var_near_zero`).
 
 `var_near_zero` in
 [`converged()`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)
 with `details = TRUE` names the variances of `noise` and `error`
-estimated at or below `1e-4`, in the units of the data. If such a
-variance is in fact zero, the standard errors of that `id`, also those
-of `effects` and of the other variances, are too small, since they treat
-the variance as known: in a simulation (2026), the coverage of the 95
-percent Wald intervals was .33 to .61 for these ids and .94 to .97 for
-the others. Such an `id` still counts as converged. If the variables
-have a small scale (variances near `1e-4`), rescale them first.
+estimated at or below `1e-4`, in the units of the data, and a matrix
+whose smallest eigenvalue is at or below `1e-4`
+(`"theta (near singular)"`: correlations of about -1 or 1). If such a
+variance, or eigenvalue, is in fact zero, the standard errors of that
+`id`, also those of `effects` and of the other variances, are too small,
+since they treat the variance as known: in a simulation (2026), the
+coverage of the 95 percent Wald intervals was .33 to .61 for these ids
+and .94 to .97 for the others; with a near singular `error`, .51 to .97.
+A fit with a variance near zero that has free covariances runs once more
+from a positive variance (`step = "restart"`), since the optimizer can
+stop there when a better solution exists; the better fit is kept. Such
+an `id` still counts as converged. If the variables have a small scale
+(variances near `1e-4`), rescale them first.
 
 By default, the methods return the converged ids only (`all = TRUE`
 returns every `id`, with `NA` for the others). Dropping the ids that did
@@ -440,16 +500,35 @@ with more tries or another `seed` before dropping an `id`.
 
 ## References
 
-Hunter, M. D. (2017). State space modeling in an open source, modular,
+Ansley, C. F., & Kohn, R. (1986). A note on reparameterizing a vector
+autoregressive moving average model to enforce stationarity. *Journal of
+Statistical Computation and Simulation*, *24*(2), 99-106.
+[doi:10.1080/00949658608810893](https://doi.org/10.1080/00949658608810893)
+
+Hunter, M. D. (2018). State space modeling in an open source, modular,
 structural equation modeling environment. *Structural Equation Modeling:
 A Multidisciplinary Journal*, *25*(2), 307-324.
 [doi:10.1080/10705511.2017.1369354](https://doi.org/10.1080/10705511.2017.1369354)
 
+MacKinnon, J. G., & White, H. (1985). Some heteroskedasticity-consistent
+covariance matrix estimators with improved finite sample properties.
+*Journal of Econometrics*, *29*(3), 305-325.
+[doi:10.1016/0304-4076(85)90158-7](https://doi.org/10.1016/0304-4076%2885%2990158-7)
+
 Neale, M. C., Hunter, M. D., Pritikin, J. N., Zahery, M., Brick, T. R.,
 Kirkpatrick, R. M., Estabrook, R., Bates, T. C., Maes, H. H., & Boker,
-S. M. (2015). OpenMx 2.0: Extended structural equation and statistical
+S. M. (2016). OpenMx 2.0: Extended structural equation and statistical
 modeling. *Psychometrika*, *81*(2), 535-549.
 [doi:10.1007/s11336-014-9435-8](https://doi.org/10.1007/s11336-014-9435-8)
+
+Nicholls, D. F., & Pope, A. L. (1988). Bias in the estimation of
+multivariate autoregressions. *Australian Journal of Statistics*,
+*30A*(1), 296-309.
+[doi:10.1111/j.1467-842x.1988.tb00484.x](https://doi.org/10.1111/j.1467-842x.1988.tb00484.x)
+
+Pope, A. L. (1990). Biases of estimators in multivariate non-Gaussian
+autoregressions. *Journal of Time Series Analysis*, *11*(3), 249-258.
+[doi:10.1111/j.1467-9892.1990.tb00056.x](https://doi.org/10.1111/j.1467-9892.1990.tb00056.x)
 
 ## See also
 

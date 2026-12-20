@@ -31,7 +31,10 @@ confint(
 
 - parm:
 
-  Argument not used.
+  Character or integer vector. Names (as in
+  [`coef()`](https://rdrr.io/r/stats/coef.html)) or positions of the
+  parameters. `NULL` (the default) gives every parameter of the blocks
+  selected below.
 
 - level:
 
@@ -79,9 +82,8 @@ confint(
 - all:
 
   Logical. If `all = FALSE` (the default), return the converged ids
-  only. If `all = TRUE`, return every id, in the order of the data, with
-  `NA` (the same names and dimensions) for the ids that did not
-  converge.
+  only. If `all = TRUE`, return every id, in sorted order, with `NA`
+  (the same names and dimensions) for the ids that did not converge.
 
 - ncores:
 

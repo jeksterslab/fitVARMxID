@@ -41,7 +41,10 @@ Refit(object, id = NULL, start = NULL, control = FitVARMxIDControl())
 
 `object` with the new fits of `id` in `model`, `output`, `converged`,
 `fitting`, and `diagnostics`. A refit replaces the old fit whether or
-not it converges.
+not it converges. The rescue from the estimates of other ids (`rescue`
+in
+[`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md))
+uses the refitted ids only.
 
 ## See also
 
