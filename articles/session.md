@@ -464,7 +464,7 @@
     #> Core(s) per socket:                   32
     #> Socket(s):                            2
     #> Stepping:                             8
-    #> CPU(s) scaling MHz:                   82%
+    #> CPU(s) scaling MHz:                   88%
     #> CPU max MHz:                          3400.0000
     #> CPU min MHz:                          800.0000
     #> BogoMIPS:                             4200.00
@@ -501,6 +501,6 @@
 ## Memory
 
     #>                total        used        free      shared  buff/cache   available
-    #> Mem:           251Gi        27Gi        33Gi       6.8Gi       199Gi       224Gi
+    #> Mem:           251Gi        29Gi        18Gi       6.8Gi       212Gi       221Gi
     #> Swap:             0B          0B          0B
-    #> Total:         251Gi        27Gi        33Gi
+    #> Total:         251Gi        29Gi        18Gi

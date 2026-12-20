@@ -461,7 +461,7 @@ fit <- FitVARMxIDSave(
   prefix = "fitvarmx_centered"
 )
 #> 
-#> See /tmp/RtmplZRXQr for the saved results.
+#> See /tmp/RtmphqvPoi for the saved results.
 print(fit)
 #> Call:
 #> FitVARMxIDSave(data = data, observed = paste0("y", seq_len(p)), 
