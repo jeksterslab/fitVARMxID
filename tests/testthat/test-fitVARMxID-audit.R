@@ -598,13 +598,14 @@ lapply(
           expected = list(a = c(other, "1"), b = c(other, "1"))
         )
         OpenMx::mxOption(key = "Default optimizer", value = optimizer)
+        # from the namespace: sourced copies do not exist on the workers
         Cores <- function(ncores) {
           stats::coef(
-            object = FitVARMxID(
+            object = fitVARMxID::FitVARMxID(
               data = data,
               observed = observed,
               id = "id",
-              control = FitVARMxIDControl(
+              control = fitVARMxID::FitVARMxIDControl(
                 seed = 42,
                 silent = TRUE,
                 ncores = ncores
