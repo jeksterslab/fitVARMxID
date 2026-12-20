@@ -108,12 +108,27 @@ lapply(
       desc = paste(text, "converged"),
       code = {
         testthat::skip_on_cran()
-        testthat::expect_true(
-          object = all(converged(object = fit, prop = FALSE))
-        )
-        testthat::expect_true(
-          object = converged(object = fit, prop = TRUE) == 1
-        )
+        # the true effects are at the bounds: an id at a bound of the
+        # user did not converge, and its bounds are unchanged
+        for (x in list(fit, sav)) {
+          at <- !is.na(x = x$diagnostics$at_bounds)
+          testthat::expect_true(
+            object = any(at)
+          )
+          testthat::expect_identical(
+            object = unname(obj = converged(object = x)),
+            expected = !at
+          )
+          testthat::expect_true(
+            object = all(x$diagnostics$reason[at] == "bounds")
+          )
+          for (m in x$output) {
+            testthat::expect_identical(
+              object = unname(obj = diag(x = m$beta$ubound)),
+              expected = c(0.5, 0.5)
+            )
+          }
+        }
       }
     )
     mu0_hat <- colMeans(

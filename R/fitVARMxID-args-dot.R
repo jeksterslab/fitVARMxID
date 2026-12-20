@@ -28,6 +28,10 @@
       removed = .FitVARMxIDRemoved()
     )
   }
+  data <- .FitVARMxIDData(
+    data = data,
+    id = id
+  )
   .CheckFitVARMxIDRobust(
     se = se
   )
@@ -55,6 +59,23 @@
       )
     }
   }
+  if (identical(x = method, y = "ols")) {
+    bounds <- c(unlist(x = lbound), unlist(x = ubound))
+    if (any(!is.na(x = bounds))) {
+      stop(
+        "`method = \"ols\"` has a closed form without bounds: ",
+        "leave `lbound` and `ubound` out, or use `method = \"ml\"`."
+      )
+    }
+    if (initial %in% c("values", "free")) {
+      stop(
+        "`method = \"ols\"` conditions on the first observation: ",
+        "`initial = \"",
+        initial,
+        "\"` needs `method = \"ml\"`."
+      )
+    }
+  }
   if (isTRUE(x = ct) && is.null(x = time)) {
     stop(
       "Argument `time` cannot be `NULL` if `ct = TRUE`."
@@ -73,6 +94,19 @@
     ubound = ubound,
     equal = equal
   )
+  .CheckFitVARMxIDPerID(
+    internal = internal,
+    n = length(x = unique(x = data[[id]][!is.na(x = data[[id]])]))
+  )
+  if (
+    stable && isTRUE(x = internal$psi_fixed) &&
+      is.null(x = internal$psi_d_values)
+  ) {
+    stop(
+      "`stable = TRUE` needs a positive definite `noise`: ",
+      "free it, or fix it with `values$noise`."
+    )
+  }
   .CheckFitVARMxIDControl(
     control = control
   )

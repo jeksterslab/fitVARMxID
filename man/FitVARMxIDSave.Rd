@@ -37,7 +37,11 @@ A data frame object of data for potentially
 multiple subjects that contain
 a column of subject ID numbers
 (i.e., an ID variable), and
-at least one column of observed values.}
+at least one column of observed values.
+The rows of each \code{id} must be in time order.
+In discrete time, consecutive rows are one time step apart:
+keep a missed occasion as a row with \code{NA}.
+The output has the ids in sorted order (\code{sort(unique(id))}).}
 
 \item{observed}{Character vector.
 A vector of character strings
@@ -66,12 +70,14 @@ The directory must already exist.}
 
 \item{prefix}{Character string.
 Prefix used for the saved file names.
-Files are saved as \code{prefix_id.Rds}.}
+Files are saved as \code{prefix_id.Rds},
+so an \code{id} cannot contain \code{/} or a backslash.}
 
 \item{overwrite}{Logical.
 If \code{TRUE}, existing saved fitted model objects from a previous run are
 overwritten. If \code{FALSE}, existing files are left unchanged and are read
-from disk instead.}
+from disk instead; the call stops when a file is from other data or
+arguments (other than \code{ncores} and \code{silent}) or from an earlier version.}
 
 \item{noise}{Character string.
 Structure of the \code{noise} block
@@ -137,27 +143,47 @@ and values of the fixed elements.
 Mean blocks are vectors and \code{effects} is a matrix.
 Covariance blocks are covariance matrices
 (symmetric and positive definite).
-Each element can also be a list with one value per \code{id}.
+Each element can also be a list with one value per \code{id},
+in the order of the sorted ids.
+Fixed elements are used exactly as given.
+Fixed \code{effects} that are not stable are an error
+with \code{initial = "stationary"} (the default) or \code{stable = TRUE};
+free starting values are moved to a stable matrix.
 A block left out starts from the data (\code{start = "data"})
 or from the defaults:
 zero for the mean blocks,
-a diagonal \code{effects} matrix with 0.001 (DT) or -0.001 (CT),
+a diagonal \code{effects} matrix with 0.001 (DT) or -0.1 (CT),
 and identity covariance matrices
-(\code{softplus(1)} on the diagonal).}
+(an \code{effects} block fixed as a whole without a value is zero;
+to fix single elements, give their values here).}
 
 \item{lbound, ubound}{Named lists by block.
 Lower and upper bounds of the free elements.
 For \code{effects}, the defaults are \code{-2.5} and \code{2.5} in DT;
-in CT, no lower bound and an upper bound of \code{-1e-05}
+in CT, no lower bound and an upper bound of \code{-1e-10}
 on the diagonal.
 For the covariance blocks, the bounds apply to the variances only
 (a vector, or a matrix with \code{NA} off the diagonal);
-they must be positive.}
+they must be positive.
+They are exact for a diagonal block.
+For a symmetric block they apply to the diagonal of
+\eqn{\boldsymbol{D}} in \eqn{\boldsymbol{L} \boldsymbol{D}
+\boldsymbol{L}^{\prime}}, the variance of each variable given the
+variables before it, not to the variance itself:
+with \eqn{\boldsymbol{D}} an identity matrix and
+\eqn{L_{2, 1} = 1}, the variances are 1 and 2.
+The fit never moves a bound given here: an \code{id} whose estimate
+is at such a bound did not converge (\code{reason = "bounds"}),
+except for a variance at its lower bound.
+\code{method = "ols"} takes no bounds.}
 
 \item{equal}{Named list by block.
 \code{equal$noise = TRUE} (or \code{error}, \code{init_cov})
 constrains the free variances of the block
-to be equal, estimated as a single shared parameter.}
+to be equal, estimated as a single shared parameter.
+In a symmetric block, the elements of \eqn{\boldsymbol{D}}
+are equal (see \code{lbound}), not the variances;
+use a diagonal block for equal variances.}
 
 \item{stable}{Logical.
 If \code{TRUE}, every trial value of \code{effects} is stable
@@ -168,7 +194,7 @@ have negative real parts),
 so the estimates are stable too.
 \code{effects} is then a function of other parameters:
 with every element free, the reparameterization of
-Ansley and Kohn (discrete time)
+Ansley and Kohn (1986; discrete time)
 or the Lyapunov form \eqn{(-\boldsymbol{\Psi} / 2 + \boldsymbol{M})
 \boldsymbol{V}^{-1}}, with \eqn{\boldsymbol{V}} positive definite and
 \eqn{\boldsymbol{M}} skew-symmetric (continuous time);
@@ -202,6 +228,7 @@ complete on every observed variable are used;
 with missing data, \code{method = "ml"}, which uses partially observed rows,
 is recommended.
 \code{method = "ols"} supports \code{ct = FALSE}, \code{error = "none"},
+\code{initial = "stationary"} or \code{"diffuse"} (neither is used),
 a fixed \code{obs_intercept},
 \code{setpoint} or \code{intercept} free or fixed as a whole,
 free or fixed elements of \code{effects},
@@ -212,7 +239,9 @@ information matrix (the delta method for \code{setpoint});
 with \code{se = "small"},
 the small-sample (HC3-type) sandwich.
 An \code{id} is reported as not converged
-when it has fewer than \eqn{k + 2} pairs of complete rows.
+when it has fewer than \eqn{k + 2} pairs of complete rows,
+when \code{noise} is singular,
+or when the generalized least squares iterations do not settle.
 An \code{effects} estimate that is not stable is reported with a warning.
 The -2 log-likelihood (\verb{-2LL}) is conditional
 and not comparable with that of \code{method = "ml"}.
@@ -242,7 +271,8 @@ and the rescue passes
 (see \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}).
 A fit that ends at a boundary solution skips the rescue passes:
 a parameter sits at a bound that is not an allowed one
-and that the rescue passes cannot widen,
+and that the rescue passes cannot widen
+(a bound from \code{lbound} or \code{ubound}, for example),
 its gradient points out of the admissible region,
 and the gradient of every other parameter is below \code{1e-2}.
 With \code{ct = TRUE}, this is typically a drift diagonal
@@ -263,11 +293,16 @@ The sampling covariance matrix the methods use by default.
 \code{"model"} (the default): the inverse of the information matrix.
 \code{"small"}: for discrete-time models without measurement error,
 with \code{effects} and the \code{setpoint} (or \code{intercept}) free,
-the small-sample (HC3-type) sandwich of the \code{intercept}/\code{setpoint}
+the small-sample (HC3-type; MacKinnon and White, 1985)
+sandwich of the \code{intercept}/\code{setpoint}
 and \code{effects} blocks from the least squares regression of
 \eqn{\boldsymbol{y}_{t}} on \eqn{\boldsymbol{y}_{t - 1}}
 (the delta method for the \code{setpoint});
 the other blocks use \code{"model"}.
+For an \code{id} with fewer than \eqn{k + 2} pairs of complete rows,
+or with a pair that alone determines an estimate (leverage 1),
+these standard errors are \code{NA}, with one warning per call
+(\code{converged(fit, details = TRUE)$se_small}).
 In a simulation (2026; \eqn{k} = 2 and 3,
 \eqn{T} from 20 to 150), the model-based standard errors
 of \code{effects} were too small for short series
@@ -286,6 +321,12 @@ or corrected estimate, is not stable
 (\code{converged(fit, details = TRUE)$bias_corrected}).
 In the simulation above, the correction removed
 50 to 100 percent of the bias at little cost in variance.
+With \code{se = "small"}, the standard errors of \code{effects}
+are those of the corrected estimate, slightly larger
+(for one variable, by \eqn{3 / T}):
+in a simulation (2026; \eqn{k} = 2 and 3, \eqn{T} from 20 to 150),
+they brought the Wald coverage closer to .95.
+With \code{se = "model"}, they are those of the uncorrected estimate.
 Default: \code{FALSE}.}
 
 \item{control}{List.
@@ -316,6 +357,8 @@ the fitting pass that ended the fit (\code{step}),
 the test that accepted it (\code{criterion}),
 whether it ended at a boundary solution (\code{boundary}),
 and the time in seconds (\code{seconds}); see \code{\link[=FitVARMxID]{FitVARMxID()}}.}
+\item{diagnostics}{A data frame with one row per \code{id};
+see \code{\link[=FitVARMxID]{FitVARMxID()}} and \code{\link[=converged]{converged()}}.}
 }
 In addition, each individual fit is saved to disk as an \file{.Rds} file.
 If a model fails for a given ID, an error object is saved as
@@ -333,6 +376,10 @@ by the unit ID value.
 The value added by \code{FitVARMxIDSave()} is that the individual fits are
 persisted to disk while the function still returns a collated object of
 class \code{varmxid}, similar to the object returned by \code{\link[=FitVARMxID]{FitVARMxID()}}.
+}
+\details{
+Each \code{id} is fitted alone, so the rescue from the estimates of the
+other ids (\code{rescue} in \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}) is not available.
 }
 \examples{
 \donttest{
@@ -388,19 +435,19 @@ plot(fit)
 
 }
 \references{
-Hunter, M. D. (2017).
+Hunter, M. D. (2018).
 State space modeling in an open source, modular,
 structural equation modeling environment.
 \emph{Structural Equation Modeling: A Multidisciplinary Journal},
-\emph{25}(2), 307--324.
+\emph{25}(2), 307-324.
 \doi{10.1080/10705511.2017.1369354}
 
-Neale, M. C., Hunter, M. D., Pritikin, S. M.,
+Neale, M. C., Hunter, M. D., Pritikin, J. N.,
 Zahery, M., Brick, T. R., Kirkpatrick, R. M., Estabrook, R.,
-Bates, T. C., Maes, H. H., & Boker, S. M. (2015).
+Bates, T. C., Maes, H. H., & Boker, S. M. (2016).
 OpenMx 2.0: Extended structural equation and statistical modeling.
 \emph{Psychometrika},
-\emph{81}(2), 535--549.
+\emph{81}(2), 535-549.
 \doi{10.1007/s11336-014-9435-8}
 }
 \seealso{

@@ -39,6 +39,7 @@
       check_condition = control$check_condition,
       cond_max = control$cond_max,
       silent = silent,
+      force = TRUE,
       extraTries = tries
     )
   }

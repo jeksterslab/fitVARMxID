@@ -47,7 +47,7 @@ if estimated.}
 
 \item{all}{Logical.
 If \code{all = FALSE} (the default), return the converged ids only.
-If \code{all = TRUE}, return every id, in the order of the data,
+If \code{all = TRUE}, return every id, in sorted order,
 with \code{NA} (the same names and dimensions) for the ids
 that did not converge.}
 
@@ -63,6 +63,8 @@ removed in 1.1.0, the error names its replacement.}
 \value{
 Returns a list of vectors of parameter estimates,
 named by id.
+For a fit with \code{bias_correct = TRUE},
+\code{effects} are the corrected estimates.
 }
 \description{
 Parameter Estimates

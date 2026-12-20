@@ -27,9 +27,9 @@
   ids <- sort(
     x = unique(x = data[[id]])
   )
-  rows <- split(
-    x = seq_len(length.out = nrow(x = data)),
-    f = factor(x = data[[id]], levels = ids)
+  rows <- .FitVARMxIDRows(
+    data = data,
+    id = id
   )
   checks <- lapply(
     X = rows,
@@ -47,6 +47,9 @@
             ")"
           )
         )
+      }
+      if (any(is.infinite(x = y))) {
+        msg <- c(msg, "infinite values")
       }
       flat <- vapply(
         X = seq_len(length.out = k),
@@ -67,9 +70,9 @@
         )
       }
       if (isTRUE(x = ct)) {
-        tt <- data[r, time]
-        if (anyNA(x = tt)) {
-          msg <- c(msg, "missing `time`")
+        tt <- data[[time]][r]
+        if (!all(is.finite(x = tt))) {
+          msg <- c(msg, "missing or infinite `time`")
         } else if (any(diff(x = tt) <= 0)) {
           msg <- c(msg, "duplicated or decreasing `time`")
         }

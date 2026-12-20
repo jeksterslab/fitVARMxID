@@ -100,7 +100,8 @@
           OpenMx::mxAlgebraFromString(
             algString = paste0(
               "(beta_iden + beta_vl) %*% ",
-              "vec2diag(log(1 + exp(beta_vd))) %*% ",
+              "vec2diag((beta_vd + abs(beta_vd)) / 2 + ",
+              "log(1 + exp(-abs(beta_vd)))) %*% ",
               "t(beta_iden + beta_vl)"
             ),
             name = "beta_v"
@@ -155,12 +156,18 @@
       # as given, the diagonal through tanh (DT) or -softplus (CT)
       raw <- values
       d <- diag(x = values)
+      # starting values away from the limit; fixed values as given
+      # (stable: see .FitVARMxIDBetaValues())
+      open <- diag(x = free)
       if (isTRUE(x = ct)) {
-        d <- pmin(d, -1e-3)
-        diag(x = raw) <- log(x = expm1(x = -d))
-        fun <- "-1 * vec2diag(log(1 + exp(diag2vec(beta_r))))"
+        d[open] <- pmin(d[open], -1e-3)
+        diag(x = raw) <- .MxHelperInvSoftplus(x = -d)
+        fun <- paste0(
+          "-1 * vec2diag((diag2vec(beta_r) + abs(diag2vec(beta_r))) / 2 + ",
+          "log(1 + exp(-abs(diag2vec(beta_r)))))"
+        )
       } else {
-        d <- pmin(pmax(d, -0.99), 0.99)
+        d[open] <- pmin(pmax(d[open], -0.99), 0.99)
         diag(x = raw) <- atanh(x = d)
         fun <- "vec2diag(tanh(diag2vec(beta_r)))"
       }

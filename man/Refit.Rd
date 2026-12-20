@@ -24,6 +24,8 @@ for example more tries or another \code{seed}.}
 \code{object} with the new fits of \code{id}
 in \code{model}, \code{output}, \code{converged}, \code{fitting}, and \code{diagnostics}.
 A refit replaces the old fit whether or not it converges.
+The rescue from the estimates of other ids
+(\code{rescue} in \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}) uses the refitted ids only.
 }
 \description{
 Fits the given ids again with other fitting options

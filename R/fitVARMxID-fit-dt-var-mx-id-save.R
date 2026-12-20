@@ -11,17 +11,22 @@
 #' persisted to disk while the function still returns a collated object of
 #' class `varmxid`, similar to the object returned by [FitVARMxID()].
 #'
+#' Each `id` is fitted alone, so the rescue from the estimates of the
+#' other ids (`rescue` in [FitVARMxIDControl()]) is not available.
+#'
 #' @inheritParams FitVARMxID
 #' @param path Character string.
 #'   Path to the directory where the individual fitted model objects are saved.
 #'   The directory must already exist.
 #' @param prefix Character string.
 #'   Prefix used for the saved file names.
-#'   Files are saved as `prefix_id.Rds`.
+#'   Files are saved as `prefix_id.Rds`,
+#'   so an `id` cannot contain `/` or a backslash.
 #' @param overwrite Logical.
 #'   If `TRUE`, existing saved fitted model objects from a previous run are
 #'   overwritten. If `FALSE`, existing files are left unchanged and are read
-#'   from disk instead.
+#'   from disk instead; the call stops when a file is from other data or
+#'   arguments (other than `ncores` and `silent`) or from an earlier version.
 #'
 #' @return Returns an object of class `varmxid`, with the same general
 #'   structure as [FitVARMxID()]. The object collates the individual saved
@@ -40,6 +45,8 @@
 #'       the test that accepted it (`criterion`),
 #'       whether it ended at a boundary solution (`boundary`),
 #'       and the time in seconds (`seconds`); see [FitVARMxID()].}
+#'     \item{diagnostics}{A data frame with one row per `id`;
+#'       see [FitVARMxID()] and [converged()].}
 #'   }
 #'   In addition, each individual fit is saved to disk as an \file{.Rds} file.
 #'   If a model fails for a given ID, an error object is saved as
@@ -99,19 +106,19 @@
 #' }
 #'
 #' @references
-#' Hunter, M. D. (2017).
+#' Hunter, M. D. (2018).
 #' State space modeling in an open source, modular,
 #' structural equation modeling environment.
 #' *Structural Equation Modeling: A Multidisciplinary Journal*,
-#' *25*(2), 307--324.
+#' *25*(2), 307-324.
 #' \doi{10.1080/10705511.2017.1369354}
 #'
-#' Neale, M. C., Hunter, M. D., Pritikin, S. M.,
+#' Neale, M. C., Hunter, M. D., Pritikin, J. N.,
 #' Zahery, M., Brick, T. R., Kirkpatrick, R. M., Estabrook, R.,
-#' Bates, T. C., Maes, H. H., & Boker, S. M. (2015).
+#' Bates, T. C., Maes, H. H., & Boker, S. M. (2016).
 #' OpenMx 2.0: Extended structural equation and statistical modeling.
 #' *Psychometrika*,
-#' *81*(2), 535--549.
+#' *81*(2), 535-549.
 #' \doi{10.1007/s11336-014-9435-8}
 #'
 #' @family VAR Functions
@@ -194,12 +201,14 @@ FitVARMxIDSave <- function(data,
   )
   se <- prepared$se
   silent <- prepared$args$silent
+  data <- prepared$args$data
   ids <- sort(
     x = unique(x = data[[id]])
   )
-  if (length(x = ids) == 0L) {
+  if (any(grepl(pattern = "[/\\\\]", x = ids))) {
     stop(
-      "No IDs found in `data`."
+      "The ids are part of the file names: they cannot contain ",
+      "`/` or a backslash."
     )
   }
   ncores <- .FitVARMxIDNCores(
@@ -219,7 +228,8 @@ FitVARMxIDSave <- function(data,
   args_id <- prepared$args
   args_id["data"] <- list(NULL)
   args_id["ncores"] <- list(NULL)
-  foo <- function(i) {
+  foo <- function(pos) {
+    i <- ids[pos]
     outfile <- file.path(
       path,
       paste0(
@@ -240,31 +250,51 @@ FitVARMxIDSave <- function(data,
     )
     tryCatch(
       expr = {
+        args_id <- .FitVARMxIDPerID(
+          args = args_id,
+          keep = pos,
+          n = length(x = ids)
+        )
+        args_id$data <- data[
+          which(x = data[[id]] == i), ,
+          drop = FALSE
+        ]
+        # what the saved fit depends on, to check a fit read from disk
+        settings <- args_id[
+          setdiff(x = names(x = args_id), y = c("silent", "ncores", "data"))
+        ]
+        settings$data <- as.list(
+          x = args_id$data[, c(id, time, observed), drop = FALSE]
+        )
         if (overwrite || !file.exists(outfile)) {
-          args_id$data <- data[
-            which(x = data[[id]] == i), ,
-            drop = FALSE
-          ]
           out <- do.call(
             what = .FitVARMxID,
             args = args_id
           )
           saveRDS(
-            object = out,
+            object = c(out, list(settings = settings)),
             file = outfile
           )
-        } else if (!silent) {
-          message(
-            "Skipping ID ",
-            i,
-            " because ",
-            outfile,
-            " already exists."
+          # the error of an earlier run
+          unlink(x = errorfile)
+        } else {
+          out <- readRDS(
+            file = outfile
           )
+          if (!identical(x = out$settings, y = settings)) {
+            out <- list(differs = TRUE)
+          } else if (!silent) {
+            message(
+              "Skipping ID ",
+              i,
+              " because ",
+              outfile,
+              " already exists."
+            )
+          }
+          out$settings <- NULL
         }
-        readRDS(
-          file = outfile
-        )
+        out
       },
       error = function(e) {
         saveRDS(
@@ -289,10 +319,25 @@ FitVARMxIDSave <- function(data,
     )
   }
   fit <- .FitVARMxIDApply(
-    x = ids,
+    x = seq_along(along.with = ids),
     fun = foo,
     ncores = ncores
   )
+  differs <- vapply(
+    X = fit,
+    FUN = function(x) {
+      isTRUE(x = x$differs)
+    },
+    FUN.VALUE = logical(length = 1)
+  )
+  if (any(differs)) {
+    stop(
+      "With `overwrite = FALSE`, the saved fits of these ids ",
+      "are from other data or arguments: ",
+      paste0(ids[differs], collapse = ", "),
+      ". Use `overwrite = TRUE`, or another `path` or `prefix`."
+    )
+  }
   fit <- fit[
     !sapply(
       X = fit,

@@ -6,7 +6,7 @@
 \alias{fitVARMxID-package}
 \title{fitVARMxID: Fit the Vector Autoregressive Model for Multiple Individuals}
 \description{
-Fit the vector autoregressive model for multiple individuals using the 'OpenMx' package (Hunter, 2017 \doi{10.1080/10705511.2017.1369354}).
+Fit the vector autoregressive model for multiple individuals using the 'OpenMx' package (Hunter, 2018 \doi{10.1080/10705511.2017.1369354}).
 }
 \seealso{
 Useful links:

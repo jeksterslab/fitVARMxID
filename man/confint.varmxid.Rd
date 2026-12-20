@@ -23,7 +23,10 @@
 \arguments{
 \item{object}{Object of class \code{varmxid}.}
 
-\item{parm}{Argument not used.}
+\item{parm}{Character or integer vector.
+Names (as in \code{coef()}) or positions of the parameters.
+\code{NULL} (the default) gives every parameter
+of the blocks selected below.}
 
 \item{level}{the confidence level required.}
 
@@ -62,7 +65,7 @@ available when the fit has \code{se = "small"}).
 
 \item{all}{Logical.
 If \code{all = FALSE} (the default), return the converged ids only.
-If \code{all = TRUE}, return every id, in the order of the data,
+If \code{all = TRUE}, return every id, in sorted order,
 with \code{NA} (the same names and dimensions) for the ids
 that did not converge.}
 

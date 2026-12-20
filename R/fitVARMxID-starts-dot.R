@@ -58,19 +58,20 @@
     theta_d_values = isFALSE(x = theta_fixed) && is.null(x = theta_d_values)
   )
   if (any(fill)) {
-    ids <- sort(
-      x = unique(x = data[[id]])
-    )
     k <- length(x = observed)
     natural <- lapply(
-      X = ids,
-      FUN = function(i) {
-        rows <- which(x = data[[id]] == i)
+      X = unname(
+        obj = .FitVARMxIDRows(
+          data = data,
+          id = id
+        )
+      ),
+      FUN = function(rows) {
         tryCatch(
           expr = .FitVARMxIDStartsID(
             y = data[rows, observed, drop = FALSE],
             time = if (isTRUE(x = ct)) {
-              data[rows, time]
+              data[[time]][rows]
             } else {
               NULL
             },

@@ -21,6 +21,8 @@
 #' @return `object` with the new fits of `id`
 #'   in `model`, `output`, `converged`, `fitting`, and `diagnostics`.
 #'   A refit replaces the old fit whether or not it converges.
+#'   The rescue from the estimates of other ids
+#'   (`rescue` in [FitVARMxIDControl()]) uses the refitted ids only.
 #'
 #' @examples
 #' \donttest{
@@ -76,7 +78,7 @@ Refit <- function(object,
   if (is.null(x = id)) {
     id <- ids_all[!object$converged]
   }
-  id <- as.character(x = id)
+  id <- unique(x = as.character(x = id))
   bad <- setdiff(x = id, y = ids_all)
   if (length(x = bad) > 0) {
     stop(
@@ -96,14 +98,11 @@ Refit <- function(object,
       drop = FALSE
     ]
     # per-id lists of values follow the refitted ids
-    rows <- match(x = id, table = ids_all)
-    for (i in grep(pattern = "_values$", x = names(x = args), value = TRUE)) {
-      per_id <- is.list(x = args[[i]]) &&
-        length(x = args[[i]]) == length(x = ids_all)
-      if (per_id) {
-        args[[i]] <- args[[i]][sort(x = rows)]
-      }
-    }
+    args <- .FitVARMxIDPerID(
+      args = args,
+      keep = ids_all %in% id,
+      n = length(x = ids_all)
+    )
     if (!is.null(x = start)) {
       args$start <- match.arg(
         arg = start,
@@ -122,16 +121,18 @@ Refit <- function(object,
       args = args
     )
     new <- names(x = res$converged)
+    # ids that failed keep their place (NULL model and fit)
     object$model[new] <- res$model[new]
     object$output[new] <- res$fit[new]
     object$converged[new] <- res$converged[new]
     if (!is.null(x = object$fitting)) {
       rows <- match(x = new, table = as.character(x = object$fitting$id))
-      object$fitting[rows, ] <- res$fitting
+      object$fitting[rows, names(x = res$fitting)] <- res$fitting
     }
     if (!is.null(x = object$diagnostics)) {
       rows <- match(x = new, table = as.character(x = object$diagnostics$id))
-      object$diagnostics[rows, ] <- res$diagnostics
+      object$diagnostics[rows, names(x = res$diagnostics)] <-
+        res$diagnostics
     }
     object$refit <- c(
       object$refit,
@@ -146,7 +147,8 @@ Refit <- function(object,
     # the small-sample quantities and the warnings, for the new fits too
     object <- .FitVARMxIDFinish(
       object = object,
-      bias_correct = object$bias_correct
+      bias_correct = object$bias_correct,
+      ids = new
     )
   }
   object

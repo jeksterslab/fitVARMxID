@@ -5,7 +5,8 @@
                             beta_values,
                             beta_lbound,
                             beta_ubound,
-                            ct) {
+                            ct,
+                            stationary = FALSE) {
   # A
   # auto regression and cross regression coefficients
   if (isTRUE(x = beta_fixed)) {
@@ -21,32 +22,13 @@
   row <- statenames
   col <- statenames
   name <- "beta"
-  # tryCatch projects values to stability
-  values <- tryCatch(
-    expr = {
-      if (isTRUE(x = ct)) {
-        values <- .MxHelperCTVARBetaValues(
-          p = k,
-          val = values
-        )
-      } else {
-        values <- .MxHelperDTVARBetaValues(
-          p = k,
-          val = values
-        )
-      }
-      values
-    },
-    error = function(e) {
-      # nocov start
-      stop("\nError in `beta_values`: ", e$message)
-      # nocov end
-    },
-    warning = function(w) {
-      # nocov start
-      stop("\nWarning in `beta_values`: ", w$message)
-      # nocov end
-    }
+  values <- .FitVARMxIDBetaValues(
+    k = k,
+    fixed = beta_fixed,
+    free = beta_free,
+    values = beta_values,
+    ct = ct,
+    stationary = stationary
   )
   if (is.null(x = lbound_val)) {
     if (isTRUE(x = ct)) {
@@ -80,14 +62,6 @@
     }
   }
   if (isTRUE(x = beta_fixed)) {
-    # bypass values if beta_values is NULL
-    if (is.null(x = beta_values)) {
-      values <- matrix(
-        data = 0,
-        nrow = m,
-        ncol = n
-      )
-    }
     beta <- .MxHelperFullFixed(
       m = m,
       n = n,

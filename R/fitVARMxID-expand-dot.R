@@ -93,14 +93,31 @@
   # why an id that was fitted did not converge
   for (j in which(x = is.na(x = reason) & !converged)) {
     d <- diagnostics[j, ]
-    reason[[j]] <- if (!inherits(x = fit_all[[j]], what = "MxModel")) {
-      # method = "ols": too few pairs or a rank-deficient design
-      "data"
+    f <- fit_all[[j]]
+    reason[[j]] <- if (!inherits(x = f, what = "MxModel")) {
+      # method = "ols": the iterations did not settle, or
+      # too few pairs or a rank-deficient design
+      if (length(x = f$coef) > 0 && all(is.finite(x = f$coef))) {
+        "status"
+      } else {
+        "data"
+      }
     } else if (!isTRUE(x = d$status_code %in% control$ok_codes)) {
       "status"
+    } else if (isTRUE(x = fitting$boundary[j])) {
+      "bounds"
     } else if (!isTRUE(x = d$hessian_pd)) {
       "hessian"
-    } else if (isTRUE(x = fitting$boundary[j])) {
+    } else if (
+      .MxHelperIsGoodFit(
+        x = f,
+        grad_tol = control$grad_tol,
+        ok_codes = control$ok_codes,
+        require_finite_fit = control$require_finite_fit,
+        nd_tol = control$nd_tol
+      )
+    ) {
+      # every other test passed: an estimate is at a bound
       "bounds"
     } else {
       "gradient"

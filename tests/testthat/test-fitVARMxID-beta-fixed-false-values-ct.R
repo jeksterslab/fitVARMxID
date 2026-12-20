@@ -72,16 +72,15 @@ lapply(
         testthat::expect_true(
           object = obj$name == "beta"
         )
+        # the fixed elements as given, the free diagonal made stable
         testthat::expect_true(
           object = all(
-            obj$values == simStateSpace::ProjectToHurwitz(
-              x = matrix(
-                data = 1,
-                nrow = k,
-                ncol = k
-              )
-            )
+            obj$values[!diag(x = TRUE, nrow = k, ncol = k)] == 1
           )
+        )
+        testthat::expect_lt(
+          object = max(Re(z = eigen(x = obj$values)$values)),
+          expected = 0
         )
         testthat::expect_true(
           object = all(
@@ -317,16 +316,15 @@ lapply(
         testthat::expect_true(
           object = obj$name == "beta"
         )
+        # the fixed elements as given, the free diagonal made stable
         testthat::expect_true(
           object = all(
-            obj$values == simStateSpace::ProjectToHurwitz(
-              x = matrix(
-                data = 1,
-                nrow = k,
-                ncol = k
-              )
-            )
+            obj$values[!diag(x = TRUE, nrow = k, ncol = k)] == 1
           )
+        )
+        testthat::expect_lt(
+          object = max(Re(z = eigen(x = obj$values)$values)),
+          expected = 0
         )
         testthat::expect_true(
           object = all(

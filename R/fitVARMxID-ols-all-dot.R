@@ -18,12 +18,26 @@
     x = model,
     fun = function(x) {
       time0 <- proc.time()[["elapsed"]]
-      out <- .FitVARMxIDOLS(
-        model = x,
-        observed = observed,
-        center = center,
-        psi_diag = psi_diag,
-        parnames = parnames
+      # an error marks this id only
+      out <- tryCatch(
+        expr = .FitVARMxIDOLS(
+          model = x,
+          observed = observed,
+          center = center,
+          psi_diag = psi_diag,
+          parnames = parnames
+        ),
+        error = function(e) {
+          list(
+            coef = stats::setNames(
+              object = rep(x = NA_real_, times = length(x = parnames)),
+              nm = parnames
+            ),
+            stable = NA,
+            converged = FALSE,
+            error = conditionMessage(c = e)
+          )
+        }
       )
       out$seconds <- proc.time()[["elapsed"]] - time0
       out
@@ -104,6 +118,20 @@
     fit = fit,
     converged = converged,
     robust = sandwich,
-    fitting = fitting
+    fitting = fitting,
+    errors = stats::setNames(
+      object = vapply(
+        X = fit,
+        FUN = function(x) {
+          if (is.null(x = x$error)) {
+            NA_character_
+          } else {
+            x$error
+          }
+        },
+        FUN.VALUE = character(length = 1)
+      ),
+      nm = model_names
+    )
   )
 }

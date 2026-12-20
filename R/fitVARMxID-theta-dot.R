@@ -24,30 +24,13 @@
       type <- "zero"
     }
   } else {
-    if (is.null(x = theta_d_lbound)) {
-      theta_d_lbound <- -30
-    } else {
-      if (
-        any(theta_d_lbound <= -700)
-      ) {
-        stop(
-          paste0(
-            "`theta_d_ubound` <= -700."
-          )
-        )
-      }
-    }
-    if (is.null(x = theta_d_ubound)) {
-      theta_d_ubound <- 650
-    } else {
-      if (
-        any(theta_d_ubound >= 700)
-      ) {
-        stop(
-          "`theta_d_ubound` >= 700."
-        )
-      }
-    }
+    bounds <- .FitVARMxIDVarBounds(
+      lbound = theta_d_lbound,
+      ubound = theta_d_ubound,
+      name = "theta"
+    )
+    theta_d_lbound <- bounds$lbound
+    theta_d_ubound <- bounds$ubound
   }
   theta <- .FitVARMxIDCov(
     k = k,
