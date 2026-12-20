@@ -55,6 +55,12 @@
         cl = cl,
         fun = .FitVARMxIDHessianStep
       )
+      # a new R session has the default options of OpenMx
+      parallel::clusterCall(
+        cl = cl,
+        fun = .FitVARMxIDWorker,
+        optimizer = OpenMx::mxOption(key = "Default optimizer")
+      )
       out <- parallel::parLapply(
         cl = cl,
         X = x,

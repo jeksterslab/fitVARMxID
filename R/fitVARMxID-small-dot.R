@@ -1,12 +1,12 @@
 .FitVARMxIDSmall <- function(object,
                              small,
-                             bias) {
-  # the small-sample quantities of every converged id, once per call
+                             bias,
+                             ids) {
+  # the small-sample quantities of the converged ids `ids`, once per call
   # after the fit (see .FitVARMxIDSmallID()):
   # `small`: a list of sampling covariance matrices (se = "small"),
   # `bias`: a list of bias matrices of `effects` (bias_correct = TRUE)
   args <- object$args
-  ids <- names(x = object$converged)[object$converged]
   parnames <- .FitVARMxIDParnames(
     object = object
   )
@@ -15,7 +15,9 @@
   res <- .FitVARMxIDApply(
     x = ids,
     fun = function(i) {
-      vcov <- if (ols) {
+      vcov <- if (!isTRUE(x = small)) {
+        NULL
+      } else if (ols) {
         object$output[[i]]$vcov
       } else {
         .FitVARMxIDVCov(
@@ -24,13 +26,29 @@
           parnames = parnames
         )
       }
-      .FitVARMxIDSmallID(
-        model = object$model[[i]],
-        observed = args$observed,
-        center = args$center,
-        vcov = vcov,
-        small = small,
-        bias = bias
+      # an error (a singular matrix) marks this id only
+      tryCatch(
+        expr = .FitVARMxIDSmallID(
+          model = object$model[[i]],
+          observed = args$observed,
+          center = args$center,
+          vcov = vcov,
+          small = small,
+          bias = bias
+        ),
+        error = function(e) {
+          k <- length(x = args$observed)
+          list(
+            small = if (isTRUE(x = small)) {
+              .FitVARMxIDSmallNA(
+                vcov = vcov
+              )
+            },
+            bias = if (isTRUE(x = bias)) {
+              matrix(data = NA_real_, nrow = k, ncol = k)
+            }
+          )
+        }
       )
     },
     ncores = .FitVARMxIDNCores(

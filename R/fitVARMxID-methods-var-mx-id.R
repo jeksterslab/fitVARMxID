@@ -86,11 +86,7 @@ summary.varmxid <- function(object,
   convergence_issues <- NULL
   if (converged_prop < 1) {
     failed <- names(x = convergence[!convergence])
-    convergence_issues <- sub(
-      pattern = "^(CTVAR_ID|DTVAR_ID)",
-      replacement = "",
-      x = failed
-    )
+    convergence_issues <- failed
     diagnostics <- object$diagnostics
     if (!is.null(x = diagnostics)) {
       reason <- diagnostics$reason[
@@ -137,11 +133,7 @@ summary.varmxid <- function(object,
       stringsAsFactors = FALSE
     )
   } else {
-    ids <- sub(
-      pattern = "^(CTVAR_ID|DTVAR_ID)",
-      replacement = "",
-      x = names(x = coefs)
-    )
+    ids <- names(x = coefs)
     out <- data.frame(
       id = rep(x = ids, times = ncol(x = est)),
       block = rep(x = lookup$block, each = nrow(x = est)),
@@ -244,7 +236,7 @@ print.summary.varmxid <- function(x,
 #'   if estimated.
 #' @param all Logical.
 #'   If `all = FALSE` (the default), return the converged ids only.
-#'   If `all = TRUE`, return every id, in the order of the data,
+#'   If `all = TRUE`, return every id, in sorted order,
 #'   with `NA` (the same names and dimensions) for the ids
 #'   that did not converge.
 #' @param ncores Positive integer.
@@ -256,6 +248,8 @@ print.summary.varmxid <- function(x,
 #'   removed in 1.1.0, the error names its replacement.
 #' @return Returns a list of vectors of parameter estimates,
 #'   named by id.
+#'   For a fit with `bias_correct = TRUE`,
+#'   `effects` are the corrected estimates.
 #'
 #' @method coef varmxid
 #' @keywords methods
@@ -377,6 +371,10 @@ coef.varmxid <- function(object,
 #' @inheritParams coef.varmxid
 #' @return Returns a list of sampling variance-covariance matrices,
 #'   or of vectors of standard errors if `sqrt = TRUE`, named by id.
+#'   For a fit with `bias_correct = TRUE`,
+#'   `se = "small"` gives those of the corrected `effects`
+#'   that `coef()` returns,
+#'   and `se = "model"` those of the uncorrected estimates.
 #'
 #' @method vcov varmxid
 #' @keywords methods
@@ -514,7 +512,9 @@ converged <- function(object,
 #'   the estimates (`at_bounds`, `var_at_bound`, `var_near_zero`,
 #'   `psi_eigen_min`, `theta_eigen_min`, `stationary`),
 #'   the fitting (`step`, `criterion`, `boundary`, `seconds`),
-#'   and the outcome (`reason`, `message`, `converged`).
+#'   and the outcome (`reason`, `message`, `converged`);
+#'   with `se = "small"` or `bias_correct = TRUE`, also
+#'   `se_small` and `bias_corrected`: whether these are available.
 #'
 #' @method converged varmxid
 #' @import OpenMx
@@ -544,7 +544,10 @@ converged.varmxid <- function(object,
 #' @author Ivan Jacob Agaloos Pesigan
 #'
 #' @inheritParams vcov.varmxid
-#' @param parm Argument not used.
+#' @param parm Character or integer vector.
+#'   Names (as in `coef()`) or positions of the parameters.
+#'   `NULL` (the default) gives every parameter
+#'   of the blocks selected below.
 #' @param level the confidence level required.
 #' @return Returns list of matrices of confidence intervals, named by id.
 #'
@@ -552,7 +555,7 @@ converged.varmxid <- function(object,
 #' @keywords methods
 #' @export
 confint.varmxid <- function(object,
-                            parm = NULL, # argument not used
+                            parm = NULL,
                             level = 0.95,
                             setpoint = TRUE,
                             intercept = TRUE,
@@ -575,6 +578,26 @@ confint.varmxid <- function(object,
     ncores = ncores,
     ...
   )
+  names_parm <- names(x = coefs[[1]])
+  if (is.null(x = parm)) {
+    parm <- names_parm
+  } else {
+    bad <- if (is.character(x = parm)) {
+      setdiff(x = parm, y = names_parm)
+    } else {
+      setdiff(x = parm, y = seq_along(along.with = names_parm))
+    }
+    if (length(x = bad) > 0) {
+      stop(
+        "`parm` is not in the estimates: ",
+        paste0(bad, collapse = ", "),
+        "."
+      )
+    }
+    if (!is.character(x = parm)) {
+      parm <- names_parm[parm]
+    }
+  }
   ses <- vcov.varmxid(
     object = object,
     setpoint = setpoint,
@@ -591,8 +614,8 @@ confint.varmxid <- function(object,
     x = seq_along(along.with = coefs),
     fun = function(i) {
       .CIWald(
-        est = coefs[[i]],
-        se = ses[[i]],
+        est = coefs[[i]][parm],
+        se = ses[[i]][parm],
         theta = 0,
         alpha = 1 - level,
         z = TRUE,

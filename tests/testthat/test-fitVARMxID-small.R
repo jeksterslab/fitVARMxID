@@ -52,7 +52,9 @@ lapply(
       desc = paste(text, "se = small: HC3 of effects"),
       code = {
         y <- as.matrix(x = data[data$id == 1, observed])
-        se <- stats::vcov(object = small, sqrt = TRUE)[[1]]
+        # without the bias correction, which changes these standard errors
+        plain <- Fit(method = "ols", se = "small")
+        se <- stats::vcov(object = plain, sqrt = TRUE)[[1]]
         # beta[i, j]: equation i, predictor j
         testthat::expect_equal(
           object = unname(obj = se[paste0(

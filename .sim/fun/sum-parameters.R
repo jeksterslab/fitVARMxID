@@ -1,5 +1,6 @@
 # bias, RMSE, coverage, and SE ratio of each parameter, with the flags of the
-# spec, over the replications that converged
+# spec, over the fits that converged; dt-panel: over people too, each
+# against their own population values
 SumParameters <- function(data) {
   ok <- data[is.na(x = data$failure) & !is.na(x = data$est), ]
   groups <- split(
@@ -12,10 +13,15 @@ SumParameters <- function(data) {
     X = groups,
     FUN = function(x) {
       r <- nrow(x = x)
-      population <- x$population[1]
-      bias <- mean(x = x$est) - population
-      sd_est <- stats::sd(x = x$est)
-      covered <- abs(x = x$est - population) <= z * x$se
+      population <- if (length(x = unique(x = x$population)) == 1) {
+        x$population[1]
+      } else {
+        NA_real_
+      }
+      error <- x$est - x$population
+      bias <- mean(x = error)
+      sd_est <- stats::sd(x = error)
+      covered <- abs(x = error) <= z * x$se
       data.frame(
         model = x$model[1],
         method = x$method[1],
@@ -23,12 +29,12 @@ SumParameters <- function(data) {
         population = population,
         reps = r,
         bias = bias,
-        relative_bias = if (population == 0) {
+        relative_bias = if (population %in% 0) {
           abs(x = bias)
         } else {
           bias / population
         },
-        rmse = sqrt(x = mean(x = (x$est - population)^2)),
+        rmse = sqrt(x = mean(x = error^2)),
         coverage = mean(x = covered, na.rm = TRUE),
         no_se = mean(x = is.na(x = x$se)),
         se_ratio = mean(x = x$se, na.rm = TRUE) / sd_est,

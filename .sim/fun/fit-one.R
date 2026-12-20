@@ -1,8 +1,10 @@
-# one FitVARMxID() call on one series; an error is a result, with its message
+# one FitVARMxID() call; an error is a result, with its message
+# id: the id to return (one series), or every id of `data` (a list)
 FitOne <- function(data,
                    condition,
                    args,
-                   seed) {
+                   seed,
+                   id = 1) {
   start <- proc.time()[["elapsed"]]
   out <- tryCatch(
     expr = {
@@ -19,11 +21,7 @@ FitOne <- function(data,
               NULL
             },
             ct = condition$ct,
-            error = if (condition$error) {
-              "diag"
-            } else {
-              "none"
-            },
+            error = condition$error,
             control = fitVARMxID::FitVARMxIDControl(
               seed = seed,
               silent = TRUE,
@@ -33,35 +31,40 @@ FitOne <- function(data,
           args
         )
       )
-      converged <- isTRUE(
-        x = unname(obj = fitVARMxID::converged(object = fit)[1])
-      )
-      est <- stats::coef(object = fit)[[1]]
-      se <- suppressWarnings(
-        expr = sqrt(x = diag(x = stats::vcov(object = fit)[[1]]))
-      )
-      list(
-        est = est,
-        se = se,
-        diagnostics = fit$diagnostics,
-        failure = if (converged) {
-          NA_character_
-        } else {
-          "nonconvergence"
-        },
-        message = NA_character_
+      # once for every id: both go over all the ids of the fit
+      est <- stats::coef(object = fit)
+      vcov <- stats::vcov(object = fit)
+      lapply(
+        X = as.character(x = id),
+        FUN = function(i) {
+          TakeFit(fit = fit, est = est[[i]], vcov = vcov[[i]], id = i)
+        }
       )
     },
     error = function(e) {
-      list(
-        est = NULL,
-        se = NULL,
-        diagnostics = NULL,
-        failure = "error",
-        message = conditionMessage(c = e)
+      rep(
+        x = list(
+          list(
+            est = NULL,
+            se = NULL,
+            diagnostics = NULL,
+            failure = "error",
+            message = conditionMessage(c = e)
+          )
+        ),
+        times = length(x = id)
       )
     }
   )
-  out$seconds <- proc.time()[["elapsed"]] - start
+  seconds <- (proc.time()[["elapsed"]] - start) / length(x = id)
+  out <- lapply(
+    X = seq_along(along.with = id),
+    FUN = function(i) {
+      c(out[[i]], list(id = id[i], seconds = seconds))
+    }
+  )
+  if (length(x = id) == 1) {
+    out <- out[[1]]
+  }
   out
 }

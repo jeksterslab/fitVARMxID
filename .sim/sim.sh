@@ -1,6 +1,6 @@
 #! /bin/bash
 #SBATCH --job-name=fitvar-sim
-#SBATCH --account=open
+#SBATCH --account=quc16_cr_default
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
@@ -9,7 +9,8 @@
 #SBATCH --output=output/slurm/sim-%A-%a.out
 #SBATCH --error=output/slurm/sim-%A-%a.err
 # submit from .sim/ (see README.md)
-#   TIMING=1: array 1-6, one condition each, replications 1 and 2
+#   TIMING=1: array 1-14, one condition each, replications 1 and 2, with
+#   the Kalman filter checks
 
 set -Eeuo pipefail
 
@@ -20,7 +21,8 @@ BINDS=(-B "${HOME}/work:$(readlink -f "${HOME}/work")" -B /scratch/ibp5092)
 R() {
   apptainer exec "${BINDS[@]}" "${SIF}" Rscript "$@"
 }
-COMMIT=$(git -C ../.verify log -1 --format=%h)
+# the commit of the code; set COMMIT for code that is not sent yet
+COMMIT=${COMMIT:-$(git -C ../.verify log -1 --format=%h)}
 
 if [ "${TIMING:-0}" = "1" ]; then
   OUT=output/timing
@@ -39,4 +41,8 @@ export TMPDIR
 trap 'rm -rf "${TMPDIR}"' EXIT
 echo "taskid: ${TASK} repid: ${FROM}-${TO} commit: ${COMMIT}"
 R sim.R "${TASK}" "${FROM}" "${TO}" "${OUT}" "${COMMIT}"
+if [ "${TIMING:-0}" = "1" ]; then
+  mkdir -p output/timing-agreement
+  R agree.R "${TASK}" "${FROM}" "${TO}" "${OUT}" output/timing-agreement
+fi
 echo "done"

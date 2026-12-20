@@ -94,6 +94,13 @@
       }
       out
     }
+    Regular <- function(x) {
+      # fewer residual degrees of freedom than variables,
+      # or a perfect fit, give a singular psi
+      all(is.finite(x = x)) && all(diag(x = x) > 0) &&
+        rcond(x = stats::cov2cor(V = x)) > 1e-12
+    }
+    finished <- TRUE
     coefs <- fixed
     if (all(free_vec)) {
       # least squares, equation by equation (the same regressors)
@@ -102,22 +109,29 @@
     } else {
       # iterated feasible GLS (SUR) with fixed elements
       psi <- diag(x = k)
+      finished <- !any(free_vec)
       for (iter in seq_len(length.out = 500L)) {
+        if (!Regular(x = psi)) {
+          break
+        }
         psi_inv <- solve(a = psi)
         normal <- kronecker(X = psi_inv, Y = xtx)
         normal <- normal[free_vec, free_vec, drop = FALSE]
         rhs <- c(crossprod(x = x, y = Resid(fixed)) %*% psi_inv)[free_vec]
         coefs <- fixed
-        coefs[free] <- solve(a = normal, b = rhs)
+        if (any(free_vec)) {
+          coefs[free] <- solve(a = normal, b = rhs)
+        }
         psi_new <- Psi(Resid(coefs))
         done <- max(abs(x = psi_new - psi)) < 1e-12 * (1 + max(abs(x = psi)))
         psi <- psi_new
         if (done) {
+          finished <- TRUE
           break
         }
       }
     }
-    usable <- all(is.finite(x = psi)) && all(diag(x = psi) > 0)
+    usable <- Regular(x = psi)
   }
   if (usable) {
     psi_inv <- solve(a = psi)
@@ -213,25 +227,14 @@
     cov_full[idx_psi, idx_psi] <- cov_psi
     # robust: influence functions of (vec coefs, vech psi)
     infl <- matrix(data = 0, nrow = n, ncol = n_coef + n_psi)
-    score <- t(
-      vapply(
-        X = seq_len(length.out = n),
-        FUN = function(t) {
-          c(outer(X = x[t, ], Y = c(psi_inv %*% e[t, ])))
-        },
-        FUN.VALUE = numeric(length = n_coef)
-      )
-    )
+    w <- e %*% psi_inv
+    score <- x[, rep(x = seq_len(length.out = p), times = k), drop = FALSE] *
+      w[, rep(x = seq_len(length.out = k), each = p), drop = FALSE]
     infl[, which(x = free_vec)] <- score[, free_vec, drop = FALSE] %*% bread
-    infl[, n_coef + seq_len(length.out = n_psi)] <- t(
-      vapply(
-        X = seq_len(length.out = n),
-        FUN = function(t) {
-          (e[t, lower[, 1L]] * e[t, lower[, 2L]] - psi_est) / n
-        },
-        FUN.VALUE = numeric(length = n_psi)
-      )
-    )
+    infl[, n_coef + seq_len(length.out = n_psi)] <- (
+      e[, lower[, 1L], drop = FALSE] * e[, lower[, 2L], drop = FALSE] -
+        rep(x = psi_est, each = n)
+    ) / n
     cov_robust <- crossprod(x = infl)
     vcov_model <- jac %*% cov_full %*% t(jac)
     vcov_robust <- jac %*% cov_robust %*% t(jac)
@@ -251,7 +254,7 @@
       m2ll = m2ll,
       n = n,
       stable = max(Mod(z = eigen(x = beta, only.values = TRUE)$values)) < 1,
-      converged = all(is.finite(x = est))
+      converged = finished && all(is.finite(x = est))
     )
   }
   out

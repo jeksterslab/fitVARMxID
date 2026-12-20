@@ -1,7 +1,7 @@
 fitVARMxID
 ================
 Ivan Jacob Agaloos Pesigan
-2026-12-19
+2026-12-20
 
 <!-- README.md is generated from .setup/readme/README.Rmd. Please edit that file -->
 
@@ -48,6 +48,36 @@ You can install the development version of `fitVARMxID` from
 if (!require("pak")) install.packages("pak")
 pak::pkg_install("jeksterslab/fitVARMxID")
 ```
+
+## Example
+
+Fit a discrete-time first-order vector autoregressive model to each
+person. The data have one row per person and occasion, in time order.
+
+``` r
+library(fitVARMxID)
+set.seed(42)
+sim <- simStateSpace::SimSSMVARFixed(
+  n = 5,
+  time = 100,
+  mu0 = c(0, 0),
+  sigma0_l = diag(2),
+  alpha = c(0, 0),
+  beta = matrix(data = c(0.5, 0.2, 0, 0.4), nrow = 2),
+  psi_l = diag(2)
+)
+data <- as.data.frame(sim)
+fit <- FitVARMxID(
+  data = data,
+  observed = c("y1", "y2"),
+  id = "id",
+  control = FitVARMxIDControl(seed = 42)
+)
+converged(fit, details = TRUE)
+summary(fit, means = TRUE)
+```
+
+With `ct = TRUE` and `time`, the model is in continuous time.
 
 ## More Information
 

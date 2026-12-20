@@ -63,7 +63,7 @@
   if (is.null(x = iden_name)) {
     iden_name <- paste0(name, "_", "iden")
   }
-  .MxHelperSigmaFromLDLMxMatrix(
+  out <- .MxHelperSigmaFromLDLMxMatrix(
     p = p,
     name = name,
     column_name = column_name,
@@ -83,4 +83,16 @@
     l_rows = row,
     l_cols = row
   )
+  # exactly as given: the algebra of a free matrix adds 1e-8 to D
+  l_mat <- out[[sdiag_name]]$values + diag(x = p)
+  d_vec <- .MxHelperSoftplus(x = c(out[[column_name]]$values))
+  out[[name]] <- OpenMx::mxMatrix(
+    type = "Full",
+    nrow = p,
+    ncol = p,
+    free = FALSE,
+    values = l_mat %*% (d_vec * t(x = l_mat)),
+    name = name
+  )
+  out
 }

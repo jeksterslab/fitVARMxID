@@ -9,9 +9,15 @@ Collect <- function(dir) {
       do.call(
         what = "rbind",
         args = lapply(
-          X = names(x = cell$fits),
-          FUN = function(method) {
-            fit <- cell$fits[[method]]
+          X = seq_along(along.with = cell$fits),
+          FUN = function(j) {
+            method <- names(x = cell$fits)[j]
+            fit <- cell$fits[[j]]
+            id <- if (is.null(x = fit$id)) {
+              1L
+            } else {
+              as.integer(x = fit$id)
+            }
             failed <- is.null(x = fit$est)
             parameter <- if (failed) {
               NA_character_
@@ -28,19 +34,25 @@ Collect <- function(dir) {
             data.frame(
               model = cell$condition$name,
               repid = cell$repid,
+              id = id,
               method = method,
               failure = fit$failure,
               crashed = cell$crashed,
               at_bound = Diagnostic(name = "at_bounds"),
               near_zero = Diagnostic(name = "var_near_zero"),
               seconds = fit$seconds,
+              m2ll = if (failed) {
+                NA_real_
+              } else {
+                fit$diagnostics$minus2ll[1]
+              },
               parameter = parameter,
               population = if (failed) {
                 NA_real_
               } else {
                 unname(
                   obj = Population(
-                    condition = cell$condition,
+                    condition = Person(condition = cell$condition, id = id),
                     parameter = parameter
                   )
                 )

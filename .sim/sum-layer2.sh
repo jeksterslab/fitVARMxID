@@ -1,6 +1,6 @@
 #! /bin/bash
 #SBATCH --job-name=fitvar-sum
-#SBATCH --account=open
+#SBATCH --account=quc16_cr_default
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1

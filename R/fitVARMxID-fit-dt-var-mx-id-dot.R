@@ -85,13 +85,13 @@
   )
   keep <- is.na(x = checks$message)
   if (!all(keep)) {
-    n_all <- length(x = keep)
     # per-id lists of values follow the kept ids
     Keep <- function(x) {
-      if (is.list(x = x) && length(x = x) == n_all) {
-        x <- x[keep]
-      }
-      x
+      .FitVARMxIDPerID(
+        args = list(x_values = x),
+        keep = keep,
+        n = length(x = keep)
+      )$x_values
     }
     data <- data[data[[id]] %in% checks$id[keep], , drop = FALSE]
     mu_values <- Keep(x = mu_values)
@@ -293,7 +293,30 @@
           max_attempts = max_attempts,
           rescue = rescue,
           silent = silent,
-          ncores = ncores
+          ncores = ncores,
+          user_bounds = .FitVARMxIDUserBounds(
+            model = model[built][[1L]],
+            lbound = list(
+              mu = mu_lbound,
+              alpha = alpha_lbound,
+              beta = beta_lbound,
+              nu = nu_lbound,
+              mu0 = mu0_lbound,
+              psi_d = psi_d_lbound,
+              theta_d = theta_d_lbound,
+              sigma0_d = sigma0_d_lbound
+            ),
+            ubound = list(
+              mu = mu_ubound,
+              alpha = alpha_ubound,
+              beta = beta_ubound,
+              nu = nu_ubound,
+              mu0 = mu0_ubound,
+              psi_d = psi_d_ubound,
+              theta_d = theta_d_ubound,
+              sigma0_d = sigma0_d_ubound
+            )
+          )
         )
       }
     }

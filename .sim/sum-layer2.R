@@ -14,16 +14,28 @@ result <- if (length(x = argv) > 2) {
   "results/layer2-summary.Rds"
 }
 data <- Collect(dir = cells)
+old <- "output/layer2-1.1.1"
 out <- list(
   parameters = SumParameters(data = data),
   fits = SumFits(data = data),
+  agreement = if (dir.exists("output/agreement")) {
+    SumAgreement(dir = "output/agreement")
+  },
+  panel = SumPanel(data = data),
+  # the cells of 1.1.1 (2026-12-16), with the same seeds
+  change = if (dir.exists(old)) {
+    SumChange(old = Collect(dir = old), new = data)
+  },
   commit = argv[1],
   date = Sys.Date()
 )
 dir.create(path = dirname(path = result), showWarnings = FALSE)
 saveRDS(object = out, file = result, compress = "xz")
 options(width = 200)
-print(x = out$fits, row.names = FALSE)
+for (part in c("fits", "agreement", "panel", "change")) {
+  cat("\n", part, "\n", sep = "")
+  print(x = out[[part]], row.names = FALSE, digits = 3)
+}
 flagged <- out$parameters[
   with(
     data = out$parameters,

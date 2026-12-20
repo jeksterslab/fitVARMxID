@@ -29,5 +29,18 @@
       call. = FALSE
     )
   }
+  near <- diagnostics$converged & !bound &
+    !is.na(x = diagnostics$var_near_zero)
+  if (any(near)) {
+    warning(
+      paste0(
+        sum(near),
+        " converged ids have a variance estimated near zero: ",
+        "if it is zero, their standard errors are too small; ",
+        "see `converged(fit, details = TRUE)$var_near_zero`."
+      ),
+      call. = FALSE
+    )
+  }
   invisible(x = NULL)
 }

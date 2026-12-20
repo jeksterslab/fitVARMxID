@@ -33,7 +33,10 @@
   }
   Stationary <- function(beta) {
     stationary <- NA
-    if (is.matrix(x = beta) && all(is.finite(x = beta))) {
+    if (
+      is.matrix(x = beta) && length(x = beta) > 0 &&
+        all(is.finite(x = beta))
+    ) {
       eig <- eigen(
         x = beta,
         only.values = TRUE
@@ -128,7 +131,9 @@
       free <- any(startsWith(x = names(x = pars), prefix = paste0(block, "_")))
       if (free) {
         x <- Get(name = block)
-        if (is.matrix(x = x) && all(is.finite(x = x))) {
+        if (
+          is.matrix(x = x) && length(x = x) > 0 && all(is.finite(x = x))
+        ) {
           eig <- eigen(
             x = 0.5 * (x + t(x = x)),
             symmetric = TRUE,
@@ -142,7 +147,7 @@
             if (length(x = small) > 0) {
               paste0(block, "[", small, ",", small, "]")
             },
-            if (min(eig) < 1e-8 && length(x = small) == 0) {
+            if (min(eig) <= 1e-4 && length(x = small) == 0) {
               paste0(block, " (near singular)")
             }
           )

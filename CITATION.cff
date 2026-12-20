@@ -13,7 +13,7 @@ identifiers:
 - type: doi
   value: 10.32614/CRAN.package.fitVARMxID
 abstract: Fit the vector autoregressive model for multiple individuals using the 'OpenMx'
-  package (Hunter, 2017 <https://doi.org/10.1080/10705511.2017.1369354>).
+  package (Hunter, 2018 <https://doi.org/10.1080/10705511.2017.1369354>).
 authors:
 - family-names: Pesigan
   given-names: Ivan Jacob Agaloos

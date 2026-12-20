@@ -69,12 +69,10 @@ lapply(
         )
         testthat::expect_true(
           object = all(
-            obj$values == simStateSpace::ProjectToStability(
-              x = matrix(
-                data = 1,
-                nrow = k,
-                ncol = k
-              )
+            obj$values == matrix(
+              data = 1,
+              nrow = k,
+              ncol = k
             )
           )
         )

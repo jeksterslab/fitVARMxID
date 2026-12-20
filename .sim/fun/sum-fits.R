@@ -1,6 +1,6 @@
 # failures, estimates at a bound, and time of each condition and fit
 SumFits <- function(data) {
-  fits <- data[!duplicated(x = data[, c("model", "method", "repid")]), ]
+  fits <- data[!duplicated(x = data[, c("model", "method", "repid", "id")]), ]
   groups <- split(x = fits, f = list(fits$model, fits$method), drop = TRUE)
   out <- lapply(
     X = groups,

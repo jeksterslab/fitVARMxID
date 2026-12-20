@@ -15,7 +15,7 @@
   i <- as.integer(x = sub(pattern = pattern, replacement = "\\2", x = parnames))
   j <- as.integer(x = sub(pattern = pattern, replacement = "\\3", x = parnames))
   matrix_block <- greek %in% c("beta", "psi", "theta")
-  data.frame(
+  out <- data.frame(
     parameter = parnames,
     block = unname(obj = roles[greek]),
     to = observed[i],
@@ -26,4 +26,8 @@
     ),
     stringsAsFactors = FALSE
   )
+  # the reported blocks, as coef(): not the initial condition
+  out <- out[!is.na(x = out$block), , drop = FALSE]
+  rownames(x = out) <- NULL
+  out
 }

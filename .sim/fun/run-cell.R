@@ -20,13 +20,8 @@ RunCell <- function(taskid,
     saveRDS(object = seed, file = marker)
     condition <- Condition(name = name)
     set.seed(seed = seed)
-    data <- Simulate(condition = condition)
-    fits <- lapply(
-      X = condition$fits,
-      FUN = function(x) {
-        FitOne(data = data, condition = condition, args = x, seed = seed)
-      }
-    )
+    data <- SimulateCell(condition = condition)
+    fits <- FitCell(data = data, condition = condition, seed = seed)
     saveRDS(
       object = list(
         condition = condition,

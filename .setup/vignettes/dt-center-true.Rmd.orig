@@ -332,7 +332,7 @@ fit <- FitVARMxID(
   id = "id",
   center = TRUE,
   control = FitVARMxIDControl(
-    ncores = parallel::detectCores()
+    ncores = 2
   )
 )
 ```
@@ -355,7 +355,7 @@ converged(fit, prop = TRUE)
 summary(
   fit,
   means = TRUE,
-  ncores = parallel::detectCores()
+  ncores = 2
 )
 ```
 

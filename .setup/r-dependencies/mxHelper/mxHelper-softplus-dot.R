@@ -3,7 +3,7 @@
 #' Computes the softplus
 #' \eqn{\log \left( 1 + \exp \left( x \right) \right)}
 #' elementwise, in a form that does not overflow:
-#' \eqn{\left( x + \left| x \right| \right) / 2 +
+#' \eqn{\max \left( x, 0 \right) +
 #' \log \left( 1 + \exp \left( - \left| x \right| \right)
 #' \right)}.
 #' No input checks: see `MxHelperSoftplus()`.
@@ -24,6 +24,5 @@
 #' @keywords mxHelper internal
 #' @noRd
 .MxHelperSoftplus <- function(x) {
-  a <- abs(x = x)
-  (x + a) / 2 + log1p(x = exp(x = -a))
+  pmax(x, 0) + log1p(x = exp(x = -abs(x = x)))
 }

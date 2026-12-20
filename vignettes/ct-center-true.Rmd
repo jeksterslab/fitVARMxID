@@ -1,7 +1,7 @@
 ---
 title: "Continuous-Time Vector Autoregressive Model (center = TRUE)"
 author: "Ivan Jacob Agaloos Pesigan"
-date: "2026-12-19"
+date: "2026-12-20"
 bibliography: "vignettes.bib"
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
 nocite: |
@@ -56,9 +56,8 @@ where
 $\mathrm{d}\boldsymbol{W}$
 is a Wiener process or Brownian motion,
 which represents random fluctuations,
-$\boldsymbol{\eta}_{i, t}$, and
-$\boldsymbol{\eta}_{i, t - 1}$
-are random variables,
+$\boldsymbol{\eta}_{i, t}$
+is a random variable,
 and
 $\boldsymbol{\mu}$,
 $\boldsymbol{\beta}$,
@@ -68,10 +67,7 @@ are model parameters.
 Here,
 $\boldsymbol{\eta}_{i, t}$
 is a vector of latent variables
-at time $t$ and individual $i$, and
-$\boldsymbol{\eta}_{i, t - 1}$
-represents a vector of latent variables
-at time $t - 1$ and individual $i$.
+at time $t$ and individual $i$.
 $\boldsymbol{\mu}$
 denotes a vector of set-points,
 $\boldsymbol{\beta}$
@@ -79,7 +75,7 @@ a matrix of auto
 and cross effect coefficients,
 and
 $\boldsymbol{\Psi}$
-the covariance matrix of the random fluctuations.
+the diffusion matrix, the covariance matrix of the random fluctuations per unit of time.
 
 ## Data Generation
 
@@ -133,10 +129,10 @@ Let the set-point vector $\boldsymbol{\mu}$ be given by
 \right) .
 \end{equation}
 
-Let the drift matrix $\boldsymbol{\Phi}$ be given by
+Let the drift matrix $\boldsymbol{\beta}$ be given by
 
 \begin{equation}
-\boldsymbol{\Phi}
+\boldsymbol{\beta}
 =
 \left(
 \begin{array}{ccc}
@@ -291,7 +287,7 @@ fit <- FitVARMxID(
   time = "time",
   center = TRUE,
   control = FitVARMxIDControl(
-    ncores = parallel::detectCores()
+    ncores = 2
   )
 )
 ```
@@ -317,11 +313,11 @@ converged(fit, prop = TRUE)
 summary(
   fit,
   means = TRUE,
-  ncores = parallel::detectCores()
+  ncores = 2
 )
 #> Call:
 #> FitVARMxID(data = data, observed = c("y1", "y2", "y3"), id = "id", 
-#>     time = "time", ct = TRUE, center = TRUE, control = FitVARMxIDControl(ncores = parallel::detectCores()))
+#>     time = "time", ct = TRUE, center = TRUE, control = FitVARMxIDControl(ncores = 2))
 #> 
 #> Convergence:
 #> 100.0%

@@ -1,8 +1,12 @@
 # one series from simStateSpace, started in the stationary distribution
 Simulate <- function(condition) {
   k <- condition$k
-  # theta is diagonal, so its square root is its Cholesky factor
-  theta_l <- sqrt(x = condition$theta)
+  # a diagonal theta can be zero: its square root is its Cholesky factor
+  theta_l <- if (condition$error == "full") {
+    t(x = chol(x = condition$theta))
+  } else {
+    sqrt(x = condition$theta)
+  }
   psi_l <- t(x = chol(x = condition$psi))
   out <- if (condition$ct) {
     delta_t <- if (condition$irregular) {
@@ -48,5 +52,13 @@ Simulate <- function(condition) {
       type = 0
     )
   }
-  as.data.frame(x = out)
+  out <- as.data.frame(x = out)
+  if (condition$missing > 0) {
+    y <- paste0("y", seq_len(length.out = k))
+    for (j in y) {
+      gone <- stats::runif(n = nrow(x = out)) < condition$missing
+      out[[j]][gone] <- NA
+    }
+  }
+  out
 }

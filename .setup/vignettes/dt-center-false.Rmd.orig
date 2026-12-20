@@ -265,8 +265,6 @@ alpha
 beta
 psi
 psi_l # psi_l <- t(chol(psi))
-# set-point
-mu
 ```
 
 ### Visualizing the Dynamics Without Process Noise (n = 5 with Different Initial Condition)
@@ -328,7 +326,7 @@ fit <- FitVARMxID(
   id = "id",
   center = FALSE,
   control = FitVARMxIDControl(
-    ncores = parallel::detectCores()
+    ncores = 2
   )
 )
 ```
@@ -351,7 +349,7 @@ converged(fit, prop = TRUE)
 summary(
   fit,
   means = TRUE,
-  ncores = parallel::detectCores()
+  ncores = 2
 )
 ```
 

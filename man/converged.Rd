@@ -35,7 +35,9 @@ the fit (\code{status_code}, \code{minus2ll}, \code{max_abs_grad}, \code{hessian
 the estimates (\code{at_bounds}, \code{var_at_bound}, \code{var_near_zero},
 \code{psi_eigen_min}, \code{theta_eigen_min}, \code{stationary}),
 the fitting (\code{step}, \code{criterion}, \code{boundary}, \code{seconds}),
-and the outcome (\code{reason}, \code{message}, \code{converged}).
+and the outcome (\code{reason}, \code{message}, \code{converged});
+with \code{se = "small"} or \code{bias_correct = TRUE}, also
+\code{se_small} and \code{bias_corrected}: whether these are available.
 }
 \description{
 Determines whether each fitted \pkg{OpenMx} model in a \code{varmxid} object

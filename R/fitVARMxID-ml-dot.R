@@ -7,7 +7,8 @@
                           max_attempts,
                           rescue,
                           silent,
-                          ncores) {
+                          ncores,
+                          user_bounds = NULL) {
   # maximum likelihood fit of the models of every id (method = "ml"),
   # with the same output as .FitVARMxIDOLSAll()
   # Softplus diagonal parameters underlying directly
@@ -36,6 +37,9 @@
     # nocov end
   }
 
+  # the rescue passes do not move the bounds the user gave
+  control <- .FitVARMxIDControl()
+  control$relax_exclude <- user_bounds
   # each id's whole pipeline in one worker;
   # an error in one worker marks that id only
   passes <- .FitVARMxIDApply(
@@ -63,7 +67,7 @@
     max_attempts = max_attempts,
     silent = silent,
     allowed_bounds = allowed_bounds,
-    control = .FitVARMxIDControl()
+    control = control
   )
   if (isTRUE(x = rescue)) {
     passes <- .FitVARMxIDRescue(
@@ -72,7 +76,7 @@
       tries = tries_local,
       silent = silent,
       allowed_bounds = allowed_bounds,
-      control = .FitVARMxIDControl(),
+      control = control,
       ncores = ncores
     )
   }

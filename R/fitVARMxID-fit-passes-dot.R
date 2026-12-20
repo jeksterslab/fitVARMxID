@@ -14,6 +14,7 @@
   # start = "data": mxRun() from the data-based starts,
   # a short local mxTryHard(), rescue 1, rescue 2.
   # start = "default": mxTryHard(), rescue 1, rescue 2.
+  # Then one restart if the fit ended in a corner (.FitVARMxIDCorner()).
   # Each pass runs only if the fit still needs rescue;
   # step names the pass that ended the fit,
   # criterion the test that accepted it,
@@ -83,10 +84,11 @@
       ...
     )
   }
-  if (identical(x = start, y = "data")) {
+  run <- function(x) {
+    # mxRun(), then a short local mxTryHard() if needed
     step <- "run"
     fit <- .FitVARMxIDCall(
-      x = model,
+      x = x,
       what = function(x) {
         .MxHelperQuiet(
           expr = OpenMx::mxRun(
@@ -108,6 +110,15 @@
         scale = control$scale_start
       )
     }
+    list(
+      fit = fit,
+      step = step
+    )
+  }
+  if (identical(x = start, y = "data")) {
+    fit <- run(x = model)
+    step <- fit$step
+    fit <- fit$fit
   } else {
     step <- "tryhard"
     fit <- tryhard(
@@ -137,6 +148,25 @@
       x = fit,
       relax_on_last = TRUE
     )
+  }
+  # a fit in a corner of the LDL parameterization runs once more from
+  # outside it; the new fit is kept only if it is better and converged
+  corner <- tryCatch(
+    expr = .FitVARMxIDCorner(
+      fit = fit,
+      observed = fit$expectation$dims
+    ),
+    error = function(e) {
+      NULL
+    }
+  )
+  if (!is.null(x = corner)) {
+    corner <- run(x = corner)$fit
+    better <- isTRUE(x = corner$output$fit < fit$output$fit - 1e-6)
+    if (better && !needs_rescue(corner)) {
+      step <- "restart"
+      fit <- corner
+    }
   }
   converged <- inherits(x = fit, what = "MxModel") && !needs_rescue(fit)
   at_boundary <- !converged && boundary(fit)

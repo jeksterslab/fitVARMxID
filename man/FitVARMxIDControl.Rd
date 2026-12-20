@@ -17,8 +17,9 @@ FitVARMxIDControl(
 \arguments{
 \item{seed}{Random seed for reproducibility.
 Each id sets the seed before each of its fitting passes,
-so the fit of an id does not depend on \code{ncores}
-or on the other ids in \code{data}.
+so the fit of an id does not depend on \code{ncores}.
+It does not depend on the other ids in \code{data} either,
+unless the \code{id} needs the peer starts of \code{rescue}.
 The caller's random number stream is restored on exit.}
 
 \item{tries_explore}{Integer.

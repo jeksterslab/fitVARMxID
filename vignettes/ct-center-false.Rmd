@@ -1,7 +1,7 @@
 ---
 title: "Continuous-Time Vector Autoregressive Model (center = FALSE)"
 author: "Ivan Jacob Agaloos Pesigan"
-date: "2026-12-19"
+date: "2026-12-20"
 bibliography: "vignettes.bib"
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
 nocite: |
@@ -56,9 +56,8 @@ where
 $\mathrm{d}\boldsymbol{W}$
 is a Wiener process or Brownian motion,
 which represents random fluctuations,
-$\boldsymbol{\eta}_{i, t}$, and
-$\boldsymbol{\eta}_{i, t - 1}$
-are random variables,
+$\boldsymbol{\eta}_{i, t}$
+is a random variable,
 and
 $\boldsymbol{\alpha}$,
 $\boldsymbol{\beta}$,
@@ -68,10 +67,7 @@ are model parameters.
 Here,
 $\boldsymbol{\eta}_{i, t}$
 is a vector of latent variables
-at time $t$ and individual $i$, and
-$\boldsymbol{\eta}_{i, t - 1}$
-represents a vector of latent variables
-at time $t - 1$ and individual $i$.
+at time $t$ and individual $i$.
 $\boldsymbol{\alpha}$
 denotes a vector of intercepts,
 $\boldsymbol{\beta}$
@@ -79,7 +75,7 @@ a matrix of auto
 and cross effect coefficients,
 and
 $\boldsymbol{\Psi}$
-the covariance matrix of the random fluctuations.
+the diffusion matrix, the covariance matrix of the random fluctuations per unit of time.
 
 ## Data Generation
 
@@ -133,10 +129,10 @@ Let the constant vector $\boldsymbol{\alpha}$ be given by
 \right) .
 \end{equation}
 
-Let the drift matrix $\boldsymbol{\Phi}$ be given by
+Let the drift matrix $\boldsymbol{\beta}$ be given by
 
 \begin{equation}
-\boldsymbol{\Phi}
+\boldsymbol{\beta}
 =
 \left(
 \begin{array}{ccc}
@@ -198,9 +194,6 @@ psi_l # psi_l <- t(chol(psi))
 #> [1,] 0.3162278 0.0000000 0.0000000
 #> [2,] 0.0000000 0.3162278 0.0000000
 #> [3,] 0.0000000 0.0000000 0.3162278
-# set-point
-mu
-#> [1] 2.564817 5.704328 4.749642
 nu
 #> [1] 0 0 0
 lambda
@@ -291,7 +284,7 @@ fit <- FitVARMxID(
   time = "time",
   center = FALSE,
   control = FitVARMxIDControl(
-    ncores = parallel::detectCores()
+    ncores = 2
   )
 )
 ```
@@ -317,11 +310,11 @@ converged(fit, prop = TRUE)
 summary(
   fit,
   means = TRUE,
-  ncores = parallel::detectCores()
+  ncores = 2
 )
 #> Call:
 #> FitVARMxID(data = data, observed = c("y1", "y2", "y3"), id = "id", 
-#>     time = "time", ct = TRUE, center = FALSE, control = FitVARMxIDControl(ncores = parallel::detectCores()))
+#>     time = "time", ct = TRUE, center = FALSE, control = FitVARMxIDControl(ncores = 2))
 #> 
 #> Convergence:
 #> 100.0%

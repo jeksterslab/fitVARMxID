@@ -121,39 +121,29 @@ lapply(
       desc = paste(text, "sigma0"),
       code = {
         testthat::skip_on_cran()
+        # a fixed matrix, exactly L D t(L)
         obj <- sigma0$sigma0
-        testthat::expect_true(
-          object = class(
-            x = obj
-          ) == "MxAlgebra"
+        l_mat <- diag(x = k) + sigma0$sigma0_l$values
+        testthat::expect_s4_class(
+          object = obj,
+          class = "FullMatrix"
         )
         testthat::expect_true(
           object = obj$name == "sigma0"
         )
-        testthat::expect_true(
-          object = is.null(
-            x = obj$values
-          )
+        testthat::expect_false(
+          object = any(obj$free)
         )
-        testthat::expect_true(
-          object = is.null(
-            x = obj$labels
-          )
-        )
-        testthat::expect_true(
-          object = is.null(
-            x = obj$free
-          )
-        )
-        testthat::expect_true(
-          object = is.null(
-            x = obj$lbound
-          )
-        )
-        testthat::expect_true(
-          object = is.null(
-            x = obj$ubound
-          )
+        testthat::expect_equal(
+          object = unname(
+            obj = obj$values
+          ),
+          expected = unname(
+            obj = l_mat %*% diag(
+              x = rep(x = log(x = 1 + exp(x = 1)), times = k)
+            ) %*% t(x = l_mat)
+          ),
+          tolerance = 1e-14
         )
       }
     )

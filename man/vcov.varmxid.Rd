@@ -61,7 +61,7 @@ If \code{sqrt = TRUE}, return the standard errors
 
 \item{all}{Logical.
 If \code{all = FALSE} (the default), return the converged ids only.
-If \code{all = TRUE}, return every id, in the order of the data,
+If \code{all = TRUE}, return every id, in sorted order,
 with \code{NA} (the same names and dimensions) for the ids
 that did not converge.}
 
@@ -77,6 +77,10 @@ removed in 1.1.0, the error names its replacement.}
 \value{
 Returns a list of sampling variance-covariance matrices,
 or of vectors of standard errors if \code{sqrt = TRUE}, named by id.
+For a fit with \code{bias_correct = TRUE},
+\code{se = "small"} gives those of the corrected \code{effects}
+that \code{coef()} returns,
+and \code{se = "model"} those of the uncorrected estimates.
 }
 \description{
 Sampling Covariance Matrix of the Parameter Estimates

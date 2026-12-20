@@ -8,7 +8,8 @@
 #' (`g` the gradient, `H` the Hessian of the fit, positive definite):
 #' half of it is what a Newton step would still gain in the fit value,
 #' so the test does not depend on the scale of the parameters.
-#' Missing output counts as a bad fit.
+#' Missing output counts as a bad fit, and so does a gradient with
+#' an element that is missing or not finite.
 #' No input checks: see `MxHelperIsGoodFit()`.
 #'
 #' @author Ivan Jacob Agaloos Pesigan
@@ -86,7 +87,12 @@
     )
     has_grad <- is.numeric(x = grad_raw) && length(x = grad_raw) > 0
     if (has_grad) {
-      max_grad <- suppressWarnings(expr = max(abs(x = grad_raw), na.rm = TRUE))
+      # NA when an element is missing: that parameter was not tested
+      max_grad <- if (all(is.finite(x = grad_raw))) {
+        max(abs(x = grad_raw))
+      } else {
+        NA_real_
+      }
     } else {
       # Avoid summary unless needed
       max_grad <- tryCatch(

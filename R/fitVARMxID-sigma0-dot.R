@@ -39,30 +39,13 @@
     }
   } else {
     run <- TRUE
-    if (is.null(x = sigma0_d_lbound)) {
-      sigma0_d_lbound <- -30
-    } else {
-      if (
-        any(sigma0_d_lbound <= -700)
-      ) {
-        stop(
-          paste0(
-            "`sigma0_d_ubound` <= -700."
-          )
-        )
-      }
-    }
-    if (is.null(x = sigma0_d_ubound)) {
-      sigma0_d_ubound <- 650
-    } else {
-      if (
-        any(sigma0_d_ubound >= 700)
-      ) {
-        stop(
-          "`sigma0_d_ubound` >= 700."
-        )
-      }
-    }
+    bounds <- .FitVARMxIDVarBounds(
+      lbound = sigma0_d_lbound,
+      ubound = sigma0_d_ubound,
+      name = "sigma0"
+    )
+    sigma0_d_lbound <- bounds$lbound
+    sigma0_d_ubound <- bounds$ubound
   }
   if (isTRUE(x = run)) {
     sigma0 <- .FitVARMxIDCov(
