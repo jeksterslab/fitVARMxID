@@ -60,12 +60,16 @@ coef(
 
   Logical. If `all = FALSE` (the default), return the converged ids
   only. If `all = TRUE`, return every id, in sorted order, with `NA`
-  (the same names and dimensions) for the ids that did not converge.
+  (the same names and dimensions) for the ids that did not converge
+  (also when no id converged, which is an error with `all = FALSE`).
 
 - ncores:
 
   Positive integer. Number of cores to use, capped as in
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md).
+  Used only for the model-based standard errors of a fit with
+  `stable = TRUE`, which are computed numerically; everything else takes
+  less time than starting the cores.
 
 - ...:
 

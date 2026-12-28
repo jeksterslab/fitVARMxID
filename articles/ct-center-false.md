@@ -2,23 +2,26 @@
 
 ## Model
 
-The measurement model is given by \begin{equation} \mathbf{y}\_{i, t} =
-\boldsymbol{\eta}\_{i, t} \end{equation} where \mathbf{y}\_{i, t}, and
+The measurement model is given by \mathbf{y}\_{i, t} =
+\boldsymbol{\eta}\_{i, t} where \mathbf{y}\_{i, t}, and
 \boldsymbol{\eta}\_{i, t} are random variables.
 
-The dynamic structure is given by \begin{equation} \mathrm{d}
-\boldsymbol{\eta}\_{i, t} = \left( \boldsymbol{\alpha} +
-\boldsymbol{\beta} \boldsymbol{\eta}\_{i, t} \right) \mathrm{d} t +
-\boldsymbol{\Psi}^{\frac{1}{2}} \mathrm{d} \mathbf{W}\_{i, t}
-\end{equation} where \mathrm{d}\boldsymbol{W} is a Wiener process or
-Brownian motion, which represents random fluctuations,
-\boldsymbol{\eta}\_{i, t} is a random variable, and \boldsymbol{\alpha},
-\boldsymbol{\beta}, and \boldsymbol{\Psi} are model parameters. Here,
-\boldsymbol{\eta}\_{i, t} is a vector of latent variables at time t and
-individual i. \boldsymbol{\alpha} denotes a vector of intercepts,
-\boldsymbol{\beta} a matrix of auto and cross effect coefficients, and
-\boldsymbol{\Psi} the diffusion matrix, the covariance matrix of the
-random fluctuations per unit of time.
+The dynamic structure is given by \mathrm{d} \boldsymbol{\eta}\_{i, t} =
+\left( \boldsymbol{\alpha} + \boldsymbol{\beta} \boldsymbol{\eta}\_{i,
+t} \right) \mathrm{d} t + \boldsymbol{\Psi}^{\frac{1}{2}} \mathrm{d}
+\mathbf{W}\_{i, t} where \mathbf{W}\_{i, t} is a Wiener process or
+Brownian motion and \mathrm{d}\mathbf{W}\_{i, t} is its increment, which
+represents random fluctuations, \boldsymbol{\eta}\_{i, t} is a random
+variable, and \boldsymbol{\alpha}, \boldsymbol{\beta}, and
+\boldsymbol{\Psi} are model parameters. Here, \boldsymbol{\eta}\_{i, t}
+is a vector of latent variables at time t and individual i.
+\boldsymbol{\alpha} denotes a vector of intercepts, \boldsymbol{\beta} a
+matrix of auto and cross effect coefficients, and \boldsymbol{\Psi} the
+diffusion matrix, the covariance matrix of the random fluctuations per
+unit of time. The estimates are in the units of the data and of `time`,
+and the fit does not depend on these units: each `id` is fitted in
+internal units (see `scale` in
+[`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)).
 
 ## Data Generation
 
@@ -29,35 +32,33 @@ individuals.
 
 Let the initial condition \boldsymbol{\eta}\_{0} be given by
 
-\begin{equation} \boldsymbol{\eta}\_{0} \sim \mathcal{N} \left(
+\boldsymbol{\eta}\_{0} \sim \mathcal{N} \left(
 \boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0},
-\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} \right) \end{equation}
+\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} \right)
 
-\begin{equation} \boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0} = \left(
-\begin{array}{c} 2.5648173 \\\\ 5.7043283 \\\\ 4.7496423 \\\\
-\end{array} \right) \end{equation}
+\boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0} = \left( \begin{array}{c}
+2.5648173 \\\\ 5.7043283 \\\\ 4.7496423 \\\\ \end{array} \right)
 
-\begin{equation} \boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} =
-\left( \begin{array}{ccc} 0.1401837 & 0.1245498 & 0.0264402 \\\\
-0.1245498 & 0.2858063 & 0.1435024 \\\\ 0.0264402 & 0.1435024 & 0.2059558
-\\\\ \end{array} \right) . \end{equation}
+\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} = \left(
+\begin{array}{ccc} 0.1401837 & 0.1245498 & 0.0264402 \\\\ 0.1245498 &
+0.2858063 & 0.1435024 \\\\ 0.0264402 & 0.1435024 & 0.2059558 \\\\
+\end{array} \right) .
 
 Let the constant vector \boldsymbol{\alpha} be given by
 
-\begin{equation} \boldsymbol{\alpha} = \left( \begin{array}{c} 0.914806
-\\\\ 0.9370754 \\\\ 0.2861395 \\\\ \end{array} \right) . \end{equation}
+\boldsymbol{\alpha} = \left( \begin{array}{c} 0.914806 \\\\ 0.9370754
+\\\\ 0.2861395 \\\\ \end{array} \right) .
 
 Let the drift matrix \boldsymbol{\beta} be given by
 
-\begin{equation} \boldsymbol{\beta} = \left( \begin{array}{ccc}
--0.3566749 & 0 & 0 \\\\ 0.7707534 & -0.5108256 & 0 \\\\ -0.4499449 &
-0.7292862 & -0.6931472 \\\\ \end{array} \right) . \end{equation}
+\boldsymbol{\beta} = \left( \begin{array}{ccc} -0.3566749 & 0 & 0 \\\\
+0.7707534 & -0.5108256 & 0 \\\\ -0.4499449 & 0.7292862 & -0.6931472 \\\\
+\end{array} \right) .
 
 Let the dynamic process noise \boldsymbol{\Psi} be given by
 
-\begin{equation} \boldsymbol{\Psi} = \left( \begin{array}{ccc} 0.1 & 0 &
-0 \\\\ 0 & 0.1 & 0 \\\\ 0 & 0 & 0.1 \\\\ \end{array} \right) .
-\end{equation}
+\boldsymbol{\Psi} = \left( \begin{array}{ccc} 0.1 & 0 & 0 \\\\ 0 & 0.1 &
+0 \\\\ 0 & 0 & 0.1 \\\\ \end{array} \right) .
 
 ### R Function Arguments
 

@@ -35,14 +35,16 @@ Refit(object, id = NULL, start = NULL, control = FitVARMxIDControl())
 
   Fitting options from
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md),
-  for example more tries or another `seed`.
+  for example more tries or another `seed`. Each `id` keeps the units it
+  was fitted in: `scale` in `control` is not used.
 
 ## Value
 
 `object` with the new fits of `id` in `model`, `output`, `converged`,
-`fitting`, and `diagnostics`. A refit replaces the old fit whether or
-not it converges. The rescue from the estimates of other ids (`rescue`
-in
+`fitting`, and `diagnostics` (and, for a fit with `se = "small"` or
+`bias_correct = TRUE`, in `small` and `bias`). A refit replaces the old
+fit whether or not it converges. The rescue from the estimates of other
+ids (`rescue` in
 [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md))
 uses the refitted ids only.
 

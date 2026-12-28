@@ -15,7 +15,7 @@ FitVARMxID(
   center = TRUE,
   noise = c("full", "diag"),
   error = c("none", "diag", "full"),
-  initial = c("stationary", "diffuse", "values", "free"),
+  initial = c("stationary", "diffuse", "values"),
   free = list(),
   values = list(),
   lbound = list(),
@@ -90,11 +90,16 @@ FitVARMxID(
   \\(\boldsymbol{\mu}\_{0}\\), and `init_cov`,
   \\(\boldsymbol{\Sigma}\_{0}\\)). `"stationary"` (the default): the
   mean and the covariance matrix implied by the stationary process.
-  `"diffuse"`: a zero mean and an identity covariance matrix, not
+  `"diffuse"`: a zero mean and a diagonal covariance matrix with 1000
+  times the variance of each observed variable within the `id`: wide
+  enough not to inform the fit, in any units of the data, and not
   implied by the process (estimates outside the stationary region are
   then possible). `"values"`: fixed at `values$init_mean` (zero if
-  `NULL`) and `values$init_cov`. `"free"`: estimated (weakly identified
-  with a single series; starting values from `values`).
+  `NULL`) and `values$init_cov`. The initial condition is an assumption,
+  not an estimate: an `id` has one series, hence one first observation,
+  which does not identify an initial mean and covariance matrix. They
+  cannot be estimated (`initial = "free"` of earlier versions is an
+  error), and `init_mean` and `init_cov` are blocks of `values` only.
 
 - free:
 
@@ -104,47 +109,63 @@ FitVARMxID(
   `effects` (\\(\boldsymbol{\beta}\\): the autoregressive and
   cross-lagged effects in DT, the drift matrix in CT), `noise`
   (\\(\boldsymbol{\Psi}\\)), `obs_intercept` (\\(\boldsymbol{\nu}\\)),
-  `error` (\\(\boldsymbol{\Theta}\\)), `init_mean`
-  (\\(\boldsymbol{\mu}\_{0}\\)), and `init_cov`
-  (\\(\boldsymbol{\Sigma}\_{0}\\)); see the notation table in Details.
+  and `error` (\\(\boldsymbol{\Theta}\\)); see the notation table in
+  Details. The initial condition (`init_mean`,
+  \\(\boldsymbol{\mu}\_{0}\\), and `init_cov`,
+  \\(\boldsymbol{\Sigma}\_{0}\\)) is never estimated: see `initial`.
   Each element is `TRUE` or `FALSE` for the whole block, or a logical
   vector or matrix of the block's shape. `FALSE` fixes the block (or the
   element) at `values`. A block left out keeps its default: `setpoint`,
   `intercept`, `effects`, and `noise` are estimated, `obs_intercept` is
-  fixed at zero, and `error`, `init_mean`, and `init_cov` follow `error`
-  and `initial`. For the covariance blocks (`noise`, `error`,
-  `init_cov`), `free` is a symmetric logical matrix: the diagonal frees
-  the variances and the lower triangle the elements of the LDL factor.
-  All free, diagonal, and all fixed are exact. A fixed off-diagonal
-  element fixes the element of the LDL factor (at its value in
-  `values`), not the covariance, unless the earlier variables are
-  uncorrelated.
+  fixed at zero, and `error` follows the argument `error`. For the
+  covariance blocks (`noise`, `error`), `free` is a symmetric logical
+  matrix: the diagonal frees the variances and the lower triangle the
+  elements of the LDL factor. All free, diagonal, and all fixed are
+  exact. A fixed off-diagonal element fixes the element of the LDL
+  factor (at its value in `values`), not the covariance, unless the
+  earlier variables are uncorrelated.
 
 - values:
 
   Named list by block. Starting values of the free elements and values
   of the fixed elements. Mean blocks are vectors and `effects` is a
-  matrix. Covariance blocks are covariance matrices (symmetric and
-  positive definite). Each element can also be a list with one value per
-  `id`, in the order of the sorted ids. Fixed elements are used exactly
-  as given. Fixed `effects` that are not stable are an error with
-  `initial = "stationary"` (the default) or `stable = TRUE`; free
-  starting values are moved to a stable matrix. A block left out starts
-  from the data (`start = "data"`) or from the defaults: zero for the
-  mean blocks, a diagonal `effects` matrix with 0.001 (DT) or -0.1 (CT),
-  and identity covariance matrices (an `effects` block fixed as a whole
-  without a value is zero; to fix single elements, give their values
-  here).
+  matrix. With `initial = "values"`, `init_mean` and `init_cov` are the
+  fixed initial mean and covariance matrix. Covariance blocks are
+  covariance matrices (symmetric and positive definite). Each element
+  can also be a list with one value per `id`, in the order of the sorted
+  ids. Fixed elements are used exactly as given. Fixed `effects` that
+  are not stable are an error with `initial = "stationary"` (the
+  default) or `stable = TRUE`; free starting values are moved to a
+  stable matrix. A block left out starts from the data
+  (`start = "data"`) or from the defaults: zero for the mean blocks, a
+  diagonal `effects` matrix with 0.001 (DT) or -0.1 (CT), and identity
+  covariance matrices (an `effects` block fixed as a whole without a
+  value is zero; to fix single elements, give their values here: an
+  element of the diagonal of `effects` fixed without a value is an
+  error). With `noise = "diag"` or `error = "diag"`, covariances in a
+  block with fixed variances are an error, and those in starting values
+  are ignored.
 
 - lbound, ubound:
 
-  Named lists by block. Lower and upper bounds of the free elements. For
-  `effects`, the defaults are `-2.5` and `2.5` in DT; in CT, no lower
-  bound and an upper bound of `-1e-10` on the diagonal. For the
-  covariance blocks, the bounds apply to the variances only (a vector,
-  or a matrix with `NA` off the diagonal); they must be positive. They
-  are exact for a diagonal block. For a symmetric block they apply to
-  the diagonal of \\(\boldsymbol{D}\\) in \\(\boldsymbol{L}
+  Named lists by block. Lower and upper bounds of the free elements.
+  Bounds given here are in the units of the data. For `effects`, the
+  defaults are `-2.5` and `2.5` in DT; in CT, no lower bound and an
+  upper bound of `-1e-10` on the diagonal. These defaults apply in the
+  units the `id` is fitted in (see the section Units): by default, to
+  the effects between variables in standard deviation units (in CT, per
+  median time interval). For the covariance blocks, the bounds apply to
+  the variances only (a vector, or a matrix with `NA` off the diagonal).
+  The default upper bound of a variance is about 100 times the variance
+  of its variable within the `id` (the standard deviation is rounded to
+  a power of 2; for `noise` in CT, per median time interval), with
+  `scale = TRUE` and with `scale = FALSE`. A bound of a variance must be
+  greater than `1e-8` in the units the `id` is fitted in, since a free
+  variance is always above it: with `scale = TRUE`, a lower bound at or
+  below it is dropped, and an upper bound must be between `1e-8` and
+  `700` there (the message gives the limit in the units of the data).
+  They are exact for a diagonal block. For a symmetric block they apply
+  to the diagonal of \\(\boldsymbol{D}\\) in \\(\boldsymbol{L}
   \boldsymbol{D} \boldsymbol{L}^{\prime}\\), the variance of each
   variable given the variables before it, not to the variance itself:
   with \\(\boldsymbol{D}\\) an identity matrix and \\(L\_{2, 1} = 1\\),
@@ -155,11 +176,11 @@ FitVARMxID(
 
 - equal:
 
-  Named list by block. `equal$noise = TRUE` (or `error`, `init_cov`)
-  constrains the free variances of the block to be equal, estimated as a
-  single shared parameter. In a symmetric block, the elements of
-  \\(\boldsymbol{D}\\) are equal (see `lbound`), not the variances; use
-  a diagonal block for equal variances.
+  Named list by block. `equal$noise = TRUE` (or `error`) constrains the
+  free variances of the block to be equal, estimated as a single shared
+  parameter. In a symmetric block, the elements of \\(\boldsymbol{D}\\)
+  are equal (see `lbound`), not the variances; use a diagonal block for
+  equal variances.
 
 - stable:
 
@@ -259,9 +280,11 @@ FitVARMxID(
   `intercept`/`setpoint` and `effects` blocks from the least squares
   regression of \\(\boldsymbol{y}\_{t}\\) on \\(\boldsymbol{y}\_{t -
   1}\\) (the delta method for the `setpoint`); the other blocks use
-  `"model"`. For an `id` with fewer than \\(k + 2\\) pairs of complete
-  rows, or with a pair that alone determines an estimate (leverage 1),
-  these standard errors are `NA`, with one warning per call
+  `"model"`, and the covariances between these estimates and those of
+  `noise`, close to zero in the model-based matrix, are set to zero. For
+  an `id` with fewer than \\(k + 2\\) pairs of complete rows, or with a
+  pair that alone determines an estimate (leverage 1), these standard
+  errors are `NA`, with one warning per call
   (`converged(fit, details = TRUE)$se_small`). In a simulation (2026;
   \\(k\\) = 2 and 3, \\(T\\) from 20 to 150), the model-based standard
   errors of `effects` were too small for short series (about .81 to .88
@@ -282,15 +305,21 @@ FitVARMxID(
   `effects` are those of the corrected estimate, slightly larger (for
   one variable, by \\(3 / T\\)): in a simulation (2026; \\(k\\) = 2 and
   3, \\(T\\) from 20 to 150), they brought the Wald coverage closer to
-  .95. With `se = "model"`, they are those of the uncorrected estimate.
-  Default: `FALSE`.
+  .95. This derivative holds `noise` fixed at its estimate: an
+  approximation for more than one variable, since the correction also
+  depends on `noise`, which is estimated from the same data (for one
+  variable, `noise` cancels). With `method = "ml"`, the correction is
+  that of the least squares estimate, applied to the maximum likelihood
+  estimate. The coverage above includes these approximations. With
+  `se = "model"`, they are those of the uncorrected estimate. Default:
+  `FALSE`.
 
 - control:
 
   List. Fitting options from
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
   (`seed`, `tries_explore`, `tries_local`, `max_attempts`, `rescue`,
-  `silent`, `ncores`).
+  `silent`, `ncores`, `scale`).
 
 - ...:
 
@@ -324,8 +353,11 @@ elements:
   A list of fitted OpenMx models (`method = "ml"`), or a list per `id`
   with the estimates (`coef`), the sampling covariance matrices (`vcov`,
   `vcov_robust`), the conditional -2 log-likelihood (`m2ll`), the number
-  of pairs of complete rows (`n`), and whether `effects` is stable
-  (`stable`) (`method = "ols"`).
+  of pairs of complete rows (`n`), whether `effects` is stable
+  (`stable`), whether the `id` converged (`converged`), and the time in
+  seconds (`seconds`) (`method = "ols"`). With `method = "ml"`, the
+  OpenMx models are in internal units (see the section Units): use the
+  methods.
 
 - converged:
 
@@ -334,6 +366,20 @@ elements:
 - se:
 
   The `se` of the fit, the default of the methods.
+
+- bias_correct:
+
+  The `bias_correct` of the fit.
+
+- small:
+
+  With `se = "small"`, the list of small-sample sampling covariance
+  matrices of the converged ids.
+
+- bias:
+
+  With `bias_correct = TRUE`, the list of bias matrices of `effects` of
+  the converged ids.
 
 - fitting:
 
@@ -357,6 +403,13 @@ elements:
   with `details = TRUE`): the data, the fit, the estimates, and, for an
   `id` that did not converge, the `reason` (`"data"`, `"error"`,
   `"status"`, `"hessian"`, `"bounds"`, or `"gradient"`) and a `message`.
+
+- scale:
+
+  The units each `id` was fitted in (see the section Units): `observed`,
+  a matrix with one row per `id` and one column per observed variable,
+  and `time`, one value per `id`. All are 1 with `scale = FALSE` and
+  `method = "ols"`.
 
 ## Details
 
@@ -420,8 +473,9 @@ structure is given by \$\$ \mathrm{d} \boldsymbol{\eta}\_{i, t} = \left(
 \boldsymbol{\alpha}\_{i} + \boldsymbol{\beta}\_{i}
 \boldsymbol{\eta}\_{i, t} \right) \mathrm{d} t +
 \boldsymbol{\Psi}\_{i}^{\frac{1}{2}} \mathrm{d} \boldsymbol{W}\_{i, t}
-\$\$ note that \\(\mathrm{d}\boldsymbol{W}\\) is a Wiener process or
-Brownian motion, which represents random fluctuations.
+\$\$ where \\(\boldsymbol{W}\\) is a Wiener process (Brownian motion)
+and \\(\mathrm{d}\boldsymbol{W}\\) its increment, which represents
+random fluctuations.
 
 If `center = TRUE`, the dynamic structure is parameterized as follows
 \$\$ \mathrm{d} \boldsymbol{\eta}\_{i, t} = \boldsymbol{\beta}\_{i}
@@ -474,19 +528,33 @@ variance estimated near zero (`var_near_zero`).
 `var_near_zero` in
 [`converged()`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)
 with `details = TRUE` names the variances of `noise` and `error`
-estimated at or below `1e-4`, in the units of the data, and a matrix
-whose smallest eigenvalue is at or below `1e-4`
-(`"theta (near singular)"`: correlations of about -1 or 1). If such a
-variance, or eigenvalue, is in fact zero, the standard errors of that
-`id`, also those of `effects` and of the other variances, are too small,
-since they treat the variance as known: in a simulation (2026), the
-coverage of the 95 percent Wald intervals was .33 to .61 for these ids
-and .94 to .97 for the others; with a near singular `error`, .51 to .97.
-A fit with a variance near zero that has free covariances runs once more
-from a positive variance (`step = "restart"`), since the optimizer can
-stop there when a better solution exists; the better fit is kept. Such
-an `id` still counts as converged. If the variables have a small scale
-(variances near `1e-4`), rescale them first.
+estimated at or below `1e-4` times the variance of their variable in the
+data (the flag does not depend on the units), and a matrix whose
+correlation matrix has a smallest eigenvalue at or below `1e-4`
+(`"theta (near singular)"`: correlations of about -1 or 1).
+`psi_eigen_min` and `theta_eigen_min` are the smallest eigenvalues of
+the covariance matrices, in the units of the data. If such a variance,
+or eigenvalue, is in fact zero, the standard errors of that `id`, also
+those of `effects` and of the other variances, are too small, since they
+treat the variance as known: in a simulation (2026), the coverage of the
+95 percent Wald intervals was .33 to .61 for these ids and .94 to .97
+for the others; with a near singular `error`, .51 to .97. A fit with a
+variance near zero that has free covariances runs once more from a
+positive variance (`step = "restart"`), since the optimizer can stop
+there when a better solution exists; the better fit is kept. The same
+holds for any free variance that stops near zero while the likelihood
+still improves as the variance grows: there the gradient of its
+parameter is close to zero, so the optimizer does not move it (for
+example, from a starting value of the `error` variance near zero). Such
+an `id` still counts as converged. The restart looks for a variance at
+or below `1e-4` in the units of the data: if the variables have a small
+scale (variances near `1e-4`), rescale them first.
+
+The standard errors come from a numerical Hessian. Its step is chosen
+for each `id`, and the means (`center = TRUE`) have a step of their own.
+Those of `effects` can still be 1 to 3 percent off with `ct = TRUE` and
+extremely dense sampling (in a check, a few of the series with 640
+observations per unit of time), less often with `center = TRUE`.
 
 By default, the methods return the converged ids only (`all = TRUE`
 returns every `id`, with `NA` for the others). Dropping the ids that did
@@ -498,12 +566,56 @@ with `details = TRUE`), and try
 [`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
 with more tries or another `seed` before dropping an `id`.
 
+## Units
+
+By default, each `id` is fitted in internal units: its observed
+variables are divided by their standard deviation within the `id` and,
+with `ct = TRUE`, its `time` by its median time interval (both rounded
+to a power of 2). The model is the same model: only the optimizer works
+with parameters near 1, so that the fit does not depend on the units of
+the data or of time (minutes or hours, a 0 to 100 scale or a 1 to 7
+scale).
+
+In the units of the data: everything given to the function (`values`,
+`lbound`, `ubound`) and everything the methods return
+([`coef()`](https://rdrr.io/r/stats/coef.html),
+[`vcov()`](https://rdrr.io/r/stats/vcov.html),
+[`confint()`](https://rdrr.io/r/stats/confint.html),
+[`summary()`](https://rdrr.io/r/base/summary.html),
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html), and `-2LL`).
+In internal units: the OpenMx objects in `model` and `output`; `scale`
+in the fit holds the units of each `id`. The default bounds apply in the
+units the `id` is fitted in (see `lbound` and `ubound`).
+
+`scale = FALSE` in
+[`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
+fits each `id` in the units of the data, for example to read the OpenMx
+models in these units.
+
+Location is not rescaled: the data are not shifted. With
+`center = FALSE` and means far from zero relative to the standard
+deviations, use `center = TRUE` (in a check, a mean of 1000 standard
+deviations did not converge with `center = FALSE`).
+
+On scale equivariance in structural equation models, see Yuan et al.
+(2024); on optimizers that report convergence at different solutions
+when a variable is rescaled, Philipps et al. (2021); on the time scale
+in continuous-time models, Driver et al. (2017). The article "Units of
+the Data and of Time" on the package website
+(<https://jeksterslab.github.io/fitVARMxID/articles/units.html>) gives
+the conversions, an example, and a simulation.
+
 ## References
 
 Ansley, C. F., & Kohn, R. (1986). A note on reparameterizing a vector
 autoregressive moving average model to enforce stationarity. *Journal of
 Statistical Computation and Simulation*, *24*(2), 99-106.
 [doi:10.1080/00949658608810893](https://doi.org/10.1080/00949658608810893)
+
+Driver, C. C., Oud, J. H. L., & Voelkle, M. C. (2017). Continuous time
+structural equation modeling with R package ctsem. *Journal of
+Statistical Software*, *77*(5), 1-35.
+[doi:10.18637/jss.v077.i05](https://doi.org/10.18637/jss.v077.i05)
 
 Hunter, M. D. (2018). State space modeling in an open source, modular,
 structural equation modeling environment. *Structural Equation Modeling:
@@ -526,9 +638,19 @@ multivariate autoregressions. *Australian Journal of Statistics*,
 *30A*(1), 296-309.
 [doi:10.1111/j.1467-842x.1988.tb00484.x](https://doi.org/10.1111/j.1467-842x.1988.tb00484.x)
 
+Philipps, V., Hejblum, B. P., Prague, M., Commenges, D., & Proust-Lima,
+C. (2021). Robust and efficient optimization using a Marquardt-Levenberg
+algorithm with R package marqLevAlg. *The R Journal*, *13*(2), 365-379.
+[doi:10.32614/rj-2021-089](https://doi.org/10.32614/rj-2021-089)
+
 Pope, A. L. (1990). Biases of estimators in multivariate non-Gaussian
 autoregressions. *Journal of Time Series Analysis*, *11*(3), 249-258.
 [doi:10.1111/j.1467-9892.1990.tb00056.x](https://doi.org/10.1111/j.1467-9892.1990.tb00056.x)
+
+Yuan, K.-H., Ling, L., & Zhang, Z. (2024). Scale-invariance,
+equivariance and dependency of structural equation models. *Structural
+Equation Modeling: A Multidisciplinary Journal*, *31*(6), 1027-1042.
+[doi:10.1080/10705511.2024.2353168](https://doi.org/10.1080/10705511.2024.2353168)
 
 ## See also
 
@@ -706,15 +828,15 @@ coef(fit)
 #> 
 #> $`2`
 #>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0028415738 -0.0199122172  0.5466784932 -0.0201029611 -0.0487578579 
+#> -0.0028415736 -0.0199122174  0.5466784873 -0.0201029591 -0.0487578565 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.2974501641  0.0007904391  0.0001392242  0.0010550294 
+#>  0.2974501649  0.0007904391  0.0001392242  0.0010550295 
 #> 
 #> $`3`
 #>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0042622834 -0.0017317444  0.5281054349 -0.3325010442  0.0108537123 
+#> -0.0042623085 -0.0017317275  0.5281054874 -0.3325010334  0.0108537142 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.3614197702  0.0009432482 -0.0002017399  0.0011560434 
+#>  0.3614197845  0.0009432483 -0.0002017400  0.0011560434 
 #> 
 #> $`4`
 #>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
@@ -724,120 +846,120 @@ coef(fit)
 #> 
 #> $`5`
 #>       mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0011103680  0.0033150458  0.2990589776  0.0348644295 -0.0801678503 
+#> -0.0011111428  0.0033156326  0.2990566807  0.0348620022 -0.0801683249 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.4658907356  0.0009954764 -0.0001656674  0.0008606443 
+#>  0.4658898975  0.0009954749 -0.0001656666  0.0008606358 
 #> 
 vcov(fit)
 #> $`1`
 #>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]
-#> mu[1,1]    2.224532e-05  2.743978e-06 -5.546255e-06  5.372262e-06  1.426044e-05
-#> mu[2,1]    2.743978e-06  4.246264e-05 -8.597238e-08  2.688376e-07 -6.085783e-06
-#> beta[1,1] -5.546255e-06 -8.597238e-08  8.856829e-03  5.016226e-04 -6.328810e-04
-#> beta[2,1]  5.372262e-06  2.688376e-07  5.016226e-04  8.222976e-03 -5.460700e-05
+#> mu[1,1]    2.224532e-05  2.743978e-06 -5.546253e-06  5.372263e-06  1.426044e-05
+#> mu[2,1]    2.743978e-06  4.246264e-05 -8.597176e-08  2.688383e-07 -6.085783e-06
+#> beta[1,1] -5.546253e-06 -8.597176e-08  8.856829e-03  5.016226e-04 -6.328810e-04
+#> beta[2,1]  5.372263e-06  2.688383e-07  5.016226e-04  8.222976e-03 -5.460700e-05
 #> beta[1,2]  1.426044e-05 -6.085783e-06 -6.328810e-04 -5.460700e-05  7.838473e-03
-#> beta[2,2]  1.561417e-06  2.505689e-05 -3.585433e-05 -5.711767e-04  4.374939e-04
-#> psi[1,1]  -6.352837e-11  4.506895e-10 -6.470747e-08 -2.599339e-09 -2.269061e-09
-#> psi[2,1]   1.052111e-09  1.585311e-09 -1.344954e-08 -4.601781e-08 -4.237818e-08
-#> psi[2,2]   2.045105e-10 -5.690354e-10 -2.213629e-09  1.290043e-09 -6.457618e-09
+#> beta[2,2]  1.561418e-06  2.505689e-05 -3.585433e-05 -5.711767e-04  4.374939e-04
+#> psi[1,1]  -6.351944e-11  4.506438e-10 -6.469998e-08 -2.599004e-09 -2.268792e-09
+#> psi[2,1]   1.052112e-09  1.585310e-09 -1.344905e-08 -4.601779e-08 -4.237816e-08
+#> psi[2,2]   2.044659e-10 -5.689961e-10 -2.213162e-09  1.290755e-09 -6.456078e-09
 #>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]
-#> mu[1,1]    1.561417e-06 -6.352837e-11  1.052111e-09  2.045105e-10
-#> mu[2,1]    2.505689e-05  4.506895e-10  1.585311e-09 -5.690354e-10
-#> beta[1,1] -3.585433e-05 -6.470747e-08 -1.344954e-08 -2.213629e-09
-#> beta[2,1] -5.711767e-04 -2.599339e-09 -4.601781e-08  1.290043e-09
-#> beta[1,2]  4.374939e-04 -2.269061e-09 -4.237818e-08 -6.457618e-09
-#> beta[2,2]  7.234890e-03  3.311905e-09  1.103711e-08 -1.024723e-07
-#> psi[1,1]   3.311905e-09  1.981857e-08  1.237245e-09  7.716143e-11
-#> psi[2,1]   1.103711e-08  1.237245e-09  9.257246e-09  1.150914e-09
-#> psi[2,2]  -1.024723e-07  7.716143e-11  1.150914e-09  1.716566e-08
+#> mu[1,1]    1.561418e-06 -6.351944e-11  1.052112e-09  2.044659e-10
+#> mu[2,1]    2.505689e-05  4.506438e-10  1.585310e-09 -5.689961e-10
+#> beta[1,1] -3.585433e-05 -6.469998e-08 -1.344905e-08 -2.213162e-09
+#> beta[2,1] -5.711767e-04 -2.599004e-09 -4.601779e-08  1.290755e-09
+#> beta[1,2]  4.374939e-04 -2.268792e-09 -4.237816e-08 -6.456078e-09
+#> beta[2,2]  7.234890e-03  3.311525e-09  1.103709e-08 -1.024606e-07
+#> psi[1,1]   3.311525e-09  1.981401e-08  1.236960e-09  7.714360e-11
+#> psi[2,1]   1.103709e-08  1.236960e-09  9.257228e-09  1.150607e-09
+#> psi[2,2]  -1.024606e-07  7.714360e-11  1.150607e-09  1.716163e-08
 #> 
 #> $`2`
 #>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]
-#> mu[1,1]    3.711419e-05  1.027997e-06 -1.261097e-06 -1.486564e-06 -6.233832e-06
-#> mu[2,1]    1.027997e-06  2.111878e-05 -5.441472e-07 -5.153028e-06  3.401094e-06
-#> beta[1,1] -1.261097e-06 -5.441472e-07  7.020160e-03  1.240256e-03 -7.462438e-04
-#> beta[2,1] -1.486564e-06 -5.153028e-06  1.240256e-03  9.418386e-03 -1.528442e-04
-#> beta[1,2] -6.233832e-06  3.401094e-06 -7.462438e-04 -1.528442e-04  6.909722e-03
-#> beta[2,2] -5.121767e-07 -6.252372e-06 -1.318085e-04 -9.992959e-04  1.212499e-03
-#> psi[1,1]   1.730593e-10  4.489126e-10 -8.318409e-08 -4.759716e-09 -5.442114e-10
-#> psi[2,1]   4.312882e-10  1.152270e-09 -1.542643e-09 -3.006160e-08 -4.177019e-08
-#> psi[2,2]  -6.283067e-11 -1.487382e-10 -2.309361e-10 -5.640718e-10 -4.990884e-09
+#> mu[1,1]    3.711419e-05  1.027998e-06 -1.261093e-06 -1.486569e-06 -6.233835e-06
+#> mu[2,1]    1.027998e-06  2.111878e-05 -5.441470e-07 -5.153025e-06  3.401096e-06
+#> beta[1,1] -1.261093e-06 -5.441470e-07  7.020160e-03  1.240256e-03 -7.462438e-04
+#> beta[2,1] -1.486569e-06 -5.153025e-06  1.240256e-03  9.418386e-03 -1.528442e-04
+#> beta[1,2] -6.233835e-06  3.401096e-06 -7.462438e-04 -1.528442e-04  6.909722e-03
+#> beta[2,2] -5.121771e-07 -6.252377e-06 -1.318085e-04 -9.992959e-04  1.212499e-03
+#> psi[1,1]   1.730401e-10  4.488603e-10 -8.317430e-08 -4.759192e-09 -5.441007e-10
+#> psi[2,1]   4.312815e-10  1.152262e-09 -1.540891e-09 -3.006155e-08 -4.177016e-08
+#> psi[2,2]  -6.282394e-11 -1.487170e-10 -2.308168e-10 -5.641412e-10 -4.990596e-09
 #>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]
-#> mu[1,1]   -5.121767e-07  1.730593e-10  4.312882e-10 -6.283067e-11
-#> mu[2,1]   -6.252372e-06  4.489126e-10  1.152270e-09 -1.487382e-10
-#> beta[1,1] -1.318085e-04 -8.318409e-08 -1.542643e-09 -2.309361e-10
-#> beta[2,1] -9.992959e-04 -4.759716e-09 -3.006160e-08 -5.640718e-10
-#> beta[1,2]  1.212499e-03 -5.442114e-10 -4.177019e-08 -4.990884e-09
-#> beta[2,2]  9.204675e-03 -6.676219e-10 -4.393124e-09 -6.171609e-08
-#> psi[1,1]  -6.676219e-10  1.249911e-08  2.199561e-09  3.881019e-10
-#> psi[2,1]  -4.393124e-09  2.199561e-09  8.528494e-09  2.938913e-09
-#> psi[2,2]  -6.171609e-08  3.881019e-10  2.938913e-09  2.226707e-08
+#> mu[1,1]   -5.121771e-07  1.730401e-10  4.312815e-10 -6.282394e-11
+#> mu[2,1]   -6.252377e-06  4.488603e-10  1.152262e-09 -1.487170e-10
+#> beta[1,1] -1.318085e-04 -8.317430e-08 -1.540891e-09 -2.308168e-10
+#> beta[2,1] -9.992959e-04 -4.759192e-09 -3.006155e-08 -5.641412e-10
+#> beta[1,2]  1.212499e-03 -5.441007e-10 -4.177016e-08 -4.990596e-09
+#> beta[2,2]  9.204675e-03 -6.675282e-10 -4.393074e-09 -6.170902e-08
+#> psi[1,1]  -6.675282e-10  1.249613e-08  2.199037e-09  3.880096e-10
+#> psi[2,1]  -4.393074e-09  2.199037e-09  8.528402e-09  2.938625e-09
+#> psi[2,2]  -6.170902e-08  3.880096e-10  2.938625e-09  2.226201e-08
 #> 
 #> $`3`
 #>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]
-#> mu[1,1]    4.014791e-05 -2.654771e-05 -4.975625e-06  3.475470e-08  6.951733e-06
-#> mu[2,1]   -2.654771e-05  4.483616e-05 -7.484598e-06  1.159744e-05 -2.039440e-05
-#> beta[1,1] -4.975625e-06 -7.484598e-06  8.624543e-03 -1.818945e-03  2.783359e-03
-#> beta[2,1]  3.475470e-08  1.159744e-05 -1.818945e-03  1.025304e-02 -5.998133e-04
-#> beta[1,2]  6.951733e-06 -2.039440e-05  2.783359e-03 -5.998133e-04  6.799070e-03
-#> beta[2,2] -1.949051e-06  7.272733e-06 -6.214275e-04  3.312017e-03 -1.494257e-03
-#> psi[1,1]  -1.435934e-09  1.121643e-09 -8.826189e-08  6.929777e-08 -1.226499e-08
-#> psi[2,1]  -5.396723e-09 -2.352541e-09  1.363729e-07 -6.765507e-08  2.840566e-08
-#> psi[2,2]   4.202743e-09 -3.177502e-10 -8.094416e-08  6.963145e-09 -5.265890e-09
+#> mu[1,1]    4.014792e-05 -2.654772e-05 -4.976319e-06  3.488898e-08  6.951913e-06
+#> mu[2,1]   -2.654772e-05  4.483617e-05 -7.484233e-06  1.159707e-05 -2.039475e-05
+#> beta[1,1] -4.976319e-06 -7.484233e-06  8.624543e-03 -1.818945e-03  2.783360e-03
+#> beta[2,1]  3.488898e-08  1.159707e-05 -1.818945e-03  1.025304e-02 -5.998133e-04
+#> beta[1,2]  6.951913e-06 -2.039475e-05  2.783360e-03 -5.998133e-04  6.799070e-03
+#> beta[2,2] -1.949085e-06  7.272884e-06 -6.214276e-04  3.312017e-03 -1.494257e-03
+#> psi[1,1]  -1.436229e-09  1.121822e-09 -8.825067e-08  6.928958e-08 -1.226350e-08
+#> psi[2,1]  -5.396676e-09 -2.352781e-09  1.363709e-07 -6.765281e-08  2.840558e-08
+#> psi[2,2]   4.202724e-09 -3.174404e-10 -8.094461e-08  6.966999e-09 -5.267449e-09
 #>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]
-#> mu[1,1]   -1.949051e-06 -1.435934e-09 -5.396723e-09  4.202743e-09
-#> mu[2,1]    7.272733e-06  1.121643e-09 -2.352541e-09 -3.177502e-10
-#> beta[1,1] -6.214275e-04 -8.826189e-08  1.363729e-07 -8.094416e-08
-#> beta[2,1]  3.312017e-03  6.929777e-08 -6.765507e-08  6.963145e-09
-#> beta[1,2] -1.494257e-03 -1.226499e-08  2.840566e-08 -5.265890e-09
-#> beta[2,2]  8.032976e-03  3.710319e-09  4.544965e-09 -7.607333e-08
-#> psi[1,1]   3.710319e-09  1.776845e-08 -3.803107e-09  8.297791e-10
-#> psi[2,1]   4.544965e-09 -3.803107e-09  1.136244e-08 -4.702798e-09
-#> psi[2,2]  -7.607333e-08  8.297791e-10 -4.702798e-09  2.676431e-08
+#> mu[1,1]   -1.949085e-06 -1.436229e-09 -5.396676e-09  4.202724e-09
+#> mu[2,1]    7.272884e-06  1.121822e-09 -2.352781e-09 -3.174404e-10
+#> beta[1,1] -6.214276e-04 -8.825067e-08  1.363709e-07 -8.094461e-08
+#> beta[2,1]  3.312017e-03  6.928958e-08 -6.765281e-08  6.966999e-09
+#> beta[1,2] -1.494257e-03 -1.226350e-08  2.840558e-08 -5.267449e-09
+#> beta[2,2]  8.032976e-03  3.709899e-09  4.545103e-09 -7.606474e-08
+#> psi[1,1]   3.709899e-09  1.776434e-08 -3.802227e-09  8.295875e-10
+#> psi[2,1]   4.545103e-09 -3.802227e-09  1.136226e-08 -4.703109e-09
+#> psi[2,2]  -7.606474e-08  8.295875e-10 -4.703109e-09  2.675899e-08
 #> 
 #> $`4`
 #>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]
-#> mu[1,1]    1.043713e-05 -3.604407e-06  4.814483e-06 -1.627806e-06 -1.950334e-07
-#> mu[2,1]   -3.604407e-06  3.796606e-05  3.521746e-07 -3.004570e-06  7.858688e-06
-#> beta[1,1]  4.814483e-06  3.521746e-07  9.865937e-03  3.418345e-05  2.406001e-04
-#> beta[2,1] -1.627806e-06 -3.004570e-06  3.418345e-05  1.342143e-02 -2.775422e-05
-#> beta[1,2] -1.950334e-07  7.858688e-06  2.406001e-04 -2.775422e-05  5.469967e-03
-#> beta[2,2]  7.301106e-08 -1.813228e-06 -3.518367e-06  3.344289e-04  1.495985e-05
-#> psi[1,1]   1.859203e-10  6.042866e-10 -1.927755e-08  1.714159e-08  1.079609e-08
-#> psi[2,1]   1.407528e-10 -3.191363e-09  6.775216e-09 -4.763079e-08 -6.118024e-08
-#> psi[2,2]  -2.788237e-10 -8.534546e-10 -6.773523e-09  3.717361e-10 -7.500271e-09
+#> mu[1,1]    1.043713e-05 -3.604407e-06  4.814483e-06 -1.627807e-06 -1.950342e-07
+#> mu[2,1]   -3.604407e-06  3.796606e-05  3.521733e-07 -3.004568e-06  7.858689e-06
+#> beta[1,1]  4.814483e-06  3.521733e-07  9.865937e-03  3.418339e-05  2.406001e-04
+#> beta[2,1] -1.627807e-06 -3.004568e-06  3.418339e-05  1.342143e-02 -2.775421e-05
+#> beta[1,2] -1.950342e-07  7.858689e-06  2.406001e-04 -2.775421e-05  5.469967e-03
+#> beta[2,2]  7.301128e-08 -1.813230e-06 -3.518374e-06  3.344290e-04  1.495985e-05
+#> psi[1,1]   1.858979e-10  6.042146e-10 -1.927525e-08  1.713954e-08  1.079478e-08
+#> psi[2,1]   1.407520e-10 -3.191361e-09  6.775186e-09 -4.763078e-08 -6.118024e-08
+#> psi[2,2]  -2.787952e-10 -8.532549e-10 -6.772983e-09  3.732606e-10 -7.497447e-09
 #>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]
-#> mu[1,1]    7.301106e-08  1.859203e-10  1.407528e-10 -2.788237e-10
-#> mu[2,1]   -1.813228e-06  6.042866e-10 -3.191363e-09 -8.534546e-10
-#> beta[1,1] -3.518367e-06 -1.927755e-08  6.775216e-09 -6.773523e-09
-#> beta[2,1]  3.344289e-04  1.714159e-08 -4.763079e-08  3.717361e-10
-#> beta[1,2]  1.495985e-05  1.079609e-08 -6.118024e-08 -7.500271e-09
-#> beta[2,2]  7.419051e-03 -1.701851e-09  1.858642e-08 -9.163028e-08
-#> psi[1,1]  -1.701851e-09  1.046049e-08  6.375945e-11  1.159750e-12
-#> psi[2,1]   1.858642e-08  6.375945e-11  7.297128e-09  9.075195e-11
-#> psi[2,2]  -9.163028e-08  1.159750e-12  9.075195e-11  2.030675e-08
+#> mu[1,1]    7.301128e-08  1.858979e-10  1.407520e-10 -2.787952e-10
+#> mu[2,1]   -1.813230e-06  6.042146e-10 -3.191361e-09 -8.532549e-10
+#> beta[1,1] -3.518374e-06 -1.927525e-08  6.775186e-09 -6.772983e-09
+#> beta[2,1]  3.344290e-04  1.713954e-08 -4.763078e-08  3.732606e-10
+#> beta[1,2]  1.495985e-05  1.079478e-08 -6.118024e-08 -7.497447e-09
+#> beta[2,2]  7.419051e-03 -1.701631e-09  1.858643e-08 -9.162032e-08
+#> psi[1,1]  -1.701631e-09  1.045797e-08  6.374419e-11  1.159416e-12
+#> psi[2,1]   1.858643e-08  6.374419e-11  7.297128e-09  9.050844e-11
+#> psi[2,2]  -9.162032e-08  1.159416e-12  9.050844e-11  2.030208e-08
 #> 
 #> $`5`
 #>                 mu[1,1]       mu[2,1]     beta[1,1]     beta[2,1]     beta[1,2]
-#> mu[1,1]    2.115795e-05 -6.312471e-06 -9.190924e-07 -7.449637e-06  2.699167e-07
-#> mu[2,1]   -6.312471e-06  2.876534e-05  3.527606e-08  9.705393e-08 -8.259431e-07
-#> beta[1,1] -9.190924e-07  3.527606e-08  9.208967e-03 -1.527457e-03  1.910785e-03
-#> beta[2,1] -7.449637e-06  9.705393e-08 -1.527457e-03  8.067526e-03 -3.231555e-04
-#> beta[1,2]  2.699167e-07 -8.259431e-07  1.910785e-03 -3.231555e-04  9.374553e-03
-#> beta[2,2] -5.868333e-08 -7.868712e-06 -3.160665e-04  1.665075e-03 -1.546101e-03
-#> psi[1,1]  -1.656920e-10 -2.962800e-11 -6.108820e-08  1.076466e-08 -2.394106e-09
-#> psi[2,1]  -1.084744e-09 -4.360799e-10  1.338459e-08 -2.490565e-08 -2.717000e-08
-#> psi[2,2]   5.231742e-10  2.351079e-10 -6.498160e-10 -7.737604e-09  2.271935e-08
+#> mu[1,1]    2.115779e-05 -6.312490e-06 -9.367185e-07 -7.440863e-06  2.766056e-07
+#> mu[2,1]   -6.312490e-06  2.876499e-05  3.669808e-08  8.744799e-08 -8.395309e-07
+#> beta[1,1] -9.367185e-07  3.669808e-08  9.208955e-03 -1.527446e-03  1.910781e-03
+#> beta[2,1] -7.440863e-06  8.744799e-08 -1.527446e-03  8.067446e-03 -3.231548e-04
+#> beta[1,2]  2.766056e-07 -8.395309e-07  1.910781e-03 -3.231548e-04  9.374542e-03
+#> beta[2,2] -6.096502e-08 -7.853498e-06 -3.160643e-04  1.665061e-03 -1.546093e-03
+#> psi[1,1]  -1.798955e-10 -2.749318e-11 -6.112602e-08  1.077609e-08 -2.402846e-09
+#> psi[2,1]  -1.077826e-09 -4.445554e-10  1.336134e-08 -2.492198e-08 -2.717628e-08
+#> psi[2,2]   5.204014e-10  2.457076e-10 -6.415383e-10 -7.780136e-09  2.272051e-08
 #>               beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2]
-#> mu[1,1]   -5.868333e-08 -1.656920e-10 -1.084744e-09  5.231742e-10
-#> mu[2,1]   -7.868712e-06 -2.962800e-11 -4.360799e-10  2.351079e-10
-#> beta[1,1] -3.160665e-04 -6.108820e-08  1.338459e-08 -6.498160e-10
-#> beta[2,1]  1.665075e-03  1.076466e-08 -2.490565e-08 -7.737604e-09
-#> beta[1,2] -1.546101e-03 -2.394106e-09 -2.717000e-08  2.271935e-08
-#> beta[2,2]  8.178095e-03  1.646496e-09  1.075541e-08 -8.224254e-08
-#> psi[1,1]   1.646496e-09  1.982450e-08 -3.299143e-09  5.501789e-10
-#> psi[2,1]   1.075541e-08 -3.299143e-09  8.842632e-09 -2.854322e-09
-#> psi[2,2]  -8.224254e-08  5.501789e-10 -2.854322e-09  1.481806e-08
+#> mu[1,1]   -6.096502e-08 -1.798955e-10 -1.077826e-09  5.204014e-10
+#> mu[2,1]   -7.853498e-06 -2.749318e-11 -4.445554e-10  2.457076e-10
+#> beta[1,1] -3.160643e-04 -6.112602e-08  1.336134e-08 -6.415383e-10
+#> beta[2,1]  1.665061e-03  1.077609e-08 -2.492198e-08 -7.780136e-09
+#> beta[1,2] -1.546093e-03 -2.402846e-09 -2.717628e-08  2.272051e-08
+#> beta[2,2]  8.178012e-03  1.648080e-09  1.075499e-08 -8.224712e-08
+#> psi[1,1]   1.648080e-09  1.981985e-08 -3.298357e-09  5.500458e-10
+#> psi[2,1]   1.075499e-08 -3.298357e-09  8.842392e-09 -2.854522e-09
+#> psi[2,2]  -8.224712e-08  5.500458e-10 -2.854522e-09  1.481453e-08
 #> 
 converged(fit)
 #>    1    2    3    4    5 
@@ -845,113 +967,113 @@ converged(fit)
 confint(fit)
 #> $`1`
 #>                     est           se          z            p          2.5%
-#> mu[1,1]    5.794708e-03 4.716494e-03  1.2286050 2.192200e-01 -0.0034494507
-#> mu[2,1]    7.106203e-03 6.516337e-03  1.0905211 2.754837e-01 -0.0056655827
-#> beta[1,1]  3.316128e-01 9.411073e-02  3.5236448 4.256545e-04  0.1471591378
-#> beta[2,1] -1.976311e-02 9.068063e-02 -0.2179420 8.274743e-01 -0.1974938773
-#> beta[1,2]  2.701811e-02 8.853515e-02  0.3051682 7.602381e-01 -0.1465075953
-#> beta[2,2]  5.392600e-01 8.505816e-02  6.3398976 2.299180e-10  0.3725490804
-#> psi[1,1]   9.953216e-04 1.407784e-04  7.0701288 1.547899e-12  0.0007194010
-#> psi[2,1]   6.207966e-05 9.621458e-05  0.6452209 5.187840e-01 -0.0001264975
-#> psi[2,2]   9.262859e-04 1.310178e-04  7.0699239 1.550186e-12  0.0006694957
+#> mu[1,1]    5.794708e-03 4.716494e-03  1.2286050 2.192200e-01 -0.0034494506
+#> mu[2,1]    7.106203e-03 6.516337e-03  1.0905211 2.754837e-01 -0.0056655825
+#> beta[1,1]  3.316128e-01 9.411073e-02  3.5236448 4.256545e-04  0.1471591382
+#> beta[2,1] -1.976311e-02 9.068063e-02 -0.2179420 8.274743e-01 -0.1974938772
+#> beta[1,2]  2.701811e-02 8.853515e-02  0.3051682 7.602381e-01 -0.1465075950
+#> beta[2,2]  5.392600e-01 8.505816e-02  6.3398976 2.299180e-10  0.3725490805
+#> psi[1,1]   9.953216e-04 1.407622e-04  7.0709425 1.538849e-12  0.0007194327
+#> psi[2,1]   6.207966e-05 9.621449e-05  0.6452215 5.187836e-01 -0.0001264973
+#> psi[2,2]   9.262859e-04 1.310024e-04  7.0707555 1.540925e-12  0.0006695259
 #>                  97.5%
 #> mu[1,1]   0.0150388673
-#> mu[2,1]   0.0198779880
-#> beta[1,1] 0.5160664150
-#> beta[2,1] 0.1579676508
+#> mu[2,1]   0.0198779881
+#> beta[1,1] 0.5160664146
+#> beta[2,1] 0.1579676509
 #> beta[1,2] 0.2005438120
-#> beta[2,2] 0.7059709301
-#> psi[1,1]  0.0012712423
-#> psi[2,1]  0.0002506568
-#> psi[2,2]  0.0011830761
+#> beta[2,2] 0.7059709300
+#> psi[1,1]  0.0012712105
+#> psi[2,1]  0.0002506566
+#> psi[2,2]  0.0011830459
 #> 
 #> $`2`
 #>                     est           se          z            p          2.5%
-#> mu[1,1]   -0.0028415738 6.092141e-03 -0.4664327 6.409058e-01 -1.478195e-02
-#> mu[2,1]   -0.0199122172 4.595517e-03 -4.3329652 1.471144e-05 -2.891927e-02
-#> beta[1,1]  0.5466784932 8.378640e-02  6.5246690 6.815187e-11  3.824602e-01
-#> beta[2,1] -0.0201029611 9.704837e-02 -0.2071437 8.358976e-01 -2.103143e-01
-#> beta[1,2] -0.0487578579 8.312474e-02 -0.5865625 5.574975e-01 -2.116793e-01
-#> beta[2,2]  0.2974501641 9.594100e-02  3.1003448 1.932955e-03  1.094093e-01
-#> psi[1,1]   0.0007904391 1.117994e-04  7.0701547 1.547611e-12  5.713163e-04
-#> psi[2,1]   0.0001392242 9.234984e-05  1.5075737 1.316637e-01 -4.177817e-05
-#> psi[2,2]   0.0010550294 1.492216e-04  7.0702216 1.546865e-12  7.625606e-04
+#> mu[1,1]   -0.0028415736 6.092141e-03 -0.4664327 6.409058e-01 -1.478195e-02
+#> mu[2,1]   -0.0199122174 4.595517e-03 -4.3329653 1.471143e-05 -2.891927e-02
+#> beta[1,1]  0.5466784873 8.378640e-02  6.5246689 6.815191e-11  3.824602e-01
+#> beta[2,1] -0.0201029591 9.704837e-02 -0.2071437 8.358976e-01 -2.103143e-01
+#> beta[1,2] -0.0487578565 8.312474e-02 -0.5865625 5.574976e-01 -2.116793e-01
+#> beta[2,2]  0.2974501649 9.594100e-02  3.1003448 1.932955e-03  1.094093e-01
+#> psi[1,1]   0.0007904391 1.117861e-04  7.0709956 1.538260e-12  5.713423e-04
+#> psi[2,1]   0.0001392242 9.234935e-05  1.5075819 1.316616e-01 -4.177719e-05
+#> psi[2,2]   0.0010550295 1.492046e-04  7.0710247 1.537937e-12  7.625938e-04
 #>                   97.5%
-#> mu[1,1]    0.0090988038
-#> mu[2,1]   -0.0109051685
-#> beta[1,1]  0.7108968099
-#> beta[2,1]  0.1701083449
-#> beta[1,2]  0.1141636336
-#> beta[2,2]  0.4854910604
-#> psi[1,1]   0.0010095619
-#> psi[2,1]   0.0003202266
-#> psi[2,2]   0.0013474983
+#> mu[1,1]    0.0090988039
+#> mu[2,1]   -0.0109051687
+#> beta[1,1]  0.7108968044
+#> beta[2,1]  0.1701083473
+#> beta[1,2]  0.1141636353
+#> beta[2,2]  0.4854910618
+#> psi[1,1]   0.0010095358
+#> psi[2,1]   0.0003202256
+#> psi[2,2]   0.0013474651
 #> 
 #> $`3`
 #>                     est           se          z            p          2.5%
-#> mu[1,1]   -0.0042622834 0.0063362377 -0.6726836 5.011486e-01 -0.0166810810
-#> mu[2,1]   -0.0017317444 0.0066959808 -0.2586244 7.959250e-01 -0.0148556257
-#> beta[1,1]  0.5281054349 0.0928684156  5.6865990 1.295943e-08  0.3460866850
-#> beta[2,1] -0.3325010442 0.1012572796 -3.2837248 1.024449e-03 -0.5309616654
-#> beta[1,2]  0.0108537123 0.0824564704  0.1316296 8.952773e-01 -0.1507579999
-#> beta[2,2]  0.3614197702 0.0896268723  4.0324934 5.518817e-05  0.1857543286
-#> psi[1,1]   0.0009432482 0.0001332984  7.0762179 1.481419e-12  0.0006819883
-#> psi[2,1]  -0.0002017399 0.0001065948 -1.8925877 5.841273e-02 -0.0004106618
-#> psi[2,2]   0.0011560434 0.0001635980  7.0663654 1.590442e-12  0.0008353972
+#> mu[1,1]   -0.0042623085 0.0063362387 -0.6726875 5.011461e-01 -0.0166811081
+#> mu[2,1]   -0.0017317275 0.0066959813 -0.2586219 7.959270e-01 -0.0148556097
+#> beta[1,1]  0.5281054874 0.0928684192  5.6865993 1.295940e-08  0.3460867306
+#> beta[2,1] -0.3325010334 0.1012572782 -3.2837248 1.024449e-03 -0.5309616519
+#> beta[1,2]  0.0108537142 0.0824564738  0.1316296 8.952773e-01 -0.1507580047
+#> beta[2,2]  0.3614197845 0.0896268718  4.0324936 5.518812e-05  0.1857543438
+#> psi[1,1]   0.0009432483 0.0001332829  7.0770384 1.472678e-12  0.0006820186
+#> psi[2,1]  -0.0002017400 0.0001065939 -1.8926035 5.841061e-02 -0.0004106602
+#> psi[2,2]   0.0011560434 0.0001635818  7.0670678 1.582416e-12  0.0008354290
 #>                   97.5%
-#> mu[1,1]    8.156514e-03
-#> mu[2,1]    1.139214e-02
+#> mu[1,1]    8.156491e-03
+#> mu[2,1]    1.139215e-02
 #> beta[1,1]  7.101242e-01
 #> beta[2,1] -1.340404e-01
 #> beta[1,2]  1.724654e-01
 #> beta[2,2]  5.370852e-01
-#> psi[1,1]   1.204508e-03
-#> psi[2,1]   7.181964e-06
-#> psi[2,2]   1.476690e-03
+#> psi[1,1]   1.204478e-03
+#> psi[2,1]   7.180211e-06
+#> psi[2,2]   1.476658e-03
 #> 
 #> $`4`
 #>                     est           se           z            p          2.5%
-#> mu[1,1]   -1.309553e-02 3.230654e-03 -4.05352145 5.045237e-05 -0.0194274914
-#> mu[2,1]    3.261013e-03 6.161660e-03  0.52924258 5.966372e-01 -0.0088156191
-#> beta[1,1]  1.608442e-01 9.932742e-02  1.61933349 1.053755e-01 -0.0338339493
-#> beta[2,1] -1.218245e-01 1.158509e-01 -1.05156303 2.930001e-01 -0.3488881478
-#> beta[1,2] -2.989187e-02 7.395923e-02 -0.40416690 6.860900e-01 -0.1748492924
-#> beta[2,2]  4.818154e-01 8.613391e-02  5.59379500 2.221593e-08  0.3129960767
-#> psi[1,1]   7.231707e-04 1.022765e-04  7.07074015 1.541095e-12  0.0005227124
+#> mu[1,1]   -1.309553e-02 3.230654e-03 -4.05352145 5.045237e-05 -0.0194274913
+#> mu[2,1]    3.261013e-03 6.161660e-03  0.52924256 5.966372e-01 -0.0088156192
+#> beta[1,1]  1.608442e-01 9.932742e-02  1.61933349 1.053755e-01 -0.0338339495
+#> beta[2,1] -1.218245e-01 1.158509e-01 -1.05156303 2.930001e-01 -0.3488881471
+#> beta[1,2] -2.989187e-02 7.395923e-02 -0.40416690 6.860900e-01 -0.1748492927
+#> beta[2,2]  4.818154e-01 8.613391e-02  5.59379501 2.221592e-08  0.3129960777
+#> psi[1,1]   7.231707e-04 1.022642e-04  7.07159172 1.531665e-12  0.0005227365
 #> psi[2,1]   4.352509e-06 8.542323e-05  0.05095229 9.593635e-01 -0.0001630739
-#> psi[2,2]   1.007466e-03 1.425017e-04  7.06985058 1.551006e-12  0.0007281678
-#>                  97.5%
-#> mu[1,1]   -0.006763560
-#> mu[2,1]    0.015337645
-#> beta[1,1]  0.355522395
-#> beta[2,1]  0.105239078
-#> beta[1,2]  0.115065550
-#> beta[2,2]  0.650634803
-#> psi[1,1]   0.000923629
-#> psi[2,1]   0.000171779
-#> psi[2,2]   0.001286764
+#> psi[2,2]   1.007466e-03 1.424854e-04  7.07066379 1.541943e-12  0.0007281999
+#>                   97.5%
+#> mu[1,1]   -0.0067635600
+#> mu[2,1]    0.0153376449
+#> beta[1,1]  0.3555223953
+#> beta[2,1]  0.1052390781
+#> beta[1,2]  0.1150655495
+#> beta[2,2]  0.6506348037
+#> psi[1,1]   0.0009236048
+#> psi[2,1]   0.0001717790
+#> psi[2,2]   0.0012867322
 #> 
 #> $`5`
 #>                     est           se          z            p          2.5%
-#> mu[1,1]   -0.0011103680 4.599777e-03 -0.2413961 8.092482e-01 -0.0101257647
-#> mu[2,1]    0.0033150458 5.363332e-03  0.6180944 5.365131e-01 -0.0071968927
-#> beta[1,1]  0.2990589776 9.596337e-02  3.1163869 1.830819e-03  0.1109742379
-#> beta[2,1]  0.0348644295 8.981941e-02  0.3881614 6.978966e-01 -0.1411783743
-#> beta[1,2] -0.0801678503 9.682228e-02 -0.8279897 4.076763e-01 -0.2699360252
-#> beta[2,2]  0.4658907356 9.043282e-02  5.1517883 2.580142e-07  0.2886456694
-#> psi[1,1]   0.0009954764 1.407995e-04  7.0701695 1.547446e-12  0.0007195144
-#> psi[2,1]  -0.0001656674 9.403527e-05 -1.7617582 7.811016e-02 -0.0003499732
-#> psi[2,2]   0.0008606443 1.217295e-04  7.0701396 1.547779e-12  0.0006220590
+#> mu[1,1]   -0.0011111428 4.599760e-03 -0.2415654 8.091169e-01 -0.0101265064
+#> mu[2,1]    0.0033156326 5.363300e-03  0.6182075 5.364385e-01 -0.0071962426
+#> beta[1,1]  0.2990566807 9.596330e-02  3.1163651 1.830954e-03  0.1109720701
+#> beta[2,1]  0.0348620022 8.981896e-02  0.3881363 6.979151e-01 -0.1411799273
+#> beta[1,2] -0.0801683249 9.682222e-02 -0.8279951 4.076733e-01 -0.2699363827
+#> beta[2,2]  0.4658898975 9.043236e-02  5.1518051 2.579910e-07  0.2886457282
+#> psi[1,1]   0.0009954749 1.407830e-04  7.0709884 1.538340e-12  0.0007195453
+#> psi[2,1]  -0.0001656666 9.403399e-05 -1.7617736 7.810755e-02 -0.0003499698
+#> psi[2,2]   0.0008606358 1.217150e-04  7.0709132 1.539174e-12  0.0006220789
 #>                  97.5%
-#> mu[1,1]   7.905029e-03
-#> mu[2,1]   1.382698e-02
-#> beta[1,1] 4.871437e-01
-#> beta[2,1] 2.109072e-01
-#> beta[1,2] 1.096003e-01
-#> beta[2,2] 6.431358e-01
-#> psi[1,1]  1.271438e-03
-#> psi[2,1]  1.863833e-05
-#> psi[2,2]  1.099230e-03
+#> mu[1,1]   7.904221e-03
+#> mu[2,1]   1.382751e-02
+#> beta[1,1] 4.871413e-01
+#> beta[2,1] 2.109039e-01
+#> beta[1,2] 1.095997e-01
+#> beta[2,2] 6.431341e-01
+#> psi[1,1]  1.271405e-03
+#> psi[2,1]  1.863663e-05
+#> psi[2,2]  1.099193e-03
 #> 
 plot(fit)
 
@@ -1086,194 +1208,194 @@ summary(fit)
 coef(fit)
 #> $`1`
 #>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#>  3.681113e-03  3.388633e-03  3.316128e-01 -1.976311e-02  2.701811e-02 
+#>  3.681258e-03  3.389074e-03  3.316144e-01 -1.979121e-02  2.702384e-02 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  5.392600e-01  9.953216e-04  6.207966e-05  9.262859e-04 
+#>  5.392842e-01  9.953749e-04  6.210047e-05  9.263008e-04 
 #> 
 #> $`2`
 #>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0022590236 -0.0140464491  0.5466784933 -0.0201029610 -0.0487578583 
+#> -0.0022590236 -0.0140464491  0.5466784931 -0.0201029608 -0.0487578583 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.2974501650  0.0007904391  0.0001392242  0.0010550295 
+#>  0.2974501651  0.0007904391  0.0001392242  0.0010550295 
 #> 
 #> $`3`
 #>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0019925643 -0.0025230684  0.5281054864 -0.3325010260  0.0108537076 
+#> -0.0019925642 -0.0025230686  0.5281054819 -0.3325010284  0.0108537133 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.3614197820  0.0009432483 -0.0002017400  0.0011560434 
+#>  0.3614197841  0.0009432483 -0.0002017400  0.0011560434 
 #> 
 #> $`4`
 #>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -1.089166e-02  9.437632e-05  1.608479e-01 -1.218304e-01 -2.989201e-02 
+#> -1.089171e-02  9.445019e-05  1.608442e-01 -1.218245e-01 -2.989187e-02 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  4.818154e-01  7.231711e-04  4.354433e-06  1.007466e-03 
+#>  4.818154e-01  7.231707e-04  4.352509e-06  1.007466e-03 
 #> 
 #> $`5`
 #>    alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]     beta[1,2] 
-#> -0.0005130395  0.0018096495  0.2990566796  0.0348620022 -0.0801683250 
+#> -0.0005130395  0.0018096495  0.2990566814  0.0348620014 -0.0801683253 
 #>     beta[2,2]      psi[1,1]      psi[2,1]      psi[2,2] 
-#>  0.4658898986  0.0009954749 -0.0001656666  0.0008606358 
+#>  0.4658898993  0.0009954749 -0.0001656666  0.0008606358 
 #> 
 vcov(fit)
 #> $`1`
 #>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]
-#> alpha[1,1]  1.041604e-05  6.394373e-07 -5.053008e-05  1.064779e-06
-#> alpha[2,1]  6.394373e-07  9.499929e-06 -2.801191e-06 -4.336081e-05
-#> beta[1,1]  -5.053008e-05 -2.801191e-06  8.856829e-03  5.016226e-04
-#> beta[2,1]   1.064779e-06 -4.336081e-05  5.016226e-04  8.222976e-03
-#> beta[1,2]  -4.233849e-05 -5.314621e-06 -6.328810e-04 -5.460701e-05
-#> beta[2,2]  -2.534513e-06 -3.652722e-05 -3.585432e-05 -5.711767e-04
-#> psi[1,1]    3.364471e-10  1.979225e-10 -6.470746e-08 -2.599334e-09
-#> psi[2,1]    1.039470e-09  9.394373e-10 -1.344952e-08 -4.601783e-08
-#> psi[2,2]    2.107829e-10  4.625783e-10 -2.213625e-09  1.290045e-09
+#> alpha[1,1]  1.041660e-05  6.396658e-07 -5.053294e-05  1.063786e-06
+#> alpha[2,1]  6.396658e-07  9.500066e-06 -2.802433e-06 -4.336117e-05
+#> beta[1,1]  -5.053294e-05 -2.802433e-06  8.857300e-03  5.018116e-04
+#> beta[2,1]   1.063786e-06 -4.336117e-05  5.018116e-04  8.223095e-03
+#> beta[1,2]  -4.234078e-05 -5.315725e-06 -6.329173e-04 -5.462444e-05
+#> beta[2,2]  -2.535395e-06 -3.652816e-05 -3.587030e-05 -5.711791e-04
+#> psi[1,1]    3.393221e-10  1.980751e-10 -6.467608e-08 -2.593937e-09
+#> psi[2,1]    1.044096e-09  9.411933e-10 -1.373152e-08 -4.602648e-08
+#> psi[2,2]    2.113766e-10  4.707723e-10 -2.248697e-09  7.694604e-10
 #>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]
-#> alpha[1,1] -4.233849e-05 -2.534513e-06  3.364471e-10  1.039470e-09
-#> alpha[2,1] -5.314621e-06 -3.652722e-05  1.979225e-10  9.394373e-10
-#> beta[1,1]  -6.328810e-04 -3.585432e-05 -6.470746e-08 -1.344952e-08
-#> beta[2,1]  -5.460701e-05 -5.711767e-04 -2.599334e-09 -4.601783e-08
-#> beta[1,2]   7.838473e-03  4.374939e-04 -2.269059e-09 -4.237817e-08
-#> beta[2,2]   4.374939e-04  7.234890e-03  3.311908e-09  1.103712e-08
-#> psi[1,1]   -2.269059e-09  3.311908e-09  1.981857e-08  1.237245e-09
-#> psi[2,1]   -4.237817e-08  1.103712e-08  1.237245e-09  9.257246e-09
-#> psi[2,2]   -6.457613e-09 -1.024723e-07  7.716144e-11  1.150914e-09
+#> alpha[1,1] -4.234078e-05 -2.535395e-06  3.393221e-10  1.044096e-09
+#> alpha[2,1] -5.315725e-06 -3.652816e-05  1.980751e-10  9.411933e-10
+#> beta[1,1]  -6.329173e-04 -3.587030e-05 -6.467608e-08 -1.373152e-08
+#> beta[2,1]  -5.462444e-05 -5.711791e-04 -2.593937e-09 -4.602648e-08
+#> beta[1,2]   7.838887e-03  4.376555e-04 -2.149331e-09 -4.213945e-08
+#> beta[2,2]   4.376555e-04  7.234986e-03  3.319222e-09  1.110835e-08
+#> psi[1,1]   -2.149331e-09  3.319222e-09  1.981764e-08  1.237538e-09
+#> psi[2,1]   -4.213945e-08  1.110835e-08  1.237538e-09  9.258390e-09
+#> psi[2,2]   -6.434042e-09 -1.020235e-07  7.720206e-11  1.151395e-09
 #>                 psi[2,2]
-#> alpha[1,1]  2.107829e-10
-#> alpha[2,1]  4.625783e-10
-#> beta[1,1]  -2.213625e-09
-#> beta[2,1]   1.290045e-09
-#> beta[1,2]  -6.457613e-09
-#> beta[2,2]  -1.024723e-07
-#> psi[1,1]    7.716144e-11
-#> psi[2,1]    1.150914e-09
-#> psi[2,2]    1.716566e-08
+#> alpha[1,1]  2.113766e-10
+#> alpha[2,1]  4.707723e-10
+#> beta[1,1]  -2.248697e-09
+#> beta[2,1]   7.694604e-10
+#> beta[1,2]  -6.434042e-09
+#> beta[2,2]  -1.020235e-07
+#> psi[1,1]    7.720206e-11
+#> psi[2,1]    1.151395e-09
+#> psi[2,2]    1.716259e-08
 #> 
 #> $`2`
 #>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]
-#> alpha[1,1]  1.032521e-05  1.895313e-06  4.490721e-06 -4.443325e-07
-#> alpha[2,1]  1.895313e-06  1.388426e-05  4.920374e-07  3.214698e-06
-#> beta[1,1]   4.490721e-06  4.920374e-07  7.020160e-03  1.240256e-03
-#> beta[2,1]  -4.443325e-07  3.214698e-06  1.240256e-03  9.418386e-03
+#> alpha[1,1]  1.032521e-05  1.895313e-06  4.490721e-06 -4.443322e-07
+#> alpha[2,1]  1.895313e-06  1.388426e-05  4.920381e-07  3.214699e-06
+#> beta[1,1]   4.490721e-06  4.920381e-07  7.020160e-03  1.240256e-03
+#> beta[2,1]  -4.443322e-07  3.214699e-06  1.240256e-03  9.418386e-03
 #> beta[1,2]   1.328073e-04  2.597334e-05 -7.462438e-04 -1.528442e-04
-#> beta[2,2]   2.323196e-05  1.760430e-04 -1.318085e-04 -9.992959e-04
-#> psi[1,1]   -1.468702e-10  2.920435e-10 -8.318409e-08 -4.759711e-09
-#> psi[2,1]   -5.844274e-10  6.452980e-10 -1.542638e-09 -3.006159e-08
-#> psi[2,2]   -1.357709e-10 -1.336269e-09 -2.309316e-10 -5.640574e-10
+#> beta[2,2]   2.323196e-05  1.760430e-04 -1.318085e-04 -9.992958e-04
+#> psi[1,1]   -1.468511e-10  2.920106e-10 -8.317417e-08 -4.759142e-09
+#> psi[2,1]   -5.844235e-10  6.452922e-10 -1.540890e-09 -3.006150e-08
+#> psi[2,2]   -1.357571e-10 -1.336112e-09 -2.307737e-10 -5.642125e-10
 #>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]
-#> alpha[1,1]  1.328073e-04  2.323196e-05 -1.468702e-10 -5.844274e-10
-#> alpha[2,1]  2.597334e-05  1.760430e-04  2.920435e-10  6.452980e-10
-#> beta[1,1]  -7.462438e-04 -1.318085e-04 -8.318409e-08 -1.542638e-09
-#> beta[2,1]  -1.528442e-04 -9.992959e-04 -4.759711e-09 -3.006159e-08
-#> beta[1,2]   6.909722e-03  1.212499e-03 -5.442182e-10 -4.177019e-08
-#> beta[2,2]   1.212499e-03  9.204675e-03 -6.676303e-10 -4.393133e-09
-#> psi[1,1]   -5.442182e-10 -6.676303e-10  1.249911e-08  2.199561e-09
-#> psi[2,1]   -4.177019e-08 -4.393133e-09  2.199561e-09  8.528494e-09
-#> psi[2,2]   -4.990882e-09 -6.171608e-08  3.881019e-10  2.938913e-09
+#> alpha[1,1]  1.328073e-04  2.323196e-05 -1.468511e-10 -5.844235e-10
+#> alpha[2,1]  2.597334e-05  1.760430e-04  2.920106e-10  6.452922e-10
+#> beta[1,1]  -7.462438e-04 -1.318085e-04 -8.317417e-08 -1.540890e-09
+#> beta[2,1]  -1.528442e-04 -9.992958e-04 -4.759142e-09 -3.006150e-08
+#> beta[1,2]   6.909722e-03  1.212499e-03 -5.441130e-10 -4.177015e-08
+#> beta[2,2]   1.212499e-03  9.204675e-03 -6.674902e-10 -4.393088e-09
+#> psi[1,1]   -5.441130e-10 -6.674902e-10  1.249613e-08  2.199037e-09
+#> psi[2,1]   -4.177015e-08 -4.393088e-09  2.199037e-09  8.528401e-09
+#> psi[2,2]   -4.990564e-09 -6.170901e-08  3.880097e-10  2.938625e-09
 #>                 psi[2,2]
-#> alpha[1,1] -1.357709e-10
-#> alpha[2,1] -1.336269e-09
-#> beta[1,1]  -2.309316e-10
-#> beta[2,1]  -5.640574e-10
-#> beta[1,2]  -4.990882e-09
-#> beta[2,2]  -6.171608e-08
-#> psi[1,1]    3.881019e-10
-#> psi[2,1]    2.938913e-09
-#> psi[2,2]    2.226707e-08
+#> alpha[1,1] -1.357571e-10
+#> alpha[2,1] -1.336112e-09
+#> beta[1,1]  -2.307737e-10
+#> beta[2,1]  -5.642125e-10
+#> beta[1,2]  -4.990564e-09
+#> beta[2,2]  -6.170901e-08
+#> psi[1,1]    3.880097e-10
+#> psi[2,1]    2.938625e-09
+#> psi[2,2]    2.226201e-08
 #> 
 #> $`3`
 #>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]
-#> alpha[1,1]  9.428509e-06 -2.010191e-06  3.931342e-05 -8.901023e-06
+#> alpha[1,1]  9.428509e-06 -2.010191e-06  3.931342e-05 -8.901024e-06
 #> alpha[2,1] -2.010191e-06  1.178478e-05 -1.526296e-05  5.685438e-05
 #> beta[1,1]   3.931342e-05 -1.526296e-05  8.624543e-03 -1.818945e-03
-#> beta[2,1]  -8.901023e-06  5.685438e-05 -1.818945e-03  1.025304e-02
-#> beta[1,2]   2.713960e-05 -1.585640e-05  2.783359e-03 -5.998132e-04
-#> beta[2,2]  -6.235064e-06  3.202401e-05 -6.214276e-04  3.312017e-03
-#> psi[1,1]   -1.087440e-09  5.406472e-10 -8.826095e-08  6.929761e-08
-#> psi[2,1]   -1.890649e-09 -3.577341e-09  1.363731e-07 -6.765456e-08
-#> psi[2,2]    1.632563e-09  1.092519e-09 -8.094428e-08  6.963571e-09
+#> beta[2,1]  -8.901024e-06  5.685438e-05 -1.818945e-03  1.025304e-02
+#> beta[1,2]   2.713960e-05 -1.585640e-05  2.783360e-03 -5.998133e-04
+#> beta[2,2]  -6.235064e-06  3.202402e-05 -6.214276e-04  3.312017e-03
+#> psi[1,1]   -1.087314e-09  5.405835e-10 -8.825084e-08  6.928956e-08
+#> psi[2,1]   -1.890678e-09 -3.577325e-09  1.363709e-07 -6.765291e-08
+#> psi[2,2]    1.632552e-09  1.092674e-09 -8.094468e-08  6.967043e-09
 #>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]
-#> alpha[1,1]  2.713960e-05 -6.235064e-06 -1.087440e-09 -1.890649e-09
-#> alpha[2,1] -1.585640e-05  3.202401e-05  5.406472e-10 -3.577341e-09
-#> beta[1,1]   2.783359e-03 -6.214276e-04 -8.826095e-08  1.363731e-07
-#> beta[2,1]  -5.998132e-04  3.312017e-03  6.929761e-08 -6.765456e-08
-#> beta[1,2]   6.799070e-03 -1.494257e-03 -1.226507e-08  2.840587e-08
-#> beta[2,2]  -1.494257e-03  8.032976e-03  3.710355e-09  4.544931e-09
-#> psi[1,1]   -1.226507e-08  3.710355e-09  1.776846e-08 -3.803108e-09
-#> psi[2,1]    2.840587e-08  4.544931e-09 -3.803108e-09  1.136245e-08
-#> psi[2,2]   -5.265987e-09 -7.607307e-08  8.297793e-10 -4.702799e-09
+#> alpha[1,1]  2.713960e-05 -6.235064e-06 -1.087314e-09 -1.890678e-09
+#> alpha[2,1] -1.585640e-05  3.202402e-05  5.405835e-10 -3.577325e-09
+#> beta[1,1]   2.783360e-03 -6.214276e-04 -8.825084e-08  1.363709e-07
+#> beta[2,1]  -5.998133e-04  3.312017e-03  6.928956e-08 -6.765291e-08
+#> beta[1,2]   6.799070e-03 -1.494257e-03 -1.226359e-08  2.840556e-08
+#> beta[2,2]  -1.494257e-03  8.032976e-03  3.709879e-09  4.545070e-09
+#> psi[1,1]   -1.226359e-08  3.709879e-09  1.776434e-08 -3.802226e-09
+#> psi[2,1]    2.840556e-08  4.545070e-09 -3.802226e-09  1.136226e-08
+#> psi[2,2]   -5.267501e-09 -7.606484e-08  8.295872e-10 -4.703108e-09
 #>                 psi[2,2]
-#> alpha[1,1]  1.632563e-09
-#> alpha[2,1]  1.092519e-09
-#> beta[1,1]  -8.094428e-08
-#> beta[2,1]   6.963571e-09
-#> beta[1,2]  -5.265987e-09
-#> beta[2,2]  -7.607307e-08
-#> psi[1,1]    8.297793e-10
-#> psi[2,1]   -4.702799e-09
-#> psi[2,2]    2.676431e-08
+#> alpha[1,1]  1.632552e-09
+#> alpha[2,1]  1.092674e-09
+#> beta[1,1]  -8.094468e-08
+#> beta[2,1]   6.967043e-09
+#> beta[1,2]  -5.267501e-09
+#> beta[2,2]  -7.606484e-08
+#> psi[1,1]    8.295872e-10
+#> psi[2,1]   -4.703108e-09
+#> psi[2,2]    2.675899e-08
 #> 
 #> $`4`
 #>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]
-#> alpha[1,1]  9.037925e-06  5.976707e-08  1.324657e-04 -9.172751e-07
-#> alpha[2,1]  5.976707e-08  1.220639e-05  1.228552e-06  1.729148e-04
-#> beta[1,1]   1.324657e-04  1.228552e-06  9.865942e-03  3.421058e-05
-#> beta[2,1]  -9.172751e-07  1.729148e-04  3.421058e-05  1.342143e-02
-#> beta[1,2]  -1.461561e-05  3.636233e-06  2.406011e-04 -2.775400e-05
-#> beta[2,2]  -8.783501e-08 -2.074477e-05 -3.518128e-06  3.344296e-04
-#> psi[1,1]   -1.129059e-10  5.658287e-10 -1.922468e-08  1.714254e-08
-#> psi[2,1]    3.104202e-10 -2.320483e-09  6.733151e-09 -4.759480e-08
-#> psi[2,2]   -3.237364e-10 -1.740476e-10 -6.774058e-09  2.543524e-10
+#> alpha[1,1]  9.037921e-06  5.974108e-08  1.324657e-04 -9.176395e-07
+#> alpha[2,1]  5.974108e-08  1.220640e-05  1.228137e-06  1.729149e-04
+#> beta[1,1]   1.324657e-04  1.228137e-06  9.865937e-03  3.418340e-05
+#> beta[2,1]  -9.176395e-07  1.729149e-04  3.418340e-05  1.342143e-02
+#> beta[1,2]  -1.461560e-05  3.636250e-06  2.406001e-04 -2.775423e-05
+#> beta[2,2]  -8.779245e-08 -2.074479e-05 -3.518374e-06  3.344289e-04
+#> psi[1,1]   -1.135624e-10  5.657416e-10 -1.927521e-08  1.713953e-08
+#> psi[2,1]    3.109513e-10 -2.320929e-09  6.775196e-09 -4.763081e-08
+#> psi[2,2]   -3.237051e-10 -1.724467e-10 -6.772959e-09  3.731828e-10
 #>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]
-#> alpha[1,1] -1.461561e-05 -8.783501e-08 -1.129059e-10  3.104202e-10
-#> alpha[2,1]  3.636233e-06 -2.074477e-05  5.658287e-10 -2.320483e-09
-#> beta[1,1]   2.406011e-04 -3.518128e-06 -1.922468e-08  6.733151e-09
-#> beta[2,1]  -2.775400e-05  3.344296e-04  1.714254e-08 -4.759480e-08
-#> beta[1,2]   5.469971e-03  1.497446e-05  1.079425e-08 -6.118042e-08
-#> beta[2,2]   1.497446e-05  7.419047e-03 -1.701857e-09  1.858511e-08
-#> psi[1,1]    1.079425e-08 -1.701857e-09  1.046051e-08  6.378776e-11
-#> psi[2,1]   -6.118042e-08  1.858511e-08  6.378776e-11  7.297133e-09
-#> psi[2,2]   -7.500686e-09 -9.163103e-08  1.160037e-12  9.082937e-11
+#> alpha[1,1] -1.461560e-05 -8.779245e-08 -1.135624e-10  3.109513e-10
+#> alpha[2,1]  3.636250e-06 -2.074479e-05  5.657416e-10 -2.320929e-09
+#> beta[1,1]   2.406001e-04 -3.518374e-06 -1.927521e-08  6.775196e-09
+#> beta[2,1]  -2.775423e-05  3.344289e-04  1.713953e-08 -4.763081e-08
+#> beta[1,2]   5.469967e-03  1.495985e-05  1.079479e-08 -6.118025e-08
+#> beta[2,2]   1.495985e-05  7.419051e-03 -1.701655e-09  1.858642e-08
+#> psi[1,1]    1.079479e-08 -1.701655e-09  1.045797e-08  6.374419e-11
+#> psi[2,1]   -6.118025e-08  1.858642e-08  6.374419e-11  7.297128e-09
+#> psi[2,2]   -7.497457e-09 -9.162034e-08  1.159421e-12  9.050842e-11
 #>                 psi[2,2]
-#> alpha[1,1] -3.237364e-10
-#> alpha[2,1] -1.740476e-10
-#> beta[1,1]  -6.774058e-09
-#> beta[2,1]   2.543524e-10
-#> beta[1,2]  -7.500686e-09
-#> beta[2,2]  -9.163103e-08
-#> psi[1,1]    1.160037e-12
-#> psi[2,1]    9.082937e-11
-#> psi[2,2]    2.030672e-08
+#> alpha[1,1] -3.237051e-10
+#> alpha[2,1] -1.724467e-10
+#> beta[1,1]  -6.772959e-09
+#> beta[2,1]   3.731828e-10
+#> beta[1,2]  -7.497457e-09
+#> beta[2,2]  -9.162034e-08
+#> psi[1,1]    1.159421e-12
+#> psi[2,1]    9.050842e-11
+#> psi[2,2]    2.030208e-08
 #> 
 #> $`5`
 #>               alpha[1,1]    alpha[2,1]     beta[1,1]     beta[2,1]
-#> alpha[1,1]  9.968765e-06 -1.649481e-06  3.243369e-06 -5.834361e-06
-#> alpha[2,1] -1.649481e-06  8.582763e-06 -5.970011e-07  3.749463e-06
-#> beta[1,1]   3.243369e-06 -5.970011e-07  9.208955e-03 -1.527446e-03
-#> beta[2,1]  -5.834361e-06  3.749463e-06 -1.527446e-03  8.067446e-03
+#> alpha[1,1]  9.968765e-06 -1.649481e-06  3.243369e-06 -5.834360e-06
+#> alpha[2,1] -1.649481e-06  8.582763e-06 -5.970010e-07  3.749463e-06
+#> beta[1,1]   3.243369e-06 -5.970010e-07  9.208955e-03 -1.527446e-03
+#> beta[2,1]  -5.834360e-06  3.749463e-06 -1.527446e-03  8.067446e-03
 #> beta[1,2]  -2.883280e-05  4.309158e-06  1.910781e-03 -3.231549e-04
-#> beta[2,2]   4.102747e-06 -2.945767e-05 -3.160643e-04  1.665061e-03
-#> psi[1,1]   -1.882768e-10 -1.905610e-12 -6.113308e-08  1.077727e-08
-#> psi[2,1]   -6.861783e-10 -2.632182e-10  1.336251e-08 -2.492222e-08
-#> psi[2,2]    3.084088e-10  3.771732e-10 -6.413851e-10 -7.782767e-09
+#> beta[2,2]   4.102748e-06 -2.945767e-05 -3.160643e-04  1.665061e-03
+#> psi[1,1]   -1.882548e-10 -1.905602e-12 -6.112600e-08  1.077605e-08
+#> psi[2,1]   -6.861821e-10 -2.632186e-10  1.336133e-08 -2.492199e-08
+#> psi[2,2]    3.084245e-10  3.771478e-10 -6.415375e-10 -7.780185e-09
 #>                beta[1,2]     beta[2,2]      psi[1,1]      psi[2,1]
-#> alpha[1,1] -2.883280e-05  4.102747e-06 -1.882768e-10 -6.861783e-10
-#> alpha[2,1]  4.309158e-06 -2.945767e-05 -1.905610e-12 -2.632182e-10
-#> beta[1,1]   1.910781e-03 -3.160643e-04 -6.113308e-08  1.336251e-08
-#> beta[2,1]  -3.231549e-04  1.665061e-03  1.077727e-08 -2.492222e-08
-#> beta[1,2]   9.374542e-03 -1.546093e-03 -2.403143e-09 -2.717622e-08
-#> beta[2,2]  -1.546093e-03  8.178012e-03  1.648206e-09  1.075495e-08
-#> psi[1,1]   -2.403143e-09  1.648206e-09  1.982441e-08 -3.299117e-09
-#> psi[2,1]   -2.717622e-08  1.075495e-08 -3.299117e-09  8.842518e-09
-#> psi[2,2]    2.272115e-08 -8.225604e-08  5.501723e-10 -2.854267e-09
+#> alpha[1,1] -2.883280e-05  4.102748e-06 -1.882548e-10 -6.861821e-10
+#> alpha[2,1]  4.309158e-06 -2.945767e-05 -1.905602e-12 -2.632186e-10
+#> beta[1,1]   1.910781e-03 -3.160643e-04 -6.112600e-08  1.336133e-08
+#> beta[2,1]  -3.231549e-04  1.665061e-03  1.077605e-08 -2.492199e-08
+#> beta[1,2]   9.374542e-03 -1.546093e-03 -2.402870e-09 -2.717626e-08
+#> beta[2,2]  -1.546093e-03  8.178012e-03  1.648020e-09  1.075498e-08
+#> psi[1,1]   -2.402870e-09  1.648020e-09  1.981985e-08 -3.298357e-09
+#> psi[2,1]   -2.717626e-08  1.075498e-08 -3.298357e-09  8.842392e-09
+#> psi[2,2]    2.272046e-08 -8.224712e-08  5.500456e-10 -2.854522e-09
 #>                 psi[2,2]
-#> alpha[1,1]  3.084088e-10
-#> alpha[2,1]  3.771732e-10
-#> beta[1,1]  -6.413851e-10
-#> beta[2,1]  -7.782767e-09
-#> beta[1,2]   2.272115e-08
-#> beta[2,2]  -8.225604e-08
-#> psi[1,1]    5.501723e-10
-#> psi[2,1]   -2.854267e-09
-#> psi[2,2]    1.481763e-08
+#> alpha[1,1]  3.084245e-10
+#> alpha[2,1]  3.771478e-10
+#> beta[1,1]  -6.415375e-10
+#> beta[2,1]  -7.780185e-09
+#> beta[1,2]   2.272046e-08
+#> beta[2,2]  -8.224712e-08
+#> psi[1,1]    5.500456e-10
+#> psi[2,1]   -2.854522e-09
+#> psi[2,2]    1.481453e-08
 #> 
 converged(fit)
 #>    1    2    3    4    5 
@@ -1281,103 +1403,103 @@ converged(fit)
 confint(fit)
 #> $`1`
 #>                      est           se          z            p          2.5%
-#> alpha[1,1]  3.681113e-03 3.227389e-03  1.1405855 2.540425e-01 -0.0026444529
-#> alpha[2,1]  3.388633e-03 3.082195e-03  1.0994219 2.715841e-01 -0.0026523589
-#> beta[1,1]   3.316128e-01 9.411073e-02  3.5236448 4.256545e-04  0.1471591380
-#> beta[2,1]  -1.976311e-02 9.068063e-02 -0.2179420 8.274743e-01 -0.1974938774
-#> beta[1,2]   2.701811e-02 8.853515e-02  0.3051682 7.602381e-01 -0.1465075953
-#> beta[2,2]   5.392600e-01 8.505816e-02  6.3398976 2.299180e-10  0.3725490805
-#> psi[1,1]    9.953216e-04 1.407784e-04  7.0701288 1.547899e-12  0.0007194010
-#> psi[2,1]    6.207966e-05 9.621458e-05  0.6452209 5.187840e-01 -0.0001264975
-#> psi[2,2]    9.262859e-04 1.310178e-04  7.0699239 1.550186e-12  0.0006694957
+#> alpha[1,1]  3.681258e-03 3.227476e-03  1.1405998 2.540365e-01 -0.0026444779
+#> alpha[2,1]  3.389074e-03 3.082218e-03  1.0995569 2.715252e-01 -0.0026519619
+#> beta[1,1]   3.316144e-01 9.411323e-02  3.5235689 4.257764e-04  0.1471559055
+#> beta[2,1]  -1.979121e-02 9.068128e-02 -0.2182502 8.272342e-01 -0.1975232571
+#> beta[1,2]   2.702384e-02 8.853749e-02  0.3052249 7.601949e-01 -0.1465064496
+#> beta[2,2]   5.392842e-01 8.505872e-02  6.3401398 2.295568e-10  0.3725721424
+#> psi[1,1]    9.953749e-04 1.407751e-04  7.0706731 1.541840e-12  0.0007194607
+#> psi[2,1]    6.210047e-05 9.622053e-05  0.6453973 5.186698e-01 -0.0001264883
+#> psi[2,2]    9.263008e-04 1.310061e-04  7.0706717 1.541856e-12  0.0006695336
 #>                   97.5%
-#> alpha[1,1] 0.0100066787
-#> alpha[2,1] 0.0094296254
-#> beta[1,1]  0.5160664151
-#> beta[2,1]  0.1579676511
-#> beta[1,2]  0.2005438122
-#> beta[2,2]  0.7059709301
-#> psi[1,1]   0.0012712423
-#> psi[2,1]   0.0002506568
-#> psi[2,2]   0.0011830761
+#> alpha[1,1] 0.0100069938
+#> alpha[2,1] 0.0094301092
+#> beta[1,1]  0.5160729851
+#> beta[2,1]  0.1579408399
+#> beta[1,2]  0.2005541393
+#> beta[2,2]  0.7059961924
+#> psi[1,1]   0.0012712891
+#> psi[2,1]   0.0002506892
+#> psi[2,2]   0.0011830679
 #> 
 #> $`2`
 #>                      est           se          z            p          2.5%
 #> alpha[1,1] -0.0022590236 3.213286e-03 -0.7030259 4.820396e-01 -8.556949e-03
 #> alpha[2,1] -0.0140464491 3.726159e-03 -3.7696856 1.634533e-04 -2.134959e-02
-#> beta[1,1]   0.5466784933 8.378640e-02  6.5246690 6.815187e-11  3.824602e-01
-#> beta[2,1]  -0.0201029610 9.704837e-02 -0.2071437 8.358976e-01 -2.103143e-01
+#> beta[1,1]   0.5466784931 8.378639e-02  6.5246690 6.815187e-11  3.824602e-01
+#> beta[2,1]  -0.0201029608 9.704837e-02 -0.2071437 8.358976e-01 -2.103143e-01
 #> beta[1,2]  -0.0487578583 8.312474e-02 -0.5865626 5.574975e-01 -2.116793e-01
-#> beta[2,2]   0.2974501650 9.594100e-02  3.1003448 1.932955e-03  1.094093e-01
-#> psi[1,1]    0.0007904391 1.117994e-04  7.0701547 1.547611e-12  5.713163e-04
-#> psi[2,1]    0.0001392242 9.234984e-05  1.5075737 1.316637e-01 -4.177817e-05
-#> psi[2,2]    0.0010550295 1.492216e-04  7.0702216 1.546865e-12  7.625606e-04
+#> beta[2,2]   0.2974501651 9.594100e-02  3.1003448 1.932955e-03  1.094093e-01
+#> psi[1,1]    0.0007904391 1.117861e-04  7.0709957 1.538259e-12  5.713423e-04
+#> psi[2,1]    0.0001392242 9.234934e-05  1.5075819 1.316616e-01 -4.177719e-05
+#> psi[2,2]    0.0010550295 1.492046e-04  7.0710248 1.537937e-12  7.625938e-04
 #>                    97.5%
 #> alpha[1,1]  0.0040389020
 #> alpha[2,1] -0.0067433111
-#> beta[1,1]   0.7108968100
-#> beta[2,1]   0.1701083451
+#> beta[1,1]   0.7108968096
+#> beta[2,1]   0.1701083452
 #> beta[1,2]   0.1141636332
-#> beta[2,2]   0.4854910619
-#> psi[1,1]    0.0010095619
-#> psi[2,1]    0.0003202266
-#> psi[2,2]    0.0013474983
+#> beta[2,2]   0.4854910615
+#> psi[1,1]    0.0010095358
+#> psi[2,1]    0.0003202256
+#> psi[2,2]    0.0013474651
 #> 
 #> $`3`
 #>                      est           se          z            p          2.5%
-#> alpha[1,1] -0.0019925643 0.0030705878 -0.6489195 5.163904e-01 -0.0080108057
-#> alpha[2,1] -0.0025230684 0.0034328962 -0.7349679 4.623591e-01 -0.0092514213
-#> beta[1,1]   0.5281054864 0.0928684185  5.6865993 1.295940e-08  0.3460867309
-#> beta[2,1]  -0.3325010260 0.1012572778 -3.2837247 1.024449e-03 -0.5309616437
-#> beta[1,2]   0.0108537076 0.0824564731  0.1316295 8.952773e-01 -0.1507580100
-#> beta[2,2]   0.3614197820 0.0896268714  4.0324936 5.518813e-05  0.1857543420
-#> psi[1,1]    0.0009432483 0.0001332984  7.0762177 1.481421e-12  0.0006819883
-#> psi[2,1]   -0.0002017400 0.0001065948 -1.8925877 5.841271e-02 -0.0004106619
-#> psi[2,2]    0.0011560434 0.0001635980  7.0663655 1.590442e-12  0.0008353972
+#> alpha[1,1] -0.0019925642 0.0030705878 -0.6489195 5.163904e-01 -0.0080108056
+#> alpha[2,1] -0.0025230686 0.0034328962 -0.7349679 4.623590e-01 -0.0092514215
+#> beta[1,1]   0.5281054819 0.0928684187  5.6865993 1.295941e-08  0.3460867259
+#> beta[2,1]  -0.3325010284 0.1012572779 -3.2837247 1.024449e-03 -0.5309616463
+#> beta[1,2]   0.0108537133 0.0824564733  0.1316296 8.952773e-01 -0.1507580047
+#> beta[2,2]   0.3614197841 0.0896268714  4.0324936 5.518812e-05  0.1857543440
+#> psi[1,1]    0.0009432483 0.0001332829  7.0770384 1.472678e-12  0.0006820186
+#> psi[2,1]   -0.0002017400 0.0001065939 -1.8926035 5.841062e-02 -0.0004106601
+#> psi[2,2]    0.0011560434 0.0001635818  7.0670678 1.582417e-12  0.0008354290
 #>                    97.5%
 #> alpha[1,1]  4.025677e-03
-#> alpha[2,1]  4.205285e-03
+#> alpha[2,1]  4.205284e-03
 #> beta[1,1]   7.101242e-01
 #> beta[2,1]  -1.340404e-01
 #> beta[1,2]   1.724654e-01
 #> beta[2,2]   5.370852e-01
-#> psi[1,1]    1.204508e-03
-#> psi[2,1]    7.181955e-06
-#> psi[2,2]    1.476690e-03
+#> psi[1,1]    1.204478e-03
+#> psi[2,1]    7.180218e-06
+#> psi[2,2]    1.476658e-03
 #> 
 #> $`4`
 #>                      est           se           z            p          2.5%
-#> alpha[1,1] -1.089166e-02 3.006314e-03 -3.62292842 2.912864e-04 -0.0167839288
-#> alpha[2,1]  9.437632e-05 3.493765e-03  0.02701279 9.784495e-01 -0.0067532767
-#> beta[1,1]   1.608479e-01 9.932745e-02  1.61937029 1.053676e-01 -0.0338303033
-#> beta[2,1]  -1.218304e-01 1.158509e-01 -1.05161361 2.929769e-01 -0.3488939043
-#> beta[1,2]  -2.989201e-02 7.395925e-02 -0.40416863 6.860887e-01 -0.1748494769
-#> beta[2,2]   4.818154e-01 8.613389e-02  5.59379587 2.221581e-08  0.3129960724
-#> psi[1,1]    7.231711e-04 1.022766e-04  7.07073800 1.541119e-12  0.0005227126
-#> psi[2,1]    4.354433e-06 8.542326e-05  0.05097479 9.593456e-01 -0.0001630721
-#> psi[2,2]    1.007466e-03 1.425016e-04  7.06985226 1.550987e-12  0.0007281675
+#> alpha[1,1] -1.089171e-02 3.006313e-03 -3.62294498 2.912678e-04 -0.0167839743
+#> alpha[2,1]  9.445019e-05 3.493766e-03  0.02703392 9.784327e-01 -0.0067532050
+#> beta[1,1]   1.608442e-01 9.932742e-02  1.61933349 1.053755e-01 -0.0338339489
+#> beta[2,1]  -1.218245e-01 1.158509e-01 -1.05156303 2.930001e-01 -0.3488881472
+#> beta[1,2]  -2.989187e-02 7.395923e-02 -0.40416690 6.860900e-01 -0.1748492925
+#> beta[2,2]   4.818154e-01 8.613391e-02  5.59379501 2.221592e-08  0.3129960778
+#> psi[1,1]    7.231707e-04 1.022642e-04  7.07159174 1.531665e-12  0.0005227365
+#> psi[2,1]    4.352509e-06 8.542323e-05  0.05095229 9.593635e-01 -0.0001630739
+#> psi[2,2]    1.007466e-03 1.424854e-04  7.07066378 1.541943e-12  0.0007281999
 #>                    97.5%
-#> alpha[1,1] -0.0049993936
-#> alpha[2,1]  0.0069420293
-#> beta[1,1]   0.3555261485
-#> beta[2,1]   0.1052331866
-#> beta[1,2]   0.1150654586
-#> beta[2,2]   0.6506347132
-#> psi[1,1]    0.0009236296
-#> psi[2,1]    0.0001717809
-#> psi[2,2]    0.0012867636
+#> alpha[1,1] -0.0049994421
+#> alpha[2,1]  0.0069421053
+#> beta[1,1]   0.3555223954
+#> beta[2,1]   0.1052390784
+#> beta[1,2]   0.1150655499
+#> beta[2,2]   0.6506348040
+#> psi[1,1]    0.0009236048
+#> psi[2,1]    0.0001717790
+#> psi[2,2]    0.0012867322
 #> 
 #> $`5`
 #>                      est           se          z            p          2.5%
-#> alpha[1,1] -0.0005130395 3.157335e-03 -0.1624913 8.709190e-01 -0.0067013026
+#> alpha[1,1] -0.0005130395 3.157335e-03 -0.1624913 8.709190e-01 -0.0067013027
 #> alpha[2,1]  0.0018096495 2.929635e-03  0.6177047 5.367700e-01 -0.0039323303
-#> beta[1,1]   0.2990566796 9.596330e-02  3.1163651 1.830954e-03  0.1109720689
-#> beta[2,1]   0.0348620022 8.981896e-02  0.3881363 6.979151e-01 -0.1411799277
-#> beta[1,2]  -0.0801683250 9.682222e-02 -0.8279951 4.076733e-01 -0.2699363833
-#> beta[2,2]   0.4658898986 9.043236e-02  5.1518051 2.579910e-07  0.2886457290
-#> psi[1,1]    0.0009954749 1.407992e-04  7.0701747 1.547387e-12  0.0007195136
-#> psi[2,1]   -0.0001656666 9.403467e-05 -1.7617610 7.810968e-02 -0.0003499712
-#> psi[2,2]    0.0008606358 1.217277e-04  7.0701741 1.547394e-12  0.0006220540
+#> beta[1,1]   0.2990566814 9.596330e-02  3.1163651 1.830954e-03  0.1109720705
+#> beta[2,1]   0.0348620014 8.981896e-02  0.3881363 6.979152e-01 -0.1411799285
+#> beta[1,2]  -0.0801683253 9.682222e-02 -0.8279951 4.076733e-01 -0.2699363839
+#> beta[2,2]   0.4658898993 9.043236e-02  5.1518051 2.579910e-07  0.2886457293
+#> psi[1,1]    0.0009954749 1.407830e-04  7.0709883 1.538341e-12  0.0007195453
+#> psi[2,1]   -0.0001656666 9.403399e-05 -1.7617736 7.810755e-02 -0.0003499699
+#> psi[2,2]    0.0008606358 1.217150e-04  7.0709131 1.539175e-12  0.0006220789
 #>                   97.5%
 #> alpha[1,1] 5.675224e-03
 #> alpha[2,1] 7.551629e-03
@@ -1385,9 +1507,9 @@ confint(fit)
 #> beta[2,1]  2.109039e-01
 #> beta[1,2]  1.095997e-01
 #> beta[2,2]  6.431341e-01
-#> psi[1,1]   1.271436e-03
-#> psi[2,1]   1.863795e-05
-#> psi[2,2]   1.099218e-03
+#> psi[1,1]   1.271405e-03
+#> psi[2,1]   1.863663e-05
+#> psi[2,2]   1.099193e-03
 #> 
 plot(fit)
 

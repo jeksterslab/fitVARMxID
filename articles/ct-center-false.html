@@ -59,7 +59,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-20</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/jeksterslab/fitVARMxID/blob/main/vignettes/ct-center-false.Rmd" class="external-link"><code>vignettes/ct-center-false.Rmd</code></a></small>
       <div class="d-none name"><code>ct-center-false.Rmd</code></div>
@@ -70,15 +70,15 @@ Agaloos Pesigan</h4>
 <div class="section level2">
 <h2 id="model">Model<a class="anchor" aria-label="anchor" href="#model"></a>
 </h2>
-<p>The measurement model is given by <span class="math display">\begin{equation}
-  \mathbf{y}_{i, t}
+<p>The measurement model is given by <span class="math display">
+\mathbf{y}_{i, t}
   =
   \boldsymbol{\eta}_{i, t}
-\end{equation}</span> where <span class="math inline">\mathbf{y}_{i,
-t}</span>, and <span class="math inline">\boldsymbol{\eta}_{i, t}</span>
-are random variables.</p>
-<p>The dynamic structure is given by <span class="math display">\begin{equation}
-   \mathrm{d}
+</span> where <span class="math inline">\mathbf{y}_{i, t}</span>, and
+<span class="math inline">\boldsymbol{\eta}_{i, t}</span> are random
+variables.</p>
+<p>The dynamic structure is given by <span class="math display">
+\mathrm{d}
    \boldsymbol{\eta}_{i, t}
    =
    \left(
@@ -92,8 +92,9 @@ are random variables.</p>
    \boldsymbol{\Psi}^{\frac{1}{2}}
    \mathrm{d}
    \mathbf{W}_{i, t}
-\end{equation}</span> where <span class="math inline">\mathrm{d}\boldsymbol{W}</span> is a Wiener process
-or Brownian motion, which represents random fluctuations, <span class="math inline">\boldsymbol{\eta}_{i, t}</span> is a random
+</span> where <span class="math inline">\mathbf{W}_{i, t}</span> is a
+Wiener process or Brownian motion and <span class="math inline">\mathrm{d}\mathbf{W}_{i, t}</span> is its increment,
+which represents random fluctuations, <span class="math inline">\boldsymbol{\eta}_{i, t}</span> is a random
 variable, and <span class="math inline">\boldsymbol{\alpha}</span>,
 <span class="math inline">\boldsymbol{\beta}</span>, and <span class="math inline">\boldsymbol{\Psi}</span> are model parameters. Here,
 <span class="math inline">\boldsymbol{\eta}_{i, t}</span> is a vector of
@@ -101,7 +102,11 @@ latent variables at time <span class="math inline">t</span> and
 individual <span class="math inline">i</span>. <span class="math inline">\boldsymbol{\alpha}</span> denotes a vector of
 intercepts, <span class="math inline">\boldsymbol{\beta}</span> a matrix
 of auto and cross effect coefficients, and <span class="math inline">\boldsymbol{\Psi}</span> the diffusion matrix, the
-covariance matrix of the random fluctuations per unit of time.</p>
+covariance matrix of the random fluctuations per unit of time. The
+estimates are in the units of the data and of <code>time</code>, and the
+fit does not depend on these units: each <code>id</code> is fitted in
+internal units (see <code>scale</code> in
+<code><a href="../reference/FitVARMxIDControl.html">FitVARMxIDControl()</a></code>).</p>
 </div>
 <div class="section level2">
 <h2 id="data-generation">Data Generation<a class="anchor" aria-label="anchor" href="#data-generation"></a>
@@ -113,12 +118,12 @@ covariance matrix of the random fluctuations per unit of time.</p>
 points and <span class="math inline">n = 100</span> be the number of
 individuals.</p>
 <p>Let the initial condition <span class="math inline">\boldsymbol{\eta}_{0}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\eta}_{0} \sim \mathcal{N} \left(
 \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0},
 \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0} \right)
-\end{equation}</span></p>
-<p><span class="math display">\begin{equation}
+</span></p>
+<p><span class="math display">
 \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -128,8 +133,8 @@ individuals.</p>
   4.7496423 \\
 \end{array}
 \right)
-\end{equation}</span></p>
-<p><span class="math display">\begin{equation}
+</span></p>
+<p><span class="math display">
 \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -139,9 +144,9 @@ individuals.</p>
   0.0264402 &amp; 0.1435024 &amp; 0.2059558 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 <p>Let the constant vector <span class="math inline">\boldsymbol{\alpha}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\alpha}
 =
 \left(
@@ -151,9 +156,9 @@ individuals.</p>
   0.2861395 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 <p>Let the drift matrix <span class="math inline">\boldsymbol{\beta}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\beta}
 =
 \left(
@@ -163,9 +168,9 @@ individuals.</p>
   -0.4499449 &amp; 0.7292862 &amp; -0.6931472 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 <p>Let the dynamic process noise <span class="math inline">\boldsymbol{\Psi}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\Psi}
 =
 \left(
@@ -175,7 +180,7 @@ individuals.</p>
   0 &amp; 0 &amp; 0.1 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 </div>
 <div class="section level3">
 <h3 id="r-function-arguments">R Function Arguments<a class="anchor" aria-label="anchor" href="#r-function-arguments"></a>

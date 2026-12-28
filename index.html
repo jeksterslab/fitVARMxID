@@ -14,8 +14,8 @@
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Fit the Vector Autoregressive Model for Multiple Individuals">
-<meta name="description" content="Fit the vector autoregressive model for multiple individuals using the OpenMx package (Hunter, 2018 &lt;doi:10.1080/10705511.2017.1369354&gt;).">
-<meta property="og:description" content="Fit the vector autoregressive model for multiple individuals using the OpenMx package (Hunter, 2018 &lt;doi:10.1080/10705511.2017.1369354&gt;).">
+<meta name="description" content="Fit the first-order vector autoregressive model for multiple individuals, one model for each individual, in discrete time or in continuous time. The models are state space models, with or without measurement error, estimated by maximum likelihood with the Kalman filter using the OpenMx package (Hunter, 2018 &lt;doi:10.1080/10705511.2017.1369354&gt;). The estimates and their sampling covariance matrices are returned by individual, for example as the input of a meta-analysis.">
+<meta property="og:description" content="Fit the first-order vector autoregressive model for multiple individuals, one model for each individual, in discrete time or in continuous time. The models are state space models, with or without measurement error, estimated by maximum likelihood with the Kalman filter using the OpenMx package (Hunter, 2018 &lt;doi:10.1080/10705511.2017.1369354&gt;). The estimates and their sampling covariance matrices are returned by individual, for example as the input of a meta-analysis.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -54,7 +54,7 @@
   <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header"><h1 id="fitvarmxid">fitVARMxID<a class="anchor" aria-label="anchor" href="#fitvarmxid"></a>
 </h1></div>
-<p>Ivan Jacob Agaloos Pesigan 2026-12-20</p>
+<p>Ivan Jacob Agaloos Pesigan 2026-12-28</p>
 <!-- README.md is generated from .setup/readme/README.Rmd. Please edit that file -->
 <!-- badges: start -->
 
@@ -99,12 +99,20 @@
 <span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/converged.html">converged</a></span><span class="op">(</span><span class="va">fit</span>, details <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span>, means <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The estimates and their sampling covariance matrices, by id, are what a second-stage model (such as a meta-analysis) needs. <code><a href="reference/Parameters.html">Parameters()</a></code> says which variables each parameter refers to.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/converged.html">converged</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, noise <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit</span>, noise <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">ok</span><span class="op">)</span><span class="op">[</span><span class="va">ok</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/Parameters.html">Parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p>With <code>ct = TRUE</code> and <code>time</code>, the model is in continuous time.</p>
+<p>The fit does not depend on the units of the data or of time (minutes or hours, a 0 to 100 scale or a 1 to 7 scale): each person is fitted in internal units, and the estimates, the standard errors, and <code>-2LL</code> are reported in the units of the data. An id that does not converge does not stop the call: <code>converged(fit, details = TRUE)</code> gives the reason, and <code><a href="reference/Refit.html">Refit()</a></code> fits chosen ids again.</p>
 </div>
 <div class="section level2">
 <h2 id="more-information">More Information<a class="anchor" aria-label="anchor" href="#more-information"></a>
 </h2>
-<p>See <a href="https://jeksterslab.github.io/fitVARMxID" class="external-link">GitHub Pages</a> for package documentation.</p>
+<p>See <a href="https://jeksterslab.github.io/fitVARMxID" class="external-link">GitHub Pages</a> for package documentation, and its articles for worked examples in discrete and continuous time and for the units of the data and of time.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

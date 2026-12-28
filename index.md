@@ -1,6 +1,6 @@
 # fitVARMxID
 
-Ivan Jacob Agaloos Pesigan 2026-12-20
+Ivan Jacob Agaloos Pesigan 2026-12-28
 
 ## Description
 
@@ -48,12 +48,33 @@ person. The data have one row per person and occasion, in time order.
 [`converged`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)`(``fit``, details ``=`` ``TRUE``)`\
 [`summary`](https://rdrr.io/r/base/summary.html)`(``fit``, means ``=`` ``TRUE``)`
 
+The estimates and their sampling covariance matrices, by id, are what a
+second-stage model (such as a meta-analysis) needs.
+[`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md)
+says which variables each parameter refers to.
+
+\
+`ok`` ``<-`` `[`converged`](https://jeksterslab.github.io/fitVARMxID/reference/converged.md)`(``fit``)`\
+`y`` ``<-`` `[`coef`](https://rdrr.io/r/stats/coef.html)`(``fit``, noise ``=`` ``FALSE``)`\
+`v`` ``<-`` `[`vcov`](https://rdrr.io/r/stats/vcov.html)`(``fit``, noise ``=`` ``FALSE``)`\
+[`identical`](https://rdrr.io/r/base/identical.html)`(`[`names`](https://rdrr.io/r/base/names.html)`(``y``)``, `[`names`](https://rdrr.io/r/base/names.html)`(``ok``)``[``ok``]``)`\
+[`Parameters`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md)`(``fit``)`
+
 With `ct = TRUE` and `time`, the model is in continuous time.
+
+The fit does not depend on the units of the data or of time (minutes or
+hours, a 0 to 100 scale or a 1 to 7 scale): each person is fitted in
+internal units, and the estimates, the standard errors, and `-2LL` are
+reported in the units of the data. An id that does not converge does not
+stop the call: `converged(fit, details = TRUE)` gives the reason, and
+[`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
+fits chosen ids again.
 
 ## More Information
 
 See [GitHub Pages](https://jeksterslab.github.io/fitVARMxID) for package
-documentation.
+documentation, and its articles for worked examples in discrete and
+continuous time and for the units of the data and of time.
 
 ## References
 

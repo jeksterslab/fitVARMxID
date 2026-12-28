@@ -30,7 +30,7 @@ plot(
 
 - level:
 
-  the confidence level required.
+  The confidence level, a number between 0 and 1.
 
 - setpoint:
 
@@ -65,8 +65,9 @@ plot(
 - se:
 
   Character string. The sampling covariance matrix: `"model"`, the
-  inverse of the information matrix, or `"small"`, the small-sample
-  sandwich (see the argument `se` of
+  inverse of the information matrix (for the variances and covariances,
+  by the delta method), or `"small"`, the small-sample sandwich (see the
+  argument `se` of
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md);
   available when the fit has `se = "small"`). `NULL` (the default) uses
   the `se` of the fit.
@@ -79,6 +80,9 @@ plot(
 
   Positive integer. Number of cores to use, capped as in
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md).
+  Used only for the model-based standard errors of a fit with
+  `stable = TRUE`, which are computed numerically; everything else takes
+  less time than starting the cores.
 
 - ...:
 

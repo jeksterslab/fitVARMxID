@@ -13,15 +13,16 @@
   (nu), `error` (theta), `init_mean` (mu0), and `init_cov` (sigma0). The
   structure arguments `noise = c("full", "diag")`,
   `error = c("none", "diag", "full")`, and
-  `initial = c("stationary", "diffuse", "values", "free")` replace the
-  switches, and the named lists `free`, `values`, `lbound`, `ubound`,
-  and `equal` replace the per-matrix arguments (`beta_free`,
-  `psi_d_values`, `mu0_fixed`, …). Values of the covariance blocks are
-  given on the covariance scale.
+  `initial = c("stationary", "diffuse", "values")` replace the switches,
+  and the named lists `free`, `values`, `lbound`, `ubound`, and `equal`
+  replace the per-matrix arguments (`beta_free`, `psi_d_values`,
+  `mu0_fixed`, …). Values of the covariance blocks are given on the
+  covariance scale.
 - New function
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
   holds the fitting options (`seed`, `tries_explore`, `tries_local`,
-  `max_attempts`, `rescue`, `silent`, `ncores`), passed with `control`.
+  `max_attempts`, `rescue`, `silent`, `ncores`, `scale`), passed with
+  `control`.
 - The argument names of fitVARMxID 1.0 are removed: the per-matrix
   arguments of
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
@@ -73,7 +74,7 @@
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) report `effects` as
   usual. With `initial = "stationary"` (the default), estimates are
   already stable in practice; `stable = TRUE` matters mainly with
-  `initial = "diffuse"`, `"values"`, or `"free"`.
+  `initial = "diffuse"` or `"values"`.
 - `se = c("model", "small")` replaces `robust`. `se = "small"`, for
   discrete-time models without measurement error, gives the small-sample
   (HC3-type) sandwich of the intercept (or setpoint) and `effects` from
@@ -101,6 +102,44 @@
   `noise`, …).
 - [`summary()`](https://rdrr.io/r/base/summary.html) gives the columns
   `block`, `to`, and `from`.
+- The fit no longer depends on the units of the data or of time. New
+  argument `FitVARMxIDControl(scale = TRUE)`: each id is fitted in
+  internal units (its observed variables divided by their standard
+  deviation within the id and, in continuous time, `time` by its median
+  interval, both rounded to a power of 2), and the estimates, the
+  standard errors, and `-2LL` are reported in the units of the data. The
+  model is the same; `values`, `lbound`, and `ubound` are given in the
+  units of the data. Before, data with large variances (about 900 or
+  more), variables on very different scales, or a time unit much smaller
+  than the interval between observations went to the rescue passes or
+  did not converge. The units of an id do not depend on the other ids.
+  The new element `scale` of the fit holds them; the OpenMx models in
+  `model` and `output` are in internal units. `scale = FALSE` fits in
+  the units of the data. See the section Units of
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
+  and the article [Units of the Data and of
+  Time](https://jeksterslab.github.io/fitVARMxID/articles/units.html).
+- The default upper bound of a variance is about 100 times the variance
+  of its variable within the id (it was 650 in the units of the data),
+  with `scale = TRUE` and with `scale = FALSE`. The default bounds of
+  `effects` (`-2.5` and `2.5` in discrete time) apply in the units the
+  id is fitted in.
+- The initial condition is no longer estimated. One series has one first
+  observation, which does not identify an initial mean and covariance
+  matrix: with a free initial covariance the fit did not converge (90 to
+  1066 seconds per id in a check), and the “estimate” of the initial
+  mean was the first observation. `initial = "free"` is an error that
+  says so, and `init_mean` and `init_cov` are blocks of `values` only
+  (with `initial = "values"`), not of `free`, `lbound`, `ubound`, or
+  `equal`. fitVARMxID 1.0 could free them with `mu0_fixed = FALSE` and
+  `sigma0_fixed = FALSE`: use `initial = "diffuse"` or
+  `initial = "values"`.
+- `initial = "diffuse"` is a zero mean and a diagonal covariance matrix
+  with 1000 times the variance of each observed variable within the id
+  (it was the identity matrix in the units of the data, so the fit
+  depended on the units: with variances near 10000, 0 of 20 series
+  converged in a check, about 293 seconds each; now 20 of 20 at under a
+  second). Fits with `initial = "diffuse"` change.
 
 ### Minor
 
@@ -114,10 +153,7 @@
   percent.
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
   raises them.
-- Documentation: `initial = "diffuse"` fixes the initial mean at zero
-  and the initial covariance at the identity matrix (the help said
-  “diffuse”; results unchanged). New section “Convergence and failed
-  ids” in the help of
+- Documentation: new section “Convergence and failed ids” in the help of
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md).
   The vignettes use
   [`FitVARMxIDControl()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDControl.md)
@@ -127,37 +163,81 @@
   argument named; tests write only to
   [`tempdir()`](https://rdrr.io/r/base/tempfile.html) and skip long fits
   on CRAN.
-- Standard errors are more precise for models with measurement error.
-  The numerical Hessian of OpenMx now uses a step size of `1e-5` (the
-  OpenMx default is `1e-7`) for the fits; the user’s own OpenMx option
-  is restored afterwards. Against an independent reference, the errors
-  of the standard errors were typically below 3 percent, but reached 8
-  to 72 percent in series with an `error` variance estimated close to
-  zero; they are now at most .03 percent in all but one of the series
-  checked. They can still be imprecise when a variance is estimated very
-  close to zero. The estimates and the log-likelihood do not change in
-  practice. An id with a nearly singular Hessian (typically, a variance
-  estimated as zero) can change between converged and not converged; see
-  `var_near_zero`.
+- Standard errors are more precise for models with measurement error,
+  for series close to instability, and for densely sampled series. The
+  step size of the numerical Hessian of OpenMx is now chosen for each
+  id: `1e-5` (the OpenMx default is `1e-7`), and smaller when `effects`
+  is close to instability or has small standard errors; the means
+  (`center = TRUE`) have a step of their own. The user’s own OpenMx
+  option is restored afterwards. With the OpenMx default, against an
+  independent reference, the errors of the standard errors were
+  typically below 3 percent, but reached 8 to 72 percent in series with
+  an `error` variance estimated close to zero. In a check of the new
+  steps (17 conditions, 20 new series each, fitted with both forms of
+  `center` and with and without `scale`), they were at most .05 percent
+  off in all conditions but the most densely sampled one (640
+  observations per unit of time), where 5 of the fits were .1 to 1.5
+  percent off. They can still be imprecise when a variance is estimated
+  very close to zero, and in extremely densely sampled series. The
+  estimates and the log-likelihood do not change in practice. An id with
+  a nearly singular Hessian (typically, a variance estimated as zero)
+  can change between converged and not converged; see `var_near_zero`.
 - `converged(fit, details = TRUE)$var_near_zero` names the variances of
-  `noise` and `error` estimated at or below `1e-4`. The help page of
+  `noise` and `error` estimated at or below `1e-4` times the variance of
+  their variable, so the flag does not depend on the units of the data.
+  The help page of
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md)
   says what this means for the standard errors.
 - Error messages and help for `method = "ols"` use the new argument
   names.
+- [`coef()`](https://rdrr.io/r/stats/coef.html),
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html),
+  [`confint()`](https://rdrr.io/r/stats/confint.html),
+  [`summary()`](https://rdrr.io/r/base/summary.html), and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) are much
+  faster: the model-based covariance matrix uses the delta method in
+  closed form ([`mxSE()`](https://rdrr.io/pkg/OpenMx/man/mxSE.html)
+  differentiated numerically), and
+  [`coef()`](https://rdrr.io/r/stats/coef.html) reads the values that
+  OpenMx stored. In an example with 20 ids,
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) took 0.01 seconds (was
+  1.95). The standard errors change by the error of the numerical
+  derivatives only (2 parts in 10,000 for a variance estimated at zero,
+  much less otherwise). With `stable = TRUE`,
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) still uses
+  [`mxSE()`](https://rdrr.io/pkg/OpenMx/man/mxSE.html). `ncores` is used
+  for that case only, and `method = "ols"` runs in one process, which is
+  faster.
+- An id can have any characters: `b.1`, `site-01`, or `a/b` failed
+  because OpenMx refuses some characters in the name of a model. They
+  are now replaced by `_` in the name of the model only; the results
+  keep the id.
+  ([`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md)
+  still refuses `/` and a backslash, since the ids name the files.)
+- Wrong arguments stop with a message that names them: columns that are
+  not in `data`, an `observed` variable that is not numeric (a character
+  variable crashed R in OpenMx), `ct`, `center`, `equal`, and `level` of
+  [`confint()`](https://rdrr.io/r/stats/confint.html) with a wrong value
+  (some were accepted without a message), and `free`, `lbound`, and
+  `ubound` of the wrong shape.
+- An element of the diagonal of `effects` fixed with `free$effects` and
+  without a value in `values$effects` is an error. It was fixed at the
+  starting value (0.001, or -0.1 in continuous time) without a message.
 
 ### Patch
 
-- `error = "full"` (and any full covariance block): a fit could stop
-  with a variance at zero although a better solution exists, and was
-  reported as converged (9 of 500 series with `T = 1000` in a
-  simulation, `-2LL` up to 3.4 too high). Such a fit now runs once more
-  from a positive variance, and the better fit is kept
-  (`step = "restart"`).
+- `error = "full"` (and a full `noise`): a fit could stop with a
+  variance at zero although a better solution exists, and was reported
+  as converged (9 of 500 series with `T = 1000` in a simulation, `-2LL`
+  up to 3.4 too high). Such a fit now runs once more from a positive
+  variance, and the better fit is kept (`step = "restart"`). The restart
+  covers `noise` and `error`, once per id, after the fitting passes (not
+  after the rescue ladder).
 - `converged(fit, details = TRUE)$var_near_zero` and its warning now
-  report a `noise` or `error` whose smallest eigenvalue is at or below
-  `1e-4` (was `1e-8`, which missed 52 of 75 singular matrices in the
-  same simulation).
+  report a `noise` or `error` whose correlation matrix has a smallest
+  eigenvalue at or below `1e-4` (was the covariance matrix at `1e-8`,
+  which missed 52 of 75 singular matrices in the same simulation, and
+  depended on the units).
 - [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md)
   with one value per id in `values`: each id now gets its own; every id
   got those of the first id. A list of another length is an error.
@@ -174,12 +254,11 @@
   (`reason = "bounds"`), except for a variance at its lower bound.
 - `lbound` or `ubound` of a covariance block with `NA` for some
   variances no longer fails.
-- `method = "ols"`: `lbound`, `ubound`, and `initial = "values"` or
-  `"free"`, which were ignored, are errors; a model with one variable
-  and a fixed intercept no longer fails; an id with a singular `noise`
-  is reported as not converged and no longer stops the call; generalized
-  least squares iterations that do not settle are reported as not
-  converged.
+- `method = "ols"`: `lbound`, `ubound`, and `initial = "values"`, which
+  were ignored, are errors; a model with one variable and a fixed
+  intercept no longer fails; an id with a singular `noise` is reported
+  as not converged and no longer stops the call; generalized least
+  squares iterations that do not settle are reported as not converged.
 - `se = "small"`: `NA` for an id without enough complete pairs, or with
   a pair of leverage 1, with one warning and the column `se_small` of
   `converged(fit, details = TRUE)`. The model-based standard errors were
@@ -203,10 +282,87 @@
 - A fit with a missing element in its gradient is no longer accepted as
   converged.
 - `FitVARMxIDSave(overwrite = FALSE)` stops when a saved file is from
-  other data or arguments, a successful fit deletes the error file of an
-  earlier run, and ids with `/` or a backslash are an error.
+  other data or arguments, another version of fitVARMxID or OpenMx, or
+  another optimizer; a successful fit deletes the error file of an
+  earlier run; and ids with `/` or a backslash are an error.
+- [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md):
+  the error of an id is saved as `id.Rds` in the folder `prefix_error`
+  of `path` (was `prefix_id_error.Rds`, the name of the fit of an id
+  `id_error`, which a later run could delete). An id whose fit stops
+  with an error stays in the returned object as not converged
+  (`reason = "error"`), as in
+  [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md);
+  it was dropped. A call where every id fails no longer stops.
+- [`Refit()`](https://jeksterslab.github.io/fitVARMxID/reference/Refit.md)
+  takes the values of each id (`values` with one element per id) by id:
+  after a
+  [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md)
+  that had dropped an id, it could use the values of another id.
+- A character column first in `data`, such as a character `id`, crashed
+  R in OpenMx (also in fitVARMxID 1.0.6). The models now hold only the
+  observed variables (and `time`), which also takes less memory.
+- An error while the values of one id are prepared (for example, a fixed
+  `effects` of one id that is not stationary), or a failed copy of the
+  model of the last id, marks that id only; it stopped the call. The
+  same fixed `effects` for every id that cannot be used still stops the
+  call.
+- Ids that differ but print the same (for example, `1` and `1 + 1e-16`)
+  are an error; they could not be told apart in the output and the file
+  names.
+- `values` of `effects` and of the mean blocks with the wrong shape are
+  an error; a 1 by 2 matrix of `effects` with two variables was recycled
+  into a 2 by 2 matrix without a message.
+- When `initial = "stationary"` cannot find a stationary start for an
+  `effects` with fixed and free elements, the message says so (it said
+  the fixed elements were not stationary). `method = "ols"` no longer
+  needs a stationary fixed `effects` (it conditions on the first
+  observation).
+- `method = "ols"` with every regression coefficient fixed no longer
+  fails.
+- `se = "small"` with `bias_correct = TRUE`: the standard errors of an
+  `effects` whose corrected estimate is `NA` are `NA` (they were
+  finite), and `se_small` is `FALSE`. An error in the model-based
+  covariance matrix of one id marks that id only; it stopped the call.
+- `stable = TRUE` in continuous time with a triangular `effects`: a
+  fixed diagonal element is used exactly as given (a value such as
+  `-1e-20` became zero).
+- A free variance that stops near zero while the likelihood still
+  improves as it grows is also fitted once more from a positive variance
+  (10 percent of the variance of its variable), under the same rule
+  (`step = "restart"`). Near zero the gradient of the parameter of a
+  variance is close to zero, so a fit could stay at a starting value
+  near zero and be reported as converged (1 of 200 series with
+  `error = "diag"` and `T = 1000` in a simulation: `-2LL` 0.018 too
+  high, standard errors up to four times too small). Fits with a
+  variance that is zero are unchanged.
+- The restart from outside a corner of the covariance parameterization
+  is kept when it passes the checks and the first fit does not, at an
+  equal or lower `-2LL`; it was kept only at a lower `-2LL`.
+- `equal` for a covariance block: the shared variance takes the largest
+  lower and the smallest upper bound of its elements (it took those of
+  the first element, so `ubound = list(noise = c(NA, 1))` had no
+  effect), and starts within them. Bounds that leave no value are an
+  error.
+- `lbound` or `ubound` of a free variance at or below `1e-8`, which no
+  free variance can reach, is an error that names the element. The other
+  bounds of variances hold exactly (they were off by `1e-8`).
+- A fitting pass that stops with an error no longer hands on the output
+  of the model before it: a restart or a pass of the rescue ladder that
+  failed could be read as converged with values that were never fitted.
 - [`confint()`](https://rdrr.io/r/stats/confint.html) uses `parm` (names
   or positions).
+- The warning about variances near zero names the block (`noise`,
+  `error`) and tells a variance near zero from a near singular matrix
+  (an eigenvalue, not a variance), counting the ids of each; an id with
+  a variance at its lower bound still counts for a near singular matrix.
+  The warning about a variance at its lower bound no longer says “about
+  zero” (a bound from `lbound` can be larger).
+- Help: the standard errors of the corrected `effects`
+  (`bias_correct = TRUE` with `se = "small"`) hold `noise` fixed, an
+  approximation; the socket workers of Windows (`ncores`) do not get the
+  kind of random number generator or other OpenMx options of the
+  session; the continuous-time vignettes call W, not dW, the Wiener
+  process.
 - One warning counts the converged ids with a variance estimated near
   zero (`var_near_zero`).
 - Tibbles work with `ct = TRUE`. An id with an infinite `time` or value
@@ -420,3 +576,28 @@ CRAN release: 2026-02-27
 ### Patch
 
 - Initial CRAN submission.
+- `noise = "diag"` or `error = "diag"` with a `values` matrix that has
+  covariances: a fixed block used the wrong variances (1 and 0.75 for
+  variances of 1 and a covariance of 0.5), and is now an error; a free
+  block starts at the variances.
+- When no id converged, [`print()`](https://rdrr.io/r/base/print.html)
+  and [`summary()`](https://rdrr.io/r/base/summary.html) show the
+  convergence and the reasons,
+  [`coef()`](https://rdrr.io/r/stats/coef.html),
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html), and
+  [`confint()`](https://rdrr.io/r/stats/confint.html) with `all = TRUE`
+  return `NA` for every id, and
+  [`Parameters()`](https://jeksterslab.github.io/fitVARMxID/reference/Parameters.md)
+  works; all of them stopped with an error.
+- An empty id (`""`) is an error with a message (was “subscript out of
+  bounds”).
+- Ids named like an argument of
+  [`rbind()`](https://rdrr.io/r/base/cbind.html) (such as
+  `deparse.level`) no longer give a wrong `n_time` for the other ids.
+- `summary(fit, means = TRUE, all = TRUE)` takes the means over the ids
+  with estimates (every mean was `NA` when one id did not converge).
+- Help: `se = "small"` sets the covariances with `noise` to zero; the
+  columns of [`confint()`](https://rdrr.io/r/stats/confint.html); the
+  elements returned by
+  [`FitVARMxIDSave()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxIDSave.md);
+  the README shows how to pass the estimates to a second-stage model.

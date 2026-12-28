@@ -32,8 +32,8 @@ summary(
 - means:
 
   Logical. If `means = TRUE`, the means of the estimates over the
-  converged ids, one row per parameter. Otherwise, one row per id and
-  parameter.
+  converged ids (those that are not `NA`), one row per parameter.
+  Otherwise, one row per id and parameter.
 
 - setpoint:
 
@@ -73,6 +73,9 @@ summary(
 
   Positive integer. Number of cores to use, capped as in
   [`FitVARMxID()`](https://jeksterslab.github.io/fitVARMxID/reference/FitVARMxID.md).
+  Used only for the model-based standard errors of a fit with
+  `stable = TRUE`, which are computed numerically; everything else takes
+  less time than starting the cores.
 
 - ...:
 
@@ -83,7 +86,8 @@ summary(
 ## Value
 
 A data frame of class `summary.varmxid` with the columns `id` (if
-`means = FALSE`), `block`, `parameter`, `to`, `from`, and `est`.
+`means = FALSE`), `block`, `parameter`, `to`, `from`, and `est`; without
+rows when no id converged.
 
 ## Author
 

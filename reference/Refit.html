@@ -78,13 +78,17 @@ Starting values, as in <code><a href="FitVARMxID.html">FitVARMxID()</a></code>.
 
 <dt id="arg-control">control<a class="anchor" aria-label="anchor" href="#arg-control"></a></dt>
 <dd><p>Fitting options from <code><a href="FitVARMxIDControl.html">FitVARMxIDControl()</a></code>,
-for example more tries or another <code>seed</code>.</p></dd>
+for example more tries or another <code>seed</code>.
+Each <code>id</code> keeps the units it was fitted in:
+<code>scale</code> in <code>control</code> is not used.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>object</code> with the new fits of <code>id</code>
-in <code>model</code>, <code>output</code>, <code>converged</code>, <code>fitting</code>, and <code>diagnostics</code>.
+in <code>model</code>, <code>output</code>, <code>converged</code>, <code>fitting</code>, and <code>diagnostics</code>
+(and, for a fit with <code>se = "small"</code> or <code>bias_correct = TRUE</code>,
+in <code>small</code> and <code>bias</code>).
 A refit replaces the old fit whether or not it converges.
 The rescue from the estimates of other ids
 (<code>rescue</code> in <code><a href="FitVARMxIDControl.html">FitVARMxIDControl()</a></code>) uses the refitted ids only.</p>

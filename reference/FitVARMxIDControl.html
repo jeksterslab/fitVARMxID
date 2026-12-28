@@ -57,7 +57,8 @@ not the model that is fitted.
 <span>  max_attempts <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  rescue <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  silent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  ncores <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  ncores <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  scale <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -115,6 +116,7 @@ If <code>TRUE</code>, suppresses messages during the model fitting stage.</p></d
 <dd><p>Positive integer.
 Number of cores to use.
 Ids are fitted in parallel, one id per worker.
+<code>method = "ols"</code> runs in one process, which is faster.
 <code>ncores</code> is capped at the number of ids
 and at the number of cores this R process may use
 (its CPU affinity, for example a SLURM or cgroup allocation,
@@ -125,7 +127,40 @@ To avoid nested threading on a cluster,
 also set <code>OMP_NUM_THREADS=1</code> and <code>OPENBLAS_NUM_THREADS=1</code>
 (or the variable of your BLAS) before starting R.
 Parallel fitting uses forking on Linux and macOS
-and a socket cluster on Windows.</p></dd>
+and a socket cluster on Windows.
+Forked workers inherit every setting of the session.
+Socket workers are new R sessions: they get the OpenMx optimizer
+of the session and one thread, but not the kind of random number
+generator (<code><a href="https://rdrr.io/r/base/Random.html" class="external-link">RNGkind()</a></code>) or other OpenMx options
+(<code><a href="https://rdrr.io/pkg/OpenMx/man/mxOption.html" class="external-link">OpenMx::mxOption()</a></code>).
+With the default generator and options, the fits are the same
+as with <code>ncores = 1</code>; otherwise, on Windows,
+set them in the workers' defaults or use <code>ncores = 1</code>.</p></dd>
+
+
+<dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
+<dd><p>Logical.
+If <code>TRUE</code> (the default), each <code>id</code> is fitted in internal units:
+its observed variables are divided by their standard deviation
+within the <code>id</code> and, with <code>ct = TRUE</code>, its <code>time</code> by its median
+time interval (both rounded to a power of 2).
+The model is the same model, and the estimates, the standard errors,
+and <code>-2LL</code> are reported in the units of the data:
+only the optimizer works with parameters near 1, so that the fit
+does not depend on the units of the data or of time.
+The units of an <code>id</code> do not depend on the other ids,
+so an <code>id</code> is fitted the same way alone or with others.
+<code>values</code>, <code>lbound</code>, and <code>ubound</code> are given in the units of the data.
+The OpenMx models in <code>model</code> and <code>output</code> of the fit are in
+internal units: use <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> and <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>
+(<code>scale</code> in the fit holds the units of each <code>id</code>).
+The data are not shifted: with <code>center = FALSE</code> and means far from
+zero relative to the standard deviations, the fit is harder
+than with <code>center = TRUE</code>.
+If <code>FALSE</code>, each <code>id</code> is fitted in the units of the data,
+for example to read the OpenMx models in these units.
+<code>method = "ols"</code> does not use it.
+See the section Units of <code><a href="FitVARMxID.html">FitVARMxID()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -171,6 +206,9 @@ with the elements named by the arguments.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $ncores</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $scale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> attr(,"class")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "fitvarmxidcontrol" "list"             </span>

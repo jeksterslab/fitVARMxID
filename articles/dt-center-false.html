@@ -59,7 +59,7 @@
                         <h4 data-toc-skip class="author">Ivan Jacob
 Agaloos Pesigan</h4>
             
-            <h4 data-toc-skip class="date">2026-12-20</h4>
+            <h4 data-toc-skip class="date">2026-12-28</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/jeksterslab/fitVARMxID/blob/main/vignettes/dt-center-false.Rmd" class="external-link"><code>vignettes/dt-center-false.Rmd</code></a></small>
       <div class="d-none name"><code>dt-center-false.Rmd</code></div>
@@ -70,15 +70,15 @@ Agaloos Pesigan</h4>
 <div class="section level2">
 <h2 id="model">Model<a class="anchor" aria-label="anchor" href="#model"></a>
 </h2>
-<p>The measurement model is given by <span class="math display">\begin{equation}
-  \mathbf{y}_{i, t}
+<p>The measurement model is given by <span class="math display">
+\mathbf{y}_{i, t}
   =
   \boldsymbol{\eta}_{i, t}
-\end{equation}</span> where <span class="math inline">\mathbf{y}_{i,
-t}</span>, and <span class="math inline">\boldsymbol{\eta}_{i, t}</span>
-are random variables.</p>
-<p>The dynamic structure is given by <span class="math display">\begin{equation}
-  \boldsymbol{\eta}_{i, t}
+</span> where <span class="math inline">\mathbf{y}_{i, t}</span>, and
+<span class="math inline">\boldsymbol{\eta}_{i, t}</span> are random
+variables.</p>
+<p>The dynamic structure is given by <span class="math display">
+\boldsymbol{\eta}_{i, t}
   =
   \boldsymbol{\alpha}
   +
@@ -96,7 +96,8 @@ are random variables.</p>
   \mathbf{0},
   \boldsymbol{\Psi}
   \right)
-\end{equation}</span> where <span class="math inline">\boldsymbol{\eta}_{i, t}</span>, <span class="math inline">\boldsymbol{\eta}_{i, t - 1}</span>, and <span class="math inline">\boldsymbol{\zeta}_{i, t}</span> are random
+</span> where <span class="math inline">\boldsymbol{\eta}_{i, t}</span>,
+<span class="math inline">\boldsymbol{\eta}_{i, t - 1}</span>, and <span class="math inline">\boldsymbol{\zeta}_{i, t}</span> are random
 variables, and <span class="math inline">\boldsymbol{\alpha}</span>,
 <span class="math inline">\boldsymbol{\beta}</span>, and <span class="math inline">\boldsymbol{\Psi}</span> are model parameters. Here,
 <span class="math inline">\boldsymbol{\eta}_{i, t}</span> is a vector of
@@ -109,8 +110,8 @@ individual <span class="math inline">i</span>. <span class="math inline">\boldsy
 intercepts, <span class="math inline">\boldsymbol{\beta}</span> a matrix
 of autoregression and cross regression coefficients, and <span class="math inline">\boldsymbol{\Psi}</span> the covariance matrix of
 <span class="math inline">\boldsymbol{\zeta}_{i, t}</span>.</p>
-<p>An alternative representation of the dynamic noise is given by <span class="math display">\begin{equation}
-  \boldsymbol{\zeta}_{i, t}
+<p>An alternative representation of the dynamic noise is given by <span class="math display">
+\boldsymbol{\zeta}_{i, t}
   =
   \boldsymbol{\Psi}^{\frac{1}{2}}
   \mathbf{z}_{i, t},
@@ -124,7 +125,7 @@ of autoregression and cross regression coefficients, and <span class="math inlin
   \mathbf{0},
   \mathbf{I}
   \right)
-\end{equation}</span> where <span class="math inline">\left(
+</span> where <span class="math inline">\left(
 \boldsymbol{\Psi}^{\frac{1}{2}} \right) \left(
 \boldsymbol{\Psi}^{\frac{1}{2}} \right)^{\prime} =
 \boldsymbol{\Psi}</span> .</p>
@@ -139,12 +140,12 @@ of autoregression and cross regression coefficients, and <span class="math inlin
 points and <span class="math inline">n = 100</span> be the number of
 individuals.</p>
 <p>Let the initial condition <span class="math inline">\boldsymbol{\eta}_{0}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\eta}_{0} \sim \mathcal{N} \left(
 \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0},
 \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0} \right)
-\end{equation}</span></p>
-<p><span class="math display">\begin{equation}
+</span></p>
+<p><span class="math display">
 \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -154,8 +155,8 @@ individuals.</p>
   4.8859127 \\
 \end{array}
 \right)
-\end{equation}</span></p>
-<p><span class="math display">\begin{equation}
+</span></p>
+<p><span class="math display">
 \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -165,9 +166,9 @@ individuals.</p>
   0.0298539 &amp; 0.1381855 &amp; 0.2663828 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 <p>Let the constant vector <span class="math inline">\boldsymbol{\alpha}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\alpha}
 =
 \left(
@@ -177,9 +178,9 @@ individuals.</p>
   0.2861395 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 <p>Let the transition matrix <span class="math inline">\boldsymbol{\beta}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\beta}
 =
 \left(
@@ -189,9 +190,9 @@ individuals.</p>
   -0.1 &amp; 0.4 &amp; 0.5 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 <p>Let the dynamic process noise <span class="math inline">\boldsymbol{\Psi}</span> be given by</p>
-<p><span class="math display">\begin{equation}
+<p><span class="math display">
 \boldsymbol{\Psi}
 =
 \left(
@@ -201,7 +202,7 @@ individuals.</p>
   0 &amp; 0 &amp; 0.1 \\
 \end{array}
 \right) .
-\end{equation}</span></p>
+</span></p>
 </div>
 <div class="section level3">
 <h3 id="r-function-arguments">R Function Arguments<a class="anchor" aria-label="anchor" href="#r-function-arguments"></a>

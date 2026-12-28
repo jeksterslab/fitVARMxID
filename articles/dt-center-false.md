@@ -2,34 +2,32 @@
 
 ## Model
 
-The measurement model is given by \begin{equation} \mathbf{y}\_{i, t} =
-\boldsymbol{\eta}\_{i, t} \end{equation} where \mathbf{y}\_{i, t}, and
+The measurement model is given by \mathbf{y}\_{i, t} =
+\boldsymbol{\eta}\_{i, t} where \mathbf{y}\_{i, t}, and
 \boldsymbol{\eta}\_{i, t} are random variables.
 
-The dynamic structure is given by \begin{equation}
-\boldsymbol{\eta}\_{i, t} = \boldsymbol{\alpha} + \boldsymbol{\beta}
-\boldsymbol{\eta}\_{i, t - 1} + \boldsymbol{\zeta}\_{i, t}, \quad
-\mathrm{with} \quad \boldsymbol{\zeta}\_{i, t} \sim \mathcal{N} \left(
-\mathbf{0}, \boldsymbol{\Psi} \right) \end{equation} where
-\boldsymbol{\eta}\_{i, t}, \boldsymbol{\eta}\_{i, t - 1}, and
-\boldsymbol{\zeta}\_{i, t} are random variables, and
-\boldsymbol{\alpha}, \boldsymbol{\beta}, and \boldsymbol{\Psi} are model
-parameters. Here, \boldsymbol{\eta}\_{i, t} is a vector of latent
-variables at time t and individual i, \boldsymbol{\eta}\_{i, t - 1}
-represents a vector of latent variables at time t - 1 and individual i,
-and \boldsymbol{\zeta}\_{i, t} represents a vector of dynamic noise at
-time t and individual i. \boldsymbol{\alpha} denotes a vector of
-intercepts, \boldsymbol{\beta} a matrix of autoregression and cross
-regression coefficients, and \boldsymbol{\Psi} the covariance matrix of
-\boldsymbol{\zeta}\_{i, t}.
+The dynamic structure is given by \boldsymbol{\eta}\_{i, t} =
+\boldsymbol{\alpha} + \boldsymbol{\beta} \boldsymbol{\eta}\_{i, t - 1} +
+\boldsymbol{\zeta}\_{i, t}, \quad \mathrm{with} \quad
+\boldsymbol{\zeta}\_{i, t} \sim \mathcal{N} \left( \mathbf{0},
+\boldsymbol{\Psi} \right) where \boldsymbol{\eta}\_{i, t},
+\boldsymbol{\eta}\_{i, t - 1}, and \boldsymbol{\zeta}\_{i, t} are random
+variables, and \boldsymbol{\alpha}, \boldsymbol{\beta}, and
+\boldsymbol{\Psi} are model parameters. Here, \boldsymbol{\eta}\_{i, t}
+is a vector of latent variables at time t and individual i,
+\boldsymbol{\eta}\_{i, t - 1} represents a vector of latent variables at
+time t - 1 and individual i, and \boldsymbol{\zeta}\_{i, t} represents a
+vector of dynamic noise at time t and individual i. \boldsymbol{\alpha}
+denotes a vector of intercepts, \boldsymbol{\beta} a matrix of
+autoregression and cross regression coefficients, and \boldsymbol{\Psi}
+the covariance matrix of \boldsymbol{\zeta}\_{i, t}.
 
 An alternative representation of the dynamic noise is given by
-\begin{equation} \boldsymbol{\zeta}\_{i, t} =
-\boldsymbol{\Psi}^{\frac{1}{2}} \mathbf{z}\_{i, t}, \quad \mathrm{with}
-\quad \mathbf{z}\_{i, t} \sim \mathcal{N} \left( \mathbf{0}, \mathbf{I}
-\right) \end{equation} where \left( \boldsymbol{\Psi}^{\frac{1}{2}}
-\right) \left( \boldsymbol{\Psi}^{\frac{1}{2}} \right)^{\prime} =
-\boldsymbol{\Psi} .
+\boldsymbol{\zeta}\_{i, t} = \boldsymbol{\Psi}^{\frac{1}{2}}
+\mathbf{z}\_{i, t}, \quad \mathrm{with} \quad \mathbf{z}\_{i, t} \sim
+\mathcal{N} \left( \mathbf{0}, \mathbf{I} \right) where \left(
+\boldsymbol{\Psi}^{\frac{1}{2}} \right) \left(
+\boldsymbol{\Psi}^{\frac{1}{2}} \right)^{\prime} = \boldsymbol{\Psi} .
 
 ## Data Generation
 
@@ -40,35 +38,32 @@ individuals.
 
 Let the initial condition \boldsymbol{\eta}\_{0} be given by
 
-\begin{equation} \boldsymbol{\eta}\_{0} \sim \mathcal{N} \left(
+\boldsymbol{\eta}\_{0} \sim \mathcal{N} \left(
 \boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0},
-\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} \right) \end{equation}
+\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} \right)
 
-\begin{equation} \boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0} = \left(
-\begin{array}{c} 3.0493535 \\\\ 6.1543804 \\\\ 4.8859127 \\\\
-\end{array} \right) \end{equation}
+\boldsymbol{\mu}\_{\boldsymbol{\eta} \mid 0} = \left( \begin{array}{c}
+3.0493535 \\\\ 6.1543804 \\\\ 4.8859127 \\\\ \end{array} \right)
 
-\begin{equation} \boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} =
-\left( \begin{array}{ccc} 0.1960784 & 0.1183232 & 0.0298539 \\\\
-0.1183232 & 0.3437711 & 0.1381855 \\\\ 0.0298539 & 0.1381855 & 0.2663828
-\\\\ \end{array} \right) . \end{equation}
+\boldsymbol{\Sigma}\_{\boldsymbol{\eta} \mid 0} = \left(
+\begin{array}{ccc} 0.1960784 & 0.1183232 & 0.0298539 \\\\ 0.1183232 &
+0.3437711 & 0.1381855 \\\\ 0.0298539 & 0.1381855 & 0.2663828 \\\\
+\end{array} \right) .
 
 Let the constant vector \boldsymbol{\alpha} be given by
 
-\begin{equation} \boldsymbol{\alpha} = \left( \begin{array}{c} 0.914806
-\\\\ 0.9370754 \\\\ 0.2861395 \\\\ \end{array} \right) . \end{equation}
+\boldsymbol{\alpha} = \left( \begin{array}{c} 0.914806 \\\\ 0.9370754
+\\\\ 0.2861395 \\\\ \end{array} \right) .
 
 Let the transition matrix \boldsymbol{\beta} be given by
 
-\begin{equation} \boldsymbol{\beta} = \left( \begin{array}{ccc} 0.7 & 0
-& 0 \\\\ 0.5 & 0.6 & 0 \\\\ -0.1 & 0.4 & 0.5 \\\\ \end{array} \right) .
-\end{equation}
+\boldsymbol{\beta} = \left( \begin{array}{ccc} 0.7 & 0 & 0 \\\\ 0.5 &
+0.6 & 0 \\\\ -0.1 & 0.4 & 0.5 \\\\ \end{array} \right) .
 
 Let the dynamic process noise \boldsymbol{\Psi} be given by
 
-\begin{equation} \boldsymbol{\Psi} = \left( \begin{array}{ccc} 0.1 & 0 &
-0 \\\\ 0 & 0.1 & 0 \\\\ 0 & 0 & 0.1 \\\\ \end{array} \right) .
-\end{equation}
+\boldsymbol{\Psi} = \left( \begin{array}{ccc} 0.1 & 0 & 0 \\\\ 0 & 0.1 &
+0 \\\\ 0 & 0 & 0.1 \\\\ \end{array} \right) .
 
 ### R Function Arguments
 

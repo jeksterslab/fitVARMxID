@@ -11,6 +11,11 @@
 - [Continuous-Time Vector Autoregressive Model (center =
   FALSE)](https://jeksterslab.github.io/fitVARMxID/articles/ct-center-false.md):
 
+### Units
+
+- [Units of the Data and of
+  Time](https://jeksterslab.github.io/fitVARMxID/articles/units.md):
+
 ### Session Information
 
 - [fitVARMxID:
