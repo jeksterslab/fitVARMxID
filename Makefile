@@ -1,4 +1,4 @@
-.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib libcheck libformat bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup upload send share sharepull word wordpull sizecheck template tree conform public ai manifest install latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex tikz tinytexforce vignettes upgrade
+.PHONY: all release build clean cleanall cleanpkg cleanproj cleanpush cleantinytex bib libcheck libformat bibrproject clone coverage data dependencies readme docs dotfiles aiglobal secretscan verify status spec log fixup send share sharepull word wordpull sizecheck template tree conform public ai manifest install installlint latex latexclean lint local localforce pdf pkg pkgdown project push quarto style tinytex test tikz tinytexforce vignettes upgrade
 
 push: build docs latex coverage cleanpush
 
@@ -27,7 +27,7 @@ tree:
 
 # make conform [REFERENCE=<project>] [REMOTE=TRUE] [LINT=TRUE] [TESTS=TRUE] [FIX=TRUE [TOPIC=<topic>]]
 # compares the project with the standard; FIX=TRUE writes the missing files
-# and removes the strays (main.tex), then updates the log and the upload folder;
+# and removes the strays (main.tex), then updates the log (send.sh sends it);
 # LINT=TRUE runs make lint and TESTS=TRUE runs the unit tests (findings, logs in tempdir)
 conform:
 	@echo "\n\nChecking the project against the standard...\n\n"
@@ -159,11 +159,6 @@ fixup:
 	@echo "\n\nAdding a fix-up to the change-set log...\n\n"
 	@Rscript -e "rProject::FixUp(\"${PWD}\", topic = \"${TOPIC}\", summary = \"${SUMMARY}\")"
 
-# make upload TOPIC=<topic> [FIXUP=TRUE] builds the upload folder from the log's lists
-upload:
-	@echo "\n\nBuilding the upload folder...\n\n"
-	@Rscript -e "rProject::Upload(\"${PWD}\", topic = \"${TOPIC}\", fixup = $(if $(filter TRUE,${FIXUP}),TRUE,FALSE))"
-
 # make send TOPIC=<topic> [FIXUP=TRUE] commits the log's files to the private
 # repository clone (.verify); bash .setup/scripts/send.sh pushes (on the host)
 send:
@@ -194,6 +189,13 @@ wordpull:
 	@echo "\n\nReading the returned Word copy...\n\n"
 	@Rscript -e "rProject::WordPull(\"${PWD}\", file = \"$(FILE)\", docx = \"$(DOCX)\")"
 
+# make submitted ROUND=<name> [FILE=<stem>] [JOURNAL=<name>] [ID=<number>]
+# archives the files of a submitted round (the clean PDFs, the tracked PDFs,
+# the zips, a README) in .setup/submitted/YYYY-MM-DD-<round>/ (private; sent)
+submitted:
+	@echo "\n\nArchiving the submitted round...\n\n"
+	@Rscript -e "rProject::Submitted(\"${PWD}\", round = \"$(ROUND)\", file = if (nzchar(\"$(FILE)\")) \"$(FILE)\", journal = \"$(JOURNAL)\", id = \"$(ID)\")"
+
 # project AI instructions: AGENTS.md, CLAUDE.md, .github/copilot-instructions.md
 ai:
 	@echo "\n\nWriting the project's AI instructions...\n\n"
@@ -223,9 +225,14 @@ vignettes: tikz
 	@echo "\n\nPrecompiling vignettes...\n\n"
 	@Rscript -e "rProject::VignettesPrecompile(\"${PWD}\")"
 
-build: project pkg tinytex lint data dependencies bib vignettes
+build: project pkg tinytex installlint lint data dependencies bib vignettes
 	@echo "\n\nBuilding package...\n\n"
 	@Rscript -e "rProject::Build(\"${PWD}\")"
+
+# make test [PARTS=4] [FILTER=<regex>] [INSTALLED=TRUE]
+# the test files in PARTS R processes at once, one summary line
+test:
+	@Rscript -e "rProject::Test(\"${PWD}\", parts = $(or ${PARTS},4), filter = if (nzchar(\"$(FILTER)\")) \"$(FILTER)\", installed = $(if $(filter TRUE,${INSTALLED}),TRUE,FALSE))"
 
 coverage:
 	@echo "\n\nCode coverage...\n\n"
@@ -264,13 +271,19 @@ docs: readme
 	@echo "\n\nBuilding CITATION.cff...\n\n"
 	@Rscript -e "rProject::CFF(\"${PWD}\")"
 
-all: project lint build docs latex pkgdown quarto coverage
+all: project pkg installlint lint build docs latex pkgdown quarto coverage
 
 cleanall: clean cleanpush cleanpkg cleantinytex
 
 install: project pkg data clean
 	@echo "\n\nInstalling...\n\n"
 	@Rscript .setup/scripts/make-install.R ${PWD}
+
+# the package in .library/, before lint in make build and make all: lintr reads
+# the installed functions, and the image's copy may be older (no make clean)
+installlint: project pkg data
+	@echo "\n\nInstalling the package for lint...\n\n"
+	@Rscript .setup/scripts/make-install.R ${PWD} ${PWD}/.library
 
 local: project dotfiles
 	@echo "\n\nInstalling local applications...\n\n"
