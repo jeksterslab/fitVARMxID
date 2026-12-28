@@ -1,4 +1,4 @@
-## ---- test-fitVARMxID-sigma0-fixed-true-sym-d-equal-true-null
+## ---- test-fitVARMxID-sigma0-func-ct
 lapply(
   X = 1,
   FUN = function(i,
@@ -14,12 +14,10 @@ lapply(
     sigma0 <- fitVARMxID:::.FitVARMxIDSigma0(
       k = k,
       statenames = statenames,
-      sigma0_diag = FALSE,
-      sigma0_fixed = TRUE,
-      sigma0_func = FALSE,
-      sigma0_d_equal = TRUE,
+      sigma0_func = TRUE,
       sigma0_d_values = NULL,
-      sigma0_l_values = NULL
+      sigma0_l_values = NULL,
+      ct = TRUE
     )
     testthat::test_that(
       desc = paste(text, "list"),
@@ -35,10 +33,9 @@ lapply(
             names(
               x = sigma0
             ) == c(
-              "sigma0_l",
-              "sigma0_d",
               "sigma0",
-              "sigma0_vech",
+              "sigma0_column",
+              "sigma0_mat",
               "p0_mat"
             )
           )
@@ -53,52 +50,34 @@ lapply(
         testthat::expect_true(
           object = class(
             x = obj
-          ) == "FullMatrix"
+          ) == "MxAlgebra"
         )
         testthat::expect_true(
           object = obj$name == "sigma0"
         )
         testthat::expect_true(
-          object = all(
-            obj$values == matrix(
-              data = c(
-                1, 0, 0,
-                0, 1, 0,
-                0, 0, 1
-              ),
-              nrow = k,
-              ncol = k
-            )
+          object = is.null(
+            x = obj$values
           )
         )
         testthat::expect_true(
-          object = all(
-            is.na(
-              x = obj$labels
-            )
+          object = is.null(
+            x = obj$labels
           )
         )
         testthat::expect_true(
-          object = all(
-            obj$free == matrix(
-              data = FALSE,
-              nrow = k,
-              ncol = k
-            )
+          object = is.null(
+            x = obj$free
           )
         )
         testthat::expect_true(
-          object = all(
-            is.na(
-              x = obj$lbound
-            )
+          object = is.null(
+            x = obj$lbound
           )
         )
         testthat::expect_true(
-          object = all(
-            is.na(
-              x = obj$ubound
-            )
+          object = is.null(
+            x = obj$ubound
           )
         )
       }
@@ -144,5 +123,5 @@ lapply(
       }
     )
   },
-  text = "test-fitVARMxID-sigma0-fixed-true-sym-d-equal-true-null"
+  text = "test-fitVARMxID-sigma0-func-ct"
 )

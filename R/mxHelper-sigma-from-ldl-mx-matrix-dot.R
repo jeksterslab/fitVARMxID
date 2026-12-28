@@ -51,6 +51,8 @@
 #' @param d_equal Logical.
 #'   If `TRUE`, the free diagonal elements share one label
 #'   (`<column_name>_eq`), so they are equal.
+#'   Its bounds are the intersection of their bounds (an error when it
+#'   is empty), and its starting value is that of the first of them.
 #' @param l_free Logical vector or matrix, or `NULL`.
 #'   Which elements of \eqn{\boldsymbol{L}} below the diagonal are
 #'   free. `NULL` means all.
@@ -174,62 +176,10 @@
     name = column_name
   )
   if (d_equal) {
-    mat <- column[[1]]
-    eq_label <- paste0(
-      column_name,
-      "_eq"
+    column[[1]] <- .MxHelperEqualColumn(
+      mat = column[[1]],
+      column_name = column_name
     )
-    fr <- matrix(
-      data = mat@free,
-      nrow = p,
-      ncol = 1
-    )
-    lab <- matrix(
-      data = mat@labels,
-      nrow = p,
-      ncol = 1
-    )
-    val <- matrix(
-      data = mat@values,
-      nrow = p,
-      ncol = 1
-    )
-    lab[fr] <- eq_label
-    v0 <- if (length(x = d_values) > 0) {
-      d_values[1]
-    } else {
-      log(x = expm1(x = 1))
-    }
-    val[fr] <- v0
-    if (!is.null(x = mat@lbound)) {
-      lb <- matrix(
-        data = mat@lbound,
-        nrow = p,
-        ncol = 1
-      )
-      lb[fr] <- if (length(x = d_lbound)) {
-        d_lbound[1]
-      } else {
-        lb[fr]
-      }
-      mat@lbound <- lb
-    }
-    if (!is.null(x = mat@ubound)) {
-      ub <- matrix(
-        data = mat@ubound,
-        nrow = p,
-        ncol = 1
-      )
-      ub[fr] <- if (length(x = d_ubound)) {
-        d_ubound[1]
-      } else {
-        ub[fr]
-      }
-      mat@ubound <- ub
-    }
-    mat@labels <- lab
-    mat@values <- val
-    column[[1]] <- mat
   }
   if (length(x = column) == 1) {
     names(x = column) <- column_name

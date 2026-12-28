@@ -1,26 +1,33 @@
 .FitVARMxIDParnames <- function(object) {
   # names of the reported parameters (`parameter_vec`), shared by all ids;
-  # from the first converged fit, else from the first model
-  # (skipped ids have no model)
-  fit <- object$output[object$converged]
-  if (.FitVARMxIDIsOLS(object = object)) {
-    if (length(x = fit) == 0) {
-      fit <- Filter(f = Negate(f = is.null), x = object$output)
-    }
-    out <- names(x = fit[[1]]$coef)
+  # from the first model that was built, else (every id skipped)
+  # from a model built for the first id
+  built <- vapply(
+    X = object$model,
+    FUN = inherits,
+    FUN.VALUE = logical(length = 1),
+    what = "MxModel"
+  )
+  if (any(built)) {
+    model <- object$model[[which(x = built)[1]]]
   } else {
-    model <- if (length(x = fit) > 0) {
-      fit[[1]]
-    } else {
-      Filter(f = Negate(f = is.null), x = object$model)[[1]]
-    }
-    out <- rownames(
-      x = OpenMx::mxEvalByName(
-        name = "parameter_vec",
-        model = model,
-        compute = TRUE
-      )
+    args <- object$args
+    ids <- sort(
+      x = unique(x = args$data[[args$id]])
     )
+    args <- .FitVARMxIDPerID(
+      args = args,
+      keep = 1L,
+      n = length(x = ids)
+    )
+    args$data <- args$data[
+      which(x = args$data[[args$id]] == ids[1]), ,
+      drop = FALSE
+    ]
+    model <- do.call(
+      what = .FitVARMxIDBuildModelID,
+      args = args[names(x = formals(fun = .FitVARMxIDBuildModelID))]
+    )[[1]]
   }
-  out
+  dimnames(x = model@algebras$parameter_vec)[[1]]
 }

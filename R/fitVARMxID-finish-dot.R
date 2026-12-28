@@ -32,6 +32,17 @@
         )
       }
       object[["bias"]] <- c(object[["bias"]][old], bias)[all_ids]
+      if (small) {
+        # an NA corrected `effects` has no standard errors
+        for (i in names(x = bias)) {
+          if (!all(is.finite(x = bias[[i]]))) {
+            object[["small"]][[i]] <- .FitVARMxIDSmallNA(
+              vcov = object[["small"]][[i]],
+              pattern = "^beta\\["
+            )
+          }
+        }
+      }
     }
     object <- .FitVARMxIDSmallFlags(
       object = object,

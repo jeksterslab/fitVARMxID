@@ -1,4 +1,4 @@
-## ---- test-fitVARMxID-sigma0-fixed-false-diag-d-equal-false-null
+## ---- test-fitVARMxID-sigma0-func
 lapply(
   X = 1,
   FUN = function(i,
@@ -14,14 +14,10 @@ lapply(
     sigma0 <- fitVARMxID:::.FitVARMxIDSigma0(
       k = k,
       statenames = statenames,
-      sigma0_diag = TRUE,
-      sigma0_fixed = FALSE,
-      sigma0_d_equal = FALSE,
+      sigma0_func = TRUE,
       sigma0_d_values = NULL,
-      sigma0_d_free = NULL,
-      sigma0_d_lbound = NULL,
-      sigma0_d_ubound = NULL,
-      sigma0_l_values = NULL
+      sigma0_l_values = NULL,
+      ct = FALSE
     )
     testthat::test_that(
       desc = paste(text, "list"),
@@ -37,69 +33,11 @@ lapply(
             names(
               x = sigma0
             ) == c(
-              "sigma0_d",
-              "sigma0_d_vec",
               "sigma0",
-              "sigma0_vech",
-              "sigma0_vec",
+              "sigma0_column",
+              "sigma0_mat",
               "p0_mat"
             )
-          )
-        )
-      }
-    )
-    testthat::test_that(
-      desc = paste(text, "sigma0_d"),
-      code = {
-        testthat::skip_on_cran()
-        obj <- sigma0$sigma0_d
-        testthat::expect_true(
-          object = class(
-            x = obj
-          ) == "FullMatrix"
-        )
-        testthat::expect_true(
-          object = obj$name == "sigma0_d"
-        )
-        testthat::expect_true(
-          object = all(
-            obj$values == matrix(
-              data = log(x = expm1(x = 1)),
-              nrow = k,
-              ncol = 1
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            c(obj$labels) == paste0(
-              "sigma0",
-              "_",
-              "d",
-              "_",
-              idx,
-              "_",
-              1
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$free == matrix(
-              data = TRUE,
-              nrow = k,
-              ncol = 1
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$lbound == -30
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$ubound == 650
           )
         )
       }
@@ -118,8 +56,16 @@ lapply(
           object = obj$name == "sigma0"
         )
         testthat::expect_true(
-          object = is.null(
-            x = obj$values
+          object = all(
+            obj$values == matrix(
+              data = c(
+                1, 0, 0,
+                0, 1, 0,
+                0, 0, 1
+              ),
+              nrow = k,
+              ncol = k
+            )
           )
         )
         testthat::expect_true(
@@ -185,5 +131,5 @@ lapply(
       }
     )
   },
-  text = "test-fitVARMxID-sigma0-fixed-false-diag-d-equal-false-null"
+  text = "test-fitVARMxID-sigma0-func"
 )

@@ -15,11 +15,12 @@ lapply(
       ci <- FALSE
       n <- 2
       time <- 100
-      tol <- 1.00
+      tol <- 0.20
     }
     k <- 2
     alpha <- rep(x = 0, times = k)
-    beta <- 0.50 * diag(x = k)
+    # not symmetric: a transposed `effects` is off by more than 2 * tol
+    beta <- matrix(data = c(0.50, 0.45, 0, 0.40), nrow = k)
     mu <- c(solve(a = diag(x = k) - beta) %*% alpha)
     psi <- 0.10 * diag(x = k)
     psi_l <- t(x = chol(x = psi))
@@ -86,6 +87,22 @@ lapply(
       plot(x = sav, se = "model")
     }
     testthat::test_that(
+      desc = paste(text, "FitVARMxIDSave() gives the fit of FitVARMxID()"),
+      code = {
+        testthat::skip_on_cran()
+        testthat::expect_equal(
+          object = stats::coef(object = sav),
+          expected = stats::coef(object = fit),
+          tolerance = 1e-10
+        )
+        testthat::expect_equal(
+          object = stats::vcov(object = sav),
+          expected = stats::vcov(object = fit),
+          tolerance = 1e-10
+        )
+      }
+    )
+    testthat::test_that(
       desc = paste(text, "converged"),
       code = {
         testthat::skip_on_cran()
@@ -103,11 +120,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "mu0",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "mu0",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -119,11 +135,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "sigma0",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "sigma0",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -135,11 +150,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "mu",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "mu",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -151,11 +165,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "alpha",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "alpha",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -167,11 +180,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "beta",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "beta",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -183,11 +195,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "psi",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "psi",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -199,11 +210,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "nu",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "nu",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -215,11 +225,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "lambda",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "lambda",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -231,11 +240,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "theta",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "theta",
+              fit = fit,
+              i = i
             )
           }
         )

@@ -21,7 +21,7 @@
   )
 
   covariance_d_labels <- grep(
-    pattern = "^(psi_d|theta_d|sigma0_d)(_|$)",
+    pattern = "^(psi_d|theta_d)(_|$)",
     x = names(x = free_parameters),
     value = TRUE
   )

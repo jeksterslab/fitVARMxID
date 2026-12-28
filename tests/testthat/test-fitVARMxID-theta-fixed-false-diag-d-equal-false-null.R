@@ -99,7 +99,7 @@ lapply(
         )
         testthat::expect_true(
           object = all(
-            obj$ubound == 650
+            obj$ubound == 100
           )
         )
       }

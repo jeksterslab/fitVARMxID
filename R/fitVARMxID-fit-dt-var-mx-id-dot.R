@@ -46,24 +46,11 @@
                         theta_l_values,
                         theta_l_lbound,
                         theta_l_ubound,
-                        mu0_fixed,
                         mu0_func,
-                        mu0_free,
                         mu0_values,
-                        mu0_lbound,
-                        mu0_ubound,
-                        sigma0_fixed,
                         sigma0_func,
-                        sigma0_diag,
-                        sigma0_d_free,
                         sigma0_d_values,
-                        sigma0_d_lbound,
-                        sigma0_d_ubound,
-                        sigma0_d_equal,
-                        sigma0_l_free,
                         sigma0_l_values,
-                        sigma0_l_lbound,
-                        sigma0_l_ubound,
                         robust,
                         method,
                         start,
@@ -74,7 +61,8 @@
                         rescue,
                         stable,
                         silent,
-                        ncores) {
+                        ncores,
+                        scale) {
   # data checks once per call: skipped ids are not built or fitted
   checks <- .CheckFitVARMxIDData(
     data = data,
@@ -105,11 +93,39 @@
     mu0_values <- Keep(x = mu0_values)
     sigma0_d_values <- Keep(x = sigma0_d_values)
     sigma0_l_values <- Keep(x = sigma0_l_values)
+    # bounds in the units of each id (see .FitVARMxIDBlocks())
+    mu_lbound <- Keep(x = mu_lbound)
+    mu_ubound <- Keep(x = mu_ubound)
+    alpha_lbound <- Keep(x = alpha_lbound)
+    alpha_ubound <- Keep(x = alpha_ubound)
+    beta_lbound <- Keep(x = beta_lbound)
+    beta_ubound <- Keep(x = beta_ubound)
+    psi_d_lbound <- Keep(x = psi_d_lbound)
+    psi_d_ubound <- Keep(x = psi_d_ubound)
+    nu_lbound <- Keep(x = nu_lbound)
+    nu_ubound <- Keep(x = nu_ubound)
+    theta_d_lbound <- Keep(x = theta_d_lbound)
+    theta_d_ubound <- Keep(x = theta_d_ubound)
   }
   ncores <- .FitVARMxIDNCores(
     ncores = ncores,
     n = max(1L, sum(keep))
   )
+  # the data in the internal units of each id: every step below works
+  # in them, as do the values and bounds (see .FitVARMxIDBlocks());
+  # `parameter_vec` and the diagnostics are in the units of the data
+  if (.FitVARMxIDScaleIsOn(scale = scale)) {
+    at <- match(
+      x = as.character(x = data[[id]]),
+      table = rownames(x = scale$observed)
+    )
+    for (j in observed) {
+      data[[j]] <- data[[j]] / unname(obj = scale$observed[at, j])
+    }
+    if (isTRUE(x = ct)) {
+      data[[time]] <- data[[time]] / unname(obj = scale$time[at])
+    }
+  }
 
   if (!is.null(x = seed)) {
     # each id sets the seed before each of its passes;
@@ -246,25 +262,14 @@
       theta_l_values = theta_l_values,
       theta_l_lbound = theta_l_lbound,
       theta_l_ubound = theta_l_ubound,
-      mu0_fixed = mu0_fixed,
       mu0_func = mu0_func,
-      mu0_free = mu0_free,
       mu0_values = mu0_values,
-      mu0_lbound = mu0_lbound,
-      mu0_ubound = mu0_ubound,
-      sigma0_fixed = sigma0_fixed,
       sigma0_func = sigma0_func,
-      sigma0_diag = sigma0_diag,
-      sigma0_d_free = sigma0_d_free,
       sigma0_d_values = sigma0_d_values,
-      sigma0_d_lbound = sigma0_d_lbound,
-      sigma0_d_ubound = sigma0_d_ubound,
-      sigma0_d_equal = sigma0_d_equal,
-      sigma0_l_free = sigma0_l_free,
       sigma0_l_values = sigma0_l_values,
-      sigma0_l_lbound = sigma0_l_lbound,
-      sigma0_l_ubound = sigma0_l_ubound,
-      stable = stable
+      stable = stable,
+      method = method,
+      scale = scale
     )
     built <- vapply(
       X = model,
@@ -279,8 +284,7 @@
           observed = observed,
           center = center,
           psi_diag = psi_diag,
-          robust = robust,
-          ncores = ncores
+          robust = robust
         )
       } else {
         out <- .FitVARMxIDML(
@@ -301,20 +305,16 @@
               alpha = alpha_lbound,
               beta = beta_lbound,
               nu = nu_lbound,
-              mu0 = mu0_lbound,
               psi_d = psi_d_lbound,
-              theta_d = theta_d_lbound,
-              sigma0_d = sigma0_d_lbound
+              theta_d = theta_d_lbound
             ),
             ubound = list(
               mu = mu_ubound,
               alpha = alpha_ubound,
               beta = beta_ubound,
               nu = nu_ubound,
-              mu0 = mu0_ubound,
               psi_d = psi_d_ubound,
-              theta_d = theta_d_ubound,
-              sigma0_d = sigma0_d_ubound
+              theta_d = theta_d_ubound
             )
           )
         )
@@ -326,6 +326,7 @@
     model = model,
     checks = checks,
     k = length(x = observed),
-    ct = ct
+    ct = ct,
+    scale = scale
   )
 }

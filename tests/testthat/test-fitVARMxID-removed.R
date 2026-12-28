@@ -42,6 +42,10 @@ lapply(
           psi_diag = "`noise`",
           theta_fixed = "`error`",
           mu0_fixed = "`initial`",
+          mu0_free = "`initial`",
+          mu0_values = "`values$init_mean`",
+          sigma0_d_lbound = "`initial`",
+          sigma0_d_equal = "`initial`",
           sigma0_func = "`initial`",
           sigma0_l_values = "`values$init_cov`",
           robust = "`se`",
@@ -86,6 +90,54 @@ lapply(
           object = Fit(beta_free = TRUE, seed = 1),
           regexp = "`beta_free` was removed.*\n`seed` was removed"
         )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "the initial condition is not estimated"),
+      code = {
+        # one series does not identify it: errors before the fit
+        reason <- "one series does not identify an initial condition"
+        for (fun in list(Fit, Save)) {
+          testthat::expect_error(
+            object = fun(initial = "free"),
+            regexp = paste0("`initial = \"free\"` was removed: ", reason),
+            fixed = TRUE
+          )
+          testthat::expect_error(
+            object = fun(free = list(init_mean = TRUE)),
+            regexp = "`free$init_mean`: the initial condition cannot be",
+            fixed = TRUE
+          )
+          testthat::expect_error(
+            object = fun(
+              initial = "values",
+              values = list(init_cov = diag(x = 2)),
+              free = list(init_cov = FALSE)
+            ),
+            regexp = reason,
+            fixed = TRUE
+          )
+          testthat::expect_error(
+            object = fun(lbound = list(init_cov = c(0.1, 0.1))),
+            regexp = "`lbound$init_cov`",
+            fixed = TRUE
+          )
+          testthat::expect_error(
+            object = fun(ubound = list(init_mean = c(1, 1))),
+            regexp = "`ubound$init_mean`",
+            fixed = TRUE
+          )
+          testthat::expect_error(
+            object = fun(equal = list(init_cov = TRUE)),
+            regexp = "`equal$init_cov`",
+            fixed = TRUE
+          )
+          testthat::expect_error(
+            object = fun(values = list(init_cov = diag(x = 2))),
+            regexp = "use `initial = \"values\"` to set `init_cov`",
+            fixed = TRUE
+          )
+        }
       }
     )
     testthat::test_that(

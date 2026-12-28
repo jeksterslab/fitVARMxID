@@ -2,13 +2,16 @@
 # error = "full": the LDL parameterization of `error` has a corner.
 # When the first variance reaches zero, its covariances have no effect
 # and the optimizer stops, also when the best solution is elsewhere.
+# A variance near zero is also on a plateau of the softplus: the
+# gradient of its parameter is zero when -2LL still falls.
 lapply(
   X = 1,
   FUN = function(i,
                  text) {
     message(text)
     Corner <- function(d,
-                       l_free = TRUE) {
+                       l_free = TRUE,
+                       gradient = NULL) {
       # a model with the matrices that .FitVARMxIDCorner() reads
       k <- length(x = d)
       set.seed(seed = 42)
@@ -25,29 +28,34 @@ lapply(
         }
       )
       index[!low] <- NA
-      fitVARMxID:::.FitVARMxIDCorner(
-        fit = OpenMx::mxModel(
-          model = "corner",
-          OpenMx::mxData(observed = y, type = "raw"),
-          OpenMx::mxMatrix(
-            type = "Full",
-            nrow = k,
-            ncol = 1,
-            free = TRUE,
-            values = d,
-            labels = paste0("theta_d_", seq_len(length.out = k), "_1"),
-            name = "theta_d"
-          ),
-          OpenMx::mxMatrix(
-            type = "Full",
-            nrow = k,
-            ncol = k,
-            free = low & l_free,
-            values = 0.3 * low,
-            labels = index,
-            name = "theta_l"
-          )
+      fit <- OpenMx::mxModel(
+        model = "corner",
+        OpenMx::mxData(observed = y, type = "raw"),
+        OpenMx::mxMatrix(
+          type = "Full",
+          nrow = k,
+          ncol = 1,
+          free = TRUE,
+          values = d,
+          labels = paste0("theta_d_", seq_len(length.out = k), "_1"),
+          name = "theta_d"
         ),
+        OpenMx::mxMatrix(
+          type = "Full",
+          nrow = k,
+          ncol = k,
+          free = low & l_free,
+          values = 0.3 * low,
+          labels = index,
+          name = "theta_l"
+        )
+      )
+      if (!is.null(x = gradient)) {
+        # the gradient of a fitted model, by label
+        fit@output <- list(gradient = gradient)
+      }
+      fitVARMxID:::.FitVARMxIDCorner(
+        fit = fit,
         observed = names(x = y)
       )
     }
@@ -72,6 +80,80 @@ lapply(
         testthat::expect_identical(
           object = x$theta_l$values[lower.tri(x = diag(x = 3))],
           expected = c(0.3, 0.3, 0)
+        )
+      }
+    )
+    testthat::test_that(
+      paste(text, "plateau"),
+      {
+        # the last variance has no covariance below it: no corner.
+        # At -13 the derivative of the softplus is 2.3e-6, so a gradient
+        # of -2e-6 is a slope of -0.9 in the variance
+        testthat::expect_null(
+          object = Corner(
+            d = c(1, 1, -13),
+            gradient = c(theta_d_3_1 = 2e-6)
+          )
+        )
+        testthat::expect_null(
+          object = Corner(
+            d = c(1, 1, -13),
+            gradient = c(theta_d_3_1 = NA_real_)
+          )
+        )
+        testthat::expect_null(
+          object = Corner(
+            d = c(1, 1, -13),
+            gradient = c(theta_d_1_1 = -1)
+          )
+        )
+        # a variance away from zero is not on a plateau
+        testthat::expect_null(
+          object = Corner(
+            d = c(1, 1, 1),
+            gradient = c(theta_d_3_1 = -1)
+          )
+        )
+        # a variance the optimizer moved to zero: its gradient is
+        # numerical noise, a large slope after the division
+        testthat::expect_null(
+          object = Corner(
+            d = c(1, 1, -20),
+            gradient = c(theta_d_3_1 = -1e-8)
+          )
+        )
+        # a gradient that is real, with a gain that is too small
+        testthat::expect_null(
+          object = Corner(
+            d = c(1, 1, -9.3),
+            gradient = c(theta_d_3_1 = -3e-7)
+          )
+        )
+        x <- Corner(
+          d = c(1, 1, -13),
+          gradient = c(theta_d_3_1 = -2e-6)
+        )
+        testthat::expect_identical(
+          object = x$theta_d$values[c(1, 2), 1],
+          expected = c(1, 1)
+        )
+        testthat::expect_equal(
+          object = fitVARMxID::Softplus(x = x$theta_d$values[3, 1]),
+          expected = 0.1 * stats::var(x = x$data$observed$y3)
+        )
+        testthat::expect_identical(
+          object = x$theta_l$values[lower.tri(x = diag(x = 3))],
+          expected = c(0.3, 0.3, 0.3)
+        )
+        # a diagonal block (no free element of L)
+        x <- Corner(
+          d = c(-13, 1, 1),
+          l_free = FALSE,
+          gradient = c(theta_d_1_1 = -2e-6)
+        )
+        testthat::expect_equal(
+          object = fitVARMxID::Softplus(x = x$theta_d$values[1, 1]),
+          expected = 0.1 * stats::var(x = x$data$observed$y1)
         )
       }
     )

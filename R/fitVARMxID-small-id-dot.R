@@ -13,7 +13,10 @@
   # (with `bias = TRUE`, that of the corrected `effects`);
   # `bias`: the bias of the least squares `effects` estimate
   # (Nicholls and Pope 1988; Pope 1990), evaluated at the estimate,
-  # or NA when the estimate is not stable
+  # or NA when the estimate is not stable.
+  # `vcov` and the output are in the units of the data,
+  # the data and the values of `model` in internal units
+  factor <- .FitVARMxIDScaleModel(model = model)
   k <- length(x = observed)
   y <- as.matrix(x = model$data$observed[, observed, drop = FALSE])
   y <- sweep(
@@ -115,6 +118,12 @@
       keep <- names_theta %in% rownames(x = vcov)
       cov_theta <- cov_theta[keep, keep, drop = FALSE]
       names_theta <- names_theta[keep]
+      if (!is.null(x = factor)) {
+        cov_theta <- cov_theta * outer(
+          X = factor[names_theta],
+          Y = factor[names_theta]
+        )
+      }
       out$small <- vcov
       out$small[names_theta, ] <- 0
       out$small[, names_theta] <- 0
@@ -127,6 +136,20 @@
           psi = psi,
           n = n
         )
+        if (!is.null(x = factor)) {
+          out$bias <- out$bias * matrix(
+            data = factor[
+              paste0(
+                "beta[",
+                rep(x = seq_len(length.out = k), times = k),
+                ",",
+                rep(x = seq_len(length.out = k), each = k),
+                "]"
+              )
+            ],
+            nrow = k
+          )
+        }
       }
     }
   }

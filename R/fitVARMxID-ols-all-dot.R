@@ -2,21 +2,15 @@
                               observed,
                               center,
                               psi_diag,
-                              robust,
-                              ncores) {
+                              robust) {
   # method = "ols" for every id;
   # the same structure as .FitVARMxID() returns for method = "ml",
   # with one list per id in `fit` (see .FitVARMxIDOLS)
-  parnames <- rownames(
-    x = OpenMx::mxEvalByName(
-      name = "parameter_vec",
-      model = model[[1L]],
-      compute = TRUE
-    )
-  )
-  fit <- .FitVARMxIDApply(
-    x = model,
-    fun = function(x) {
+  parnames <- dimnames(x = model[[1L]]@algebras$parameter_vec)[[1]]
+  # one process: an id takes less time than starting a worker
+  fit <- lapply(
+    X = model,
+    FUN = function(x) {
       time0 <- proc.time()[["elapsed"]]
       # an error marks this id only
       out <- tryCatch(
@@ -41,8 +35,7 @@
       )
       out$seconds <- proc.time()[["elapsed"]] - time0
       out
-    },
-    ncores = ncores
+    }
   )
   model_names <- names(x = model)
   names(x = fit) <- model_names
@@ -62,13 +55,14 @@
   )
   if (any(unstable)) {
     warning(
-      "The `method = \"ols\"` estimate of `beta` is not stable ",
+      "The `method = \"ols\"` estimate of `effects` is not stable ",
       "(an eigenvalue of modulus 1 or more) for the following ids: ",
       paste(
         model_names[unstable],
         collapse = ", "
       ),
-      "."
+      ".",
+      call. = FALSE
     )
   }
   fitting <- data.frame(

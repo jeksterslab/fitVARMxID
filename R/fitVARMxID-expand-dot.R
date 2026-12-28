@@ -2,7 +2,8 @@
                               model,
                               checks,
                               k,
-                              ct) {
+                              ct,
+                              scale = NULL) {
   # every id of the data, in the order of `checks` (sorted ids):
   # `out` holds the fitted ids (NULL when none was fitted),
   # `model` the built ids (an error condition for an id that failed
@@ -69,7 +70,7 @@
   }
   control <- .FitVARMxIDControl()
   rows <- lapply(
-    X = ids,
+    X = seq_len(length.out = n),
     FUN = function(i) {
       fit <- if (is.na(x = reason[[i]])) {
         fit_all[[i]]
@@ -80,7 +81,11 @@
         x = .FitVARMxIDDiagnostics(
           fit = fit,
           ct = ct,
-          control = control
+          control = control,
+          scale = .FitVARMxIDScaleID(
+            scale = scale,
+            i = ids[[i]]
+          )
         ),
         stringsAsFactors = FALSE
       )

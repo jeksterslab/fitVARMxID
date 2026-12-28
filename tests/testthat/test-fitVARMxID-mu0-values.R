@@ -1,4 +1,4 @@
-## ---- test-fitVARMxID-sigma0-fixed-true-diag-d-equal-true-values
+## ---- test-fitVARMxID-mu0-values
 lapply(
   X = 1,
   FUN = function(i,
@@ -11,33 +11,15 @@ lapply(
       "eta",
       idx
     )
-    sigma0 <- fitVARMxID:::.FitVARMxIDSigma0(
+    mu0 <- fitVARMxID:::.FitVARMxIDMu0(
       k = k,
       statenames = statenames,
-      sigma0_diag = TRUE,
-      sigma0_fixed = TRUE,
-      sigma0_func = FALSE,
-      sigma0_d_equal = TRUE,
-      sigma0_d_free = matrix(
-        data = TRUE,
-        nrow = k,
-        ncol = 1
+      mu0_func = FALSE,
+      mu0_values = rep(
+        x = 1,
+        times = k
       ),
-      sigma0_d_values = matrix(
-        data = 1,
-        nrow = k,
-        ncol = 1
-      ),
-      sigma0_d_lbound = matrix(
-        data = -1,
-        nrow = k,
-        ncol = 1
-      ),
-      sigma0_d_ubound = matrix(
-        data = +1,
-        nrow = k,
-        ncol = 1
-      )
+      ct = FALSE
     )
     testthat::test_that(
       desc = paste(text, "list"),
@@ -45,43 +27,39 @@ lapply(
         testthat::skip_on_cran()
         testthat::expect_true(
           object = is.list(
-            x = sigma0
+            x = mu0
           )
         )
         testthat::expect_true(
           object = all(
             names(
-              x = sigma0
+              x = mu0
             ) == c(
-              "sigma0_l",
-              "sigma0_d",
-              "sigma0",
-              "sigma0_vech",
-              "p0_mat"
+              "mu0",
+              "x0_mat"
             )
           )
         )
       }
     )
     testthat::test_that(
-      desc = paste(text, "sigma0_d"),
+      desc = paste(text, "mu0"),
       code = {
         testthat::skip_on_cran()
-        obj <- sigma0$sigma0_d
+        obj <- mu0$mu0
         testthat::expect_true(
           object = class(
             x = obj
           ) == "FullMatrix"
         )
         testthat::expect_true(
-          object = obj$name == "sigma0_d"
+          object = obj$name == "mu0"
         )
         testthat::expect_true(
           object = all(
-            obj$values == matrix(
-              data = 1,
-              nrow = k,
-              ncol = 1
+            obj$values == rep(
+              x = 1,
+              times = k
             )
           )
         )
@@ -94,10 +72,9 @@ lapply(
         )
         testthat::expect_true(
           object = all(
-            obj$free == matrix(
-              data = FALSE,
-              nrow = k,
-              ncol = 1
+            obj$free == rep(
+              x = FALSE,
+              times = k
             )
           )
         )
@@ -118,47 +95,17 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "sigma0"),
+      desc = paste(text, "x0_mat"),
       code = {
         testthat::skip_on_cran()
-        # a fixed matrix, exactly L D t(L)
-        obj <- sigma0$sigma0
-        l_mat <- diag(x = k) + sigma0$sigma0_l$values
-        testthat::expect_s4_class(
-          object = obj,
-          class = "FullMatrix"
-        )
-        testthat::expect_true(
-          object = obj$name == "sigma0"
-        )
-        testthat::expect_false(
-          object = any(obj$free)
-        )
-        testthat::expect_equal(
-          object = unname(
-            obj = obj$values
-          ),
-          expected = unname(
-            obj = l_mat %*% diag(
-              x = rep(x = log(x = 1 + exp(x = 1)), times = k)
-            ) %*% t(x = l_mat)
-          ),
-          tolerance = 1e-14
-        )
-      }
-    )
-    testthat::test_that(
-      desc = paste(text, "p0_mat"),
-      code = {
-        testthat::skip_on_cran()
-        obj <- sigma0$p0_mat
+        obj <- mu0$x0_mat
         testthat::expect_true(
           object = class(
             x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          object = obj$name == "P0"
+          object = obj$name == "x0"
         )
         testthat::expect_true(
           object = is.null(
@@ -188,5 +135,5 @@ lapply(
       }
     )
   },
-  text = "test-fitVARMxID-sigma0-fixed-true-diag-d-equal-true-values"
+  text = "test-fitVARMxID-mu0-values"
 )

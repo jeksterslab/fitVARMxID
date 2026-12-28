@@ -224,7 +224,7 @@ lapply(
           regexp = "without bounds"
         )
         testthat::expect_error(
-          object = Fit(method = "ols", initial = "free"),
+          object = Fit(method = "ols", initial = "values"),
           regexp = "first observation"
         )
       }
@@ -280,7 +280,7 @@ lapply(
         )
         testthat::expect_identical(
           object = out,
-          expected = list(lbound = c(-30, -3), ubound = c(2, 650))
+          expected = list(lbound = c(-30, -3), ubound = c(2, 100))
         )
         testthat::expect_error(
           object = fitVARMxID:::.FitVARMxIDVarBounds(
@@ -288,7 +288,7 @@ lapply(
             ubound = NULL,
             name = "psi"
           ),
-          regexp = "psi_d_lbound"
+          regexp = "`lbound\\$noise`"
         )
       }
     )
@@ -330,6 +330,14 @@ lapply(
         keep <- structure(
           .Data = data,
           class = c("audit_tbl", "data.frame")
+        )
+        # registered for this test only
+        table <- get(x = ".__S3MethodsTable__.", envir = baseenv())
+        on.exit(
+          expr = suppressWarnings(
+            expr = rm(list = "[.audit_tbl", envir = table)
+          ),
+          add = TRUE
         )
         registerS3method(
           genname = "[",
@@ -475,10 +483,26 @@ lapply(
         failed[["bias"]] <- failed[["bias"]][c("1", "3")]
         failed$diagnostics$converged[2] <- FALSE
         failed$diagnostics$bias_corrected[2] <- NA
+        # sentinels: the ids that are not refitted keep their quantities
+        failed$small[["1"]] <- 2 * failed$small[["1"]]
+        failed[["bias"]][["3"]] <- 2 * failed[["bias"]][["3"]]
         again <- Refit(object = failed, control = control)
+        testthat::expect_identical(
+          object = again$small[["1"]],
+          expected = failed$small[["1"]]
+        )
+        testthat::expect_identical(
+          object = again[["bias"]][["3"]],
+          expected = failed[["bias"]][["3"]]
+        )
         testthat::expect_equal(
-          object = stats::coef(object = again),
-          expected = stats::coef(object = fit)
+          object = again$small[["2"]],
+          expected = fit$small[["2"]]
+        )
+        # the sentinel bias of id 3 changes its corrected `effects`
+        testthat::expect_equal(
+          object = stats::coef(object = again)[c("1", "2")],
+          expected = stats::coef(object = fit)[c("1", "2")]
         )
         testthat::expect_identical(
           object = again$diagnostics$bias_corrected,
@@ -598,19 +622,27 @@ lapply(
           expected = list(a = c(other, "1"), b = c(other, "1"))
         )
         OpenMx::mxOption(key = "Default optimizer", value = optimizer)
-        # from the namespace: sourced copies do not exist on the workers
+        # from the namespace: sourced copies do not exist on the workers;
+        # the socket path needs two cores that this process may use
+        testthat::skip_if(
+          condition = fitVARMxID:::.FitVARMxIDNCores(ncores = 2, n = 3) < 2,
+          message = "fewer than two cores"
+        )
         Cores <- function(ncores) {
-          stats::coef(
-            object = fitVARMxID::FitVARMxID(
-              data = data,
-              observed = observed,
-              id = "id",
-              control = fitVARMxID::FitVARMxIDControl(
-                seed = 42,
-                silent = TRUE,
-                ncores = ncores
-              )
+          fit <- fitVARMxID::FitVARMxID(
+            data = data,
+            observed = observed,
+            id = "id",
+            control = fitVARMxID::FitVARMxIDControl(
+              seed = 42,
+              silent = TRUE,
+              ncores = ncores
             )
+          )
+          list(
+            converged = fit$converged,
+            coef = stats::coef(object = fit),
+            vcov = stats::vcov(object = fit)
           )
         }
         testthat::expect_equal(

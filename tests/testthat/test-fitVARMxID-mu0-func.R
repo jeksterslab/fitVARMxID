@@ -1,4 +1,4 @@
-## ---- test-fitVARMxID-sigma0-fixed-true-sym-d-equal-false-null
+## ---- test-fitVARMxID-mu0-func
 lapply(
   X = 1,
   FUN = function(i,
@@ -11,15 +11,12 @@ lapply(
       "eta",
       idx
     )
-    sigma0 <- fitVARMxID:::.FitVARMxIDSigma0(
+    mu0 <- fitVARMxID:::.FitVARMxIDMu0(
       k = k,
       statenames = statenames,
-      sigma0_diag = FALSE,
-      sigma0_fixed = TRUE,
-      sigma0_func = FALSE,
-      sigma0_d_equal = FALSE,
-      sigma0_d_values = NULL,
-      sigma0_l_values = NULL
+      mu0_func = TRUE,
+      mu0_values = NULL,
+      ct = FALSE
     )
     testthat::test_that(
       desc = paste(text, "list"),
@@ -27,94 +24,73 @@ lapply(
         testthat::skip_on_cran()
         testthat::expect_true(
           object = is.list(
-            x = sigma0
+            x = mu0
           )
         )
         testthat::expect_true(
           object = all(
             names(
-              x = sigma0
+              x = mu0
             ) == c(
-              "sigma0_l",
-              "sigma0_d",
-              "sigma0",
-              "sigma0_vech",
-              "p0_mat"
+              "mu0",
+              "x0_mat"
             )
           )
         )
       }
     )
     testthat::test_that(
-      desc = paste(text, "sigma0"),
+      desc = paste(text, "mu0"),
       code = {
         testthat::skip_on_cran()
-        obj <- sigma0$sigma0
-        testthat::expect_true(
-          object = class(
-            x = obj
-          ) == "FullMatrix"
-        )
-        testthat::expect_true(
-          object = obj$name == "sigma0"
-        )
-        testthat::expect_true(
-          object = all(
-            obj$values == matrix(
-              data = c(
-                1, 0, 0,
-                0, 1, 0,
-                0, 0, 1
-              ),
-              nrow = k,
-              ncol = k
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            is.na(
-              x = obj$labels
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$free == matrix(
-              data = FALSE,
-              nrow = k,
-              ncol = k
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            is.na(
-              x = obj$lbound
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            is.na(
-              x = obj$ubound
-            )
-          )
-        )
-      }
-    )
-    testthat::test_that(
-      desc = paste(text, "p0_mat"),
-      code = {
-        testthat::skip_on_cran()
-        obj <- sigma0$p0_mat
+        obj <- mu0$mu0
         testthat::expect_true(
           object = class(
             x = obj
           ) == "MxAlgebra"
         )
         testthat::expect_true(
-          object = obj$name == "P0"
+          object = obj$name == "mu0"
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$values
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$labels
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$free
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$lbound
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$ubound
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "x0_mat"),
+      code = {
+        testthat::skip_on_cran()
+        obj <- mu0$x0_mat
+        testthat::expect_true(
+          object = class(
+            x = obj
+          ) == "MxAlgebra"
+        )
+        testthat::expect_true(
+          object = obj$name == "x0"
         )
         testthat::expect_true(
           object = is.null(
@@ -144,5 +120,5 @@ lapply(
       }
     )
   },
-  text = "test-fitVARMxID-sigma0-fixed-true-sym-d-equal-false-null"
+  text = "test-fitVARMxID-mu0-func"
 )

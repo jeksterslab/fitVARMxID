@@ -22,8 +22,8 @@
 \item{object}{an object of class \code{varmxid}.}
 
 \item{means}{Logical.
-If \code{means = TRUE}, the means of the estimates over the converged ids,
-one row per parameter.
+If \code{means = TRUE}, the means of the estimates over the converged ids
+(those that are not \code{NA}), one row per parameter.
 Otherwise, one row per id and parameter.}
 
 \item{setpoint}{Logical.
@@ -55,7 +55,10 @@ if estimated.}
 
 \item{ncores}{Positive integer.
 Number of cores to use,
-capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
+Used only for the model-based standard errors of a fit with
+\code{stable = TRUE}, which are computed numerically;
+everything else takes less time than starting the cores.}
 
 \item{...}{Other arguments of \code{\link[=coef.varmxid]{coef.varmxid()}} (\code{all}, \code{ncores});
 any other argument is an error.}
@@ -63,7 +66,8 @@ any other argument is an error.}
 \value{
 A data frame of class \code{summary.varmxid}
 with the columns \code{id} (if \code{means = FALSE}),
-\code{block}, \code{parameter}, \code{to}, \code{from}, and \code{est}.
+\code{block}, \code{parameter}, \code{to}, \code{from}, and \code{est};
+without rows when no id converged.
 }
 \description{
 The estimates in long form, one row per parameter (and id),

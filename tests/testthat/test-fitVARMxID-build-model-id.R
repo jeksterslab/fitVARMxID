@@ -43,6 +43,7 @@ lapply(
         )
       )
       args$stable <- FALSE
+      args$method <- "ml"
       args <- utils::modifyList(
         x = args,
         val = list(...)
@@ -50,7 +51,10 @@ lapply(
       do.call(
         what = fitVARMxID:::.FitVARMxIDBuildModelID,
         args = args[
-          names(x = formals(fun = fitVARMxID:::.FitVARMxIDBuildModelID))
+          intersect(
+            x = names(x = formals(fun = fitVARMxID:::.FitVARMxIDBuildModelID)),
+            y = names(x = args)
+          )
         ]
       )
     }

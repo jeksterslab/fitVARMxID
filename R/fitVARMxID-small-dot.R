@@ -15,29 +15,41 @@
   res <- .FitVARMxIDApply(
     x = ids,
     fun = function(i) {
-      vcov <- if (!isTRUE(x = small)) {
-        NULL
-      } else if (ols) {
-        object$output[[i]]$vcov
-      } else {
-        .FitVARMxIDVCov(
-          model = object$output[[i]],
-          idx = idx,
-          parnames = parnames
-        )
-      }
-      # an error (a singular matrix) marks this id only
+      vcov <- NULL
+      # an error (no model-based covariance matrix, a singular matrix)
+      # marks this id only
       tryCatch(
-        expr = .FitVARMxIDSmallID(
-          model = object$model[[i]],
-          observed = args$observed,
-          center = args$center,
-          vcov = vcov,
-          small = small,
-          bias = bias
-        ),
+        expr = {
+          vcov <- if (!isTRUE(x = small)) {
+            NULL
+          } else if (ols) {
+            object$output[[i]]$vcov
+          } else {
+            .FitVARMxIDVCov(
+              model = object$output[[i]],
+              idx = idx,
+              parnames = parnames
+            )
+          }
+          .FitVARMxIDSmallID(
+            model = object$model[[i]],
+            observed = args$observed,
+            center = args$center,
+            vcov = vcov,
+            small = small,
+            bias = bias
+          )
+        },
         error = function(e) {
           k <- length(x = args$observed)
+          if (is.null(x = vcov)) {
+            vcov <- matrix(
+              data = NA_real_,
+              nrow = length(x = parnames),
+              ncol = length(x = parnames),
+              dimnames = list(parnames, parnames)
+            )
+          }
           list(
             small = if (isTRUE(x = small)) {
               .FitVARMxIDSmallNA(
@@ -52,7 +64,12 @@
       )
     },
     ncores = .FitVARMxIDNCores(
-      ncores = args$ncores,
+      # the closed-form covariance matrix takes less time than a worker
+      ncores = if (isTRUE(x = args$stable)) {
+        args$ncores
+      } else {
+        NULL
+      },
       n = length(x = ids)
     )
   )

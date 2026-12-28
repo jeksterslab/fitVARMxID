@@ -35,9 +35,32 @@
 #'   The model of the `id` is never changed.
 #' @param silent Logical.
 #'   If `TRUE`, suppresses messages during the model fitting stage.
+#' @param scale Logical.
+#'   If `TRUE` (the default), each `id` is fitted in internal units:
+#'   its observed variables are divided by their standard deviation
+#'   within the `id` and, with `ct = TRUE`, its `time` by its median
+#'   time interval (both rounded to a power of 2).
+#'   The model is the same model, and the estimates, the standard errors,
+#'   and `-2LL` are reported in the units of the data:
+#'   only the optimizer works with parameters near 1, so that the fit
+#'   does not depend on the units of the data or of time.
+#'   The units of an `id` do not depend on the other ids,
+#'   so an `id` is fitted the same way alone or with others.
+#'   `values`, `lbound`, and `ubound` are given in the units of the data.
+#'   The OpenMx models in `model` and `output` of the fit are in
+#'   internal units: use `coef()` and `vcov()`
+#'   (`scale` in the fit holds the units of each `id`).
+#'   The data are not shifted: with `center = FALSE` and means far from
+#'   zero relative to the standard deviations, the fit is harder
+#'   than with `center = TRUE`.
+#'   If `FALSE`, each `id` is fitted in the units of the data,
+#'   for example to read the OpenMx models in these units.
+#'   `method = "ols"` does not use it.
+#'   See the section Units of [FitVARMxID()].
 #' @param ncores Positive integer.
 #'   Number of cores to use.
 #'   Ids are fitted in parallel, one id per worker.
+#'   `method = "ols"` runs in one process, which is faster.
 #'   `ncores` is capped at the number of ids
 #'   and at the number of cores this R process may use
 #'   (its CPU affinity, for example a SLURM or cgroup allocation,
@@ -49,6 +72,14 @@
 #'   (or the variable of your BLAS) before starting R.
 #'   Parallel fitting uses forking on Linux and macOS
 #'   and a socket cluster on Windows.
+#'   Forked workers inherit every setting of the session.
+#'   Socket workers are new R sessions: they get the OpenMx optimizer
+#'   of the session and one thread, but not the kind of random number
+#'   generator (`RNGkind()`) or other OpenMx options
+#'   (`OpenMx::mxOption()`).
+#'   With the default generator and options, the fits are the same
+#'   as with `ncores = 1`; otherwise, on Windows,
+#'   set them in the workers' defaults or use `ncores = 1`.
 #'
 #' @return A list of class `fitvarmxidcontrol`
 #'   with the elements named by the arguments.
@@ -65,7 +96,8 @@ FitVARMxIDControl <- function(seed = NULL,
                               max_attempts = 10,
                               rescue = TRUE,
                               silent = FALSE,
-                              ncores = NULL) {
+                              ncores = NULL,
+                              scale = TRUE) {
   out <- list(
     seed = seed,
     tries_explore = tries_explore,
@@ -73,7 +105,8 @@ FitVARMxIDControl <- function(seed = NULL,
     max_attempts = max_attempts,
     rescue = rescue,
     silent = silent,
-    ncores = ncores
+    ncores = ncores,
+    scale = scale
   )
   .CheckFitVARMxIDControl(
     control = out

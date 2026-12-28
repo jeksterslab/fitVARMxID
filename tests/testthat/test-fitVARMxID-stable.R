@@ -165,7 +165,8 @@ lapply(
             stable = TRUE,
             free = list(
               effects = matrix(data = c(TRUE, TRUE, TRUE, FALSE), nrow = 2)
-            )
+            ),
+            values = list(effects = 0.3 * diag(x = k))
           ),
           regexp = "triangular"
         )

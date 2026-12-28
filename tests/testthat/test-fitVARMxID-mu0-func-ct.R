@@ -1,4 +1,4 @@
-## ---- test-fitVARMxID-mu0-fixed-true-func-true-ct
+## ---- test-fitVARMxID-mu0-func-ct
 lapply(
   X = 1,
   FUN = function(i,
@@ -14,12 +14,8 @@ lapply(
     mu0 <- fitVARMxID:::.FitVARMxIDMu0(
       k = k,
       statenames = statenames,
-      mu0_fixed = TRUE,
       mu0_func = TRUE,
-      mu0_free = NULL,
       mu0_values = NULL,
-      mu0_lbound = NULL,
-      mu0_ubound = NULL,
       ct = TRUE
     )
     testthat::test_that(
@@ -124,5 +120,5 @@ lapply(
       }
     )
   },
-  text = "test-fitVARMxID-mu0-fixed-true-func-true-ct"
+  text = "test-fitVARMxID-mu0-func-ct"
 )

@@ -14,7 +14,8 @@
   # start = "data": mxRun() from the data-based starts,
   # a short local mxTryHard(), rescue 1, rescue 2.
   # start = "default": mxTryHard(), rescue 1, rescue 2.
-  # Then one restart if the fit ended in a corner (.FitVARMxIDCorner()).
+  # Then one restart if the fit ended in a corner or on a plateau
+  # (.FitVARMxIDCorner()).
   # Each pass runs only if the fit still needs rescue;
   # step names the pass that ended the fit,
   # criterion the test that accepted it,
@@ -38,7 +39,8 @@
   }
   rescue <- function(x,
                      relax_on_last) {
-    .FitVARMxIDCall(
+    # the fit stays when the pass fails
+    out <- .FitVARMxIDCall(
       x = x,
       what = .MxHelperEnsureGoodHessian,
       seed = seed,
@@ -65,6 +67,11 @@
       relax_min_attempt = control$relax_min_attempt,
       silent = silent
     )
+    if (is.null(x = out)) {
+      x
+    } else {
+      out
+    }
   }
   tryhard <- function(x,
                       ...) {
@@ -85,7 +92,8 @@
     )
   }
   run <- function(x) {
-    # mxRun(), then a short local mxTryHard() if needed
+    # mxRun(), then a short local mxTryHard() if needed;
+    # `fit` is NULL when both fail
     step <- "run"
     fit <- .FitVARMxIDCall(
       x = x,
@@ -101,14 +109,21 @@
       },
       seed = seed
     )
-    if (needs_rescue(fit)) {
+    if (is.null(x = fit) || needs_rescue(fit)) {
       step <- "tryhard"
-      fit <- tryhard(
-        x = fit,
+      new <- tryhard(
+        x = if (is.null(x = fit)) {
+          x
+        } else {
+          fit
+        },
         extraTries = control$tries_start,
         jitterDistrib = "rnorm",
         scale = control$scale_start
       )
+      if (!is.null(x = new)) {
+        fit <- new
+      }
     }
     list(
       fit = fit,
@@ -124,6 +139,10 @@
     fit <- tryhard(
       x = model
     )
+  }
+  if (is.null(x = fit)) {
+    # no output: the rescue passes start from the model as built
+    fit <- model
   }
   boundary <- function(x) {
     .FitVARMxIDBoundary(
@@ -149,8 +168,10 @@
       relax_on_last = TRUE
     )
   }
-  # a fit in a corner of the LDL parameterization runs once more from
-  # outside it; the new fit is kept only if it is better and converged
+  # a fit in a corner of the LDL parameterization, or on a plateau of
+  # the softplus of a variance, runs once more from outside it;
+  # the new fit is kept when it passes the checks and
+  # is better (see .FitVARMxIDRestartKeep())
   corner <- tryCatch(
     expr = .FitVARMxIDCorner(
       fit = fit,
@@ -161,9 +182,25 @@
     }
   )
   if (!is.null(x = corner)) {
+    # NULL when the restart fails: the fit stays
     corner <- run(x = corner)$fit
-    better <- isTRUE(x = corner$output$fit < fit$output$fit - 1e-6)
-    if (better && !needs_rescue(corner)) {
+  }
+  if (!is.null(x = corner)) {
+    M2LL <- function(x) {
+      m2ll <- x$output$fit
+      if (is.numeric(x = m2ll) && length(x = m2ll) == 1L) {
+        m2ll
+      } else {
+        NA_real_
+      }
+    }
+    keep <- .FitVARMxIDRestartKeep(
+      old = M2LL(x = fit),
+      new = M2LL(x = corner),
+      old_ok = !needs_rescue(fit),
+      new_ok = !needs_rescue(corner)
+    )
+    if (keep) {
       step <- "restart"
       fit <- corner
     }

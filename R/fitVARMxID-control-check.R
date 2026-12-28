@@ -9,6 +9,19 @@
 #' @keywords fitVARMxID internal
 #' @noRd
 .CheckFitVARMxIDControl <- function(control) {
+  needed <- c(
+    "tries_explore",
+    "tries_local",
+    "max_attempts",
+    "rescue",
+    "silent",
+    "scale"
+  )
+  if (!is.list(x = control) || !all(needed %in% names(x = control))) {
+    stop(
+      "`control` must be the output of `FitVARMxIDControl()`."
+    )
+  }
   count <- c(
     "tries_explore",
     "tries_local",
@@ -28,7 +41,7 @@
       )
     }
   }
-  for (i in c("rescue", "silent")) {
+  for (i in c("rescue", "silent", "scale")) {
     x <- control[[i]]
     if (!(is.logical(x = x) && length(x = x) == 1 && !is.na(x = x))) {
       stop(

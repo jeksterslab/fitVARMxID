@@ -16,7 +16,7 @@ FitVARMxIDSave(
   overwrite = TRUE,
   noise = c("full", "diag"),
   error = c("none", "diag", "full"),
-  initial = c("stationary", "diffuse", "values", "free"),
+  initial = c("stationary", "diffuse", "values"),
   free = list(),
   values = list(),
   lbound = list(),
@@ -77,7 +77,10 @@ so an \code{id} cannot contain \code{/} or a backslash.}
 If \code{TRUE}, existing saved fitted model objects from a previous run are
 overwritten. If \code{FALSE}, existing files are left unchanged and are read
 from disk instead; the call stops when a file is from other data or
-arguments (other than \code{ncores} and \code{silent}) or from an earlier version.}
+arguments (other than \code{ncores} and \code{silent}), from another version of
+fitVARMxID or OpenMx, with another optimizer, or from an earlier version
+of the file. The standard errors (\code{se}) and the bias correction
+(\code{bias_correct}) are computed again from the saved fit.}
 
 \item{noise}{Character string.
 Structure of the \code{noise} block
@@ -99,13 +102,19 @@ The initial condition
 and \code{init_cov}, \eqn{\boldsymbol{\Sigma}_{0}}).
 \code{"stationary"} (the default): the mean and the covariance matrix
 implied by the stationary process.
-\code{"diffuse"}: a zero mean and an identity covariance matrix,
-not implied by the process
+\code{"diffuse"}: a zero mean and a diagonal covariance matrix
+with 1000 times the variance of each observed variable
+within the \code{id}: wide enough not to inform the fit,
+in any units of the data, and not implied by the process
 (estimates outside the stationary region are then possible).
 \code{"values"}: fixed at \code{values$init_mean}
 (zero if \code{NULL}) and \code{values$init_cov}.
-\code{"free"}: estimated (weakly identified with a single series;
-starting values from \code{values}).}
+The initial condition is an assumption, not an estimate:
+an \code{id} has one series, hence one first observation,
+which does not identify an initial mean and covariance matrix.
+They cannot be estimated
+(\code{initial = "free"} of earlier versions is an error),
+and \code{init_mean} and \code{init_cov} are blocks of \code{values} only.}
 
 \item{free}{Named list by block.
 Which elements of each block are estimated.
@@ -116,19 +125,20 @@ The blocks are
 cross-lagged effects in DT, the drift matrix in CT),
 \code{noise} (\eqn{\boldsymbol{\Psi}}),
 \code{obs_intercept} (\eqn{\boldsymbol{\nu}}),
-\code{error} (\eqn{\boldsymbol{\Theta}}),
-\code{init_mean} (\eqn{\boldsymbol{\mu}_{0}}),
-and \code{init_cov} (\eqn{\boldsymbol{\Sigma}_{0}});
+and \code{error} (\eqn{\boldsymbol{\Theta}});
 see the notation table in Details.
+The initial condition
+(\code{init_mean}, \eqn{\boldsymbol{\mu}_{0}},
+and \code{init_cov}, \eqn{\boldsymbol{\Sigma}_{0}})
+is never estimated: see \code{initial}.
 Each element is \code{TRUE} or \code{FALSE} for the whole block,
 or a logical vector or matrix of the block's shape.
 \code{FALSE} fixes the block (or the element) at \code{values}.
 A block left out keeps its default:
 \code{setpoint}, \code{intercept}, \code{effects}, and \code{noise} are estimated,
 \code{obs_intercept} is fixed at zero,
-and \code{error}, \code{init_mean}, and \code{init_cov} follow
-\code{error} and \code{initial}.
-For the covariance blocks (\code{noise}, \code{error}, \code{init_cov}),
+and \code{error} follows the argument \code{error}.
+For the covariance blocks (\code{noise}, \code{error}),
 \code{free} is a symmetric logical matrix:
 the diagonal frees the variances
 and the lower triangle the elements of the LDL factor.
@@ -141,6 +151,8 @@ unless the earlier variables are uncorrelated.}
 Starting values of the free elements
 and values of the fixed elements.
 Mean blocks are vectors and \code{effects} is a matrix.
+With \code{initial = "values"}, \code{init_mean} and \code{init_cov}
+are the fixed initial mean and covariance matrix.
 Covariance blocks are covariance matrices
 (symmetric and positive definite).
 Each element can also be a list with one value per \code{id},
@@ -155,16 +167,36 @@ zero for the mean blocks,
 a diagonal \code{effects} matrix with 0.001 (DT) or -0.1 (CT),
 and identity covariance matrices
 (an \code{effects} block fixed as a whole without a value is zero;
-to fix single elements, give their values here).}
+to fix single elements, give their values here:
+an element of the diagonal of \code{effects} fixed without a value
+is an error).
+With \code{noise = "diag"} or \code{error = "diag"},
+covariances in a block with fixed variances are an error,
+and those in starting values are ignored.}
 
 \item{lbound, ubound}{Named lists by block.
 Lower and upper bounds of the free elements.
+Bounds given here are in the units of the data.
 For \code{effects}, the defaults are \code{-2.5} and \code{2.5} in DT;
 in CT, no lower bound and an upper bound of \code{-1e-10}
 on the diagonal.
+These defaults apply in the units the \code{id} is fitted in
+(see the section Units): by default,
+to the effects between variables in standard deviation units
+(in CT, per median time interval).
 For the covariance blocks, the bounds apply to the variances only
-(a vector, or a matrix with \code{NA} off the diagonal);
-they must be positive.
+(a vector, or a matrix with \code{NA} off the diagonal).
+The default upper bound of a variance is about 100 times
+the variance of its variable within the \code{id}
+(the standard deviation is rounded to a power of 2;
+for \code{noise} in CT, per median time interval),
+with \code{scale = TRUE} and with \code{scale = FALSE}.
+A bound of a variance must be greater than \code{1e-8}
+in the units the \code{id} is fitted in,
+since a free variance is always above it:
+with \code{scale = TRUE}, a lower bound at or below it is dropped,
+and an upper bound must be between \code{1e-8} and \code{700} there
+(the message gives the limit in the units of the data).
 They are exact for a diagonal block.
 For a symmetric block they apply to the diagonal of
 \eqn{\boldsymbol{D}} in \eqn{\boldsymbol{L} \boldsymbol{D}
@@ -178,7 +210,7 @@ except for a variance at its lower bound.
 \code{method = "ols"} takes no bounds.}
 
 \item{equal}{Named list by block.
-\code{equal$noise = TRUE} (or \code{error}, \code{init_cov})
+\code{equal$noise = TRUE} (or \code{error})
 constrains the free variances of the block
 to be equal, estimated as a single shared parameter.
 In a symmetric block, the elements of \eqn{\boldsymbol{D}}
@@ -298,7 +330,9 @@ sandwich of the \code{intercept}/\code{setpoint}
 and \code{effects} blocks from the least squares regression of
 \eqn{\boldsymbol{y}_{t}} on \eqn{\boldsymbol{y}_{t - 1}}
 (the delta method for the \code{setpoint});
-the other blocks use \code{"model"}.
+the other blocks use \code{"model"},
+and the covariances between these estimates and those of \code{noise},
+close to zero in the model-based matrix, are set to zero.
 For an \code{id} with fewer than \eqn{k + 2} pairs of complete rows,
 or with a pair that alone determines an estimate (leverage 1),
 these standard errors are \code{NA}, with one warning per call
@@ -326,13 +360,21 @@ are those of the corrected estimate, slightly larger
 (for one variable, by \eqn{3 / T}):
 in a simulation (2026; \eqn{k} = 2 and 3, \eqn{T} from 20 to 150),
 they brought the Wald coverage closer to .95.
+This derivative holds \code{noise} fixed at its estimate:
+an approximation for more than one variable,
+since the correction also depends on \code{noise},
+which is estimated from the same data
+(for one variable, \code{noise} cancels).
+With \code{method = "ml"}, the correction is that of the least squares
+estimate, applied to the maximum likelihood estimate.
+The coverage above includes these approximations.
 With \code{se = "model"}, they are those of the uncorrected estimate.
 Default: \code{FALSE}.}
 
 \item{control}{List.
 Fitting options from \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}
 (\code{seed}, \code{tries_explore}, \code{tries_local}, \code{max_attempts},
-\code{rescue}, \code{silent}, \code{ncores}).}
+\code{rescue}, \code{silent}, \code{ncores}, \code{scale}).}
 
 \item{...}{Not used: any argument here is an error.
 For an argument of fitVARMxID 1.0
@@ -349,9 +391,15 @@ fits and contains:
 and \code{overwrite}.}
 \item{fun}{Function used (\code{"FitVARMxIDSave"}).}
 \item{model}{A list of generated OpenMx models.}
-\item{output}{A list of fitted OpenMx models.}
+\item{output}{A list of fitted OpenMx models
+(with \code{method = "ols"}, lists with the estimates).}
 \item{converged}{A named logical vector indicating converged cases.}
 \item{se}{The \code{se} of the fit, the default of the methods.}
+\item{bias_correct}{The \code{bias_correct} of the fit.}
+\item{small}{With \code{se = "small"}, the list of small-sample
+sampling covariance matrices of the converged ids.}
+\item{bias}{With \code{bias_correct = TRUE}, the list of bias matrices
+of \code{effects} of the converged ids.}
 \item{fitting}{A data frame with one row per \code{id}:
 the fitting pass that ended the fit (\code{step}),
 the test that accepted it (\code{criterion}),
@@ -359,11 +407,15 @@ whether it ended at a boundary solution (\code{boundary}),
 and the time in seconds (\code{seconds}); see \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 \item{diagnostics}{A data frame with one row per \code{id};
 see \code{\link[=FitVARMxID]{FitVARMxID()}} and \code{\link[=converged]{converged()}}.}
+\item{scale}{The units each \code{id} was fitted in;
+see the section Units of \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 }
 In addition, each individual fit is saved to disk as an \file{.Rds} file.
-If a model fails for a given ID, an error object is saved as
-\code{prefix_id_error.Rds}, and that ID is omitted from the returned collated
-\code{varmxid} object.
+If the fit of an ID stops with an error, the error is saved as
+\code{id.Rds} in the folder \code{prefix_error} of \code{path},
+and that ID stays in the returned object as not converged
+(\code{reason} \code{"error"} in \code{\link[=converged]{converged()}} with \code{details = TRUE}),
+as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
 }
 \description{
 Fits a first-order vector autoregressive model separately for each unit ID
@@ -415,7 +467,7 @@ data <- as.data.frame(sim)
 # Save results to a temporary directory ------------------------------
 path <- tempdir()
 
-# Fit the model with person-mean centering ---------------------------
+# Fit the model with the set point of each person --------------------
 fit <- FitVARMxIDSave(
   data = data,
   observed = paste0("y", seq_len(p)),

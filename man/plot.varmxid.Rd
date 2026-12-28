@@ -22,7 +22,7 @@
 \arguments{
 \item{x}{Object of class \code{varmxid}.}
 
-\item{level}{the confidence level required.}
+\item{level}{The confidence level, a number between 0 and 1.}
 
 \item{setpoint}{Logical.
 Include the \code{setpoint} vector (\eqn{\boldsymbol{\mu}}),
@@ -51,7 +51,8 @@ if estimated.}
 
 \item{se}{Character string.
 The sampling covariance matrix:
-\code{"model"}, the inverse of the information matrix,
+\code{"model"}, the inverse of the information matrix
+(for the variances and covariances, by the delta method),
 or \code{"small"}, the small-sample sandwich
 (see the argument \code{se} of \code{\link[=FitVARMxID]{FitVARMxID()}};
 available when the fit has \code{se = "small"}).
@@ -61,7 +62,10 @@ available when the fit has \code{se = "small"}).
 
 \item{ncores}{Positive integer.
 Number of cores to use,
-capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
+Used only for the model-based standard errors of a fit with
+\code{stable = TRUE}, which are computed numerically;
+everything else takes less time than starting the cores.}
 
 \item{...}{Not used: any argument here is an error.
 For a block switch of fitVARMxID 1.0

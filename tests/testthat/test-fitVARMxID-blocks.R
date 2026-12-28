@@ -36,7 +36,19 @@ lapply(
         testthat::expect_false(object = out$psi_fixed)
         testthat::expect_false(object = out$psi_diag)
         testthat::expect_true(object = out$theta_fixed)
-        testthat::expect_true(object = out$mu0_fixed)
+        testthat::expect_true(object = out$mu0_func)
+        # the initial condition has no other internal arguments
+        testthat::expect_identical(
+          object = grep(
+            pattern = "^(mu0|sigma0)_",
+            x = names(x = out),
+            value = TRUE
+          ),
+          expected = c(
+            "mu0_func", "mu0_values", "sigma0_func",
+            "sigma0_d_values", "sigma0_l_values"
+          )
+        )
         testthat::expect_true(object = out$sigma0_func)
       }
     )

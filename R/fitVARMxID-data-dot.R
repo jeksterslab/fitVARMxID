@@ -9,6 +9,22 @@
       "No IDs found in `data`."
     )
   }
+  # the ids name the models, the output, and the saved files:
+  # two ids that differ but print the same would be pooled
+  ids <- unique(x = data[[id]][!missing_id])
+  if (any(as.character(x = ids) == "")) {
+    stop(
+      "`id` has an empty value: give each id a name or a number."
+    )
+  }
+  same <- duplicated(x = as.character(x = ids))
+  if (any(same)) {
+    stop(
+      "`id` has values that differ but print the same: ",
+      paste0(unique(x = as.character(x = ids)[same]), collapse = ", "),
+      ". Give each id a distinct value, for example as an integer."
+    )
+  }
   if (any(missing_id)) {
     warning(
       sum(missing_id),

@@ -61,11 +61,14 @@
       )
     }
   }
-  bad <- setdiff(x = names(x = equal), y = c("noise", "error", "init_cov"))
+  .CheckFitVARMxIDInitial(
+    lists = lists[c("free", "lbound", "ubound", "equal")]
+  )
+  bad <- setdiff(x = names(x = equal), y = c("noise", "error"))
   if (length(x = bad) > 0) {
     stop(
       "`equal` takes the covariance blocks only: ",
-      "`noise`, `error`, `init_cov`."
+      "`noise`, `error`."
     )
   }
   used <- unique(
@@ -101,7 +104,7 @@
         "`initial = \"",
         initial,
         "\"` sets the initial condition: ",
-        "use `initial = \"values\"` or `\"free\"` to set ",
+        "use `initial = \"values\"` to set ",
         paste0("`", init, "`", collapse = ", "),
         "."
       )
@@ -111,12 +114,6 @@
     if (is.null(x = values$init_cov)) {
       stop(
         "`initial = \"values\"` needs `values$init_cov`."
-      )
-    }
-    if (!all(names(x = free) %in% setdiff(x = blocks, y = init))) {
-      stop(
-        "With `initial = \"values\"`, the initial condition is fixed: ",
-        "use `initial = \"free\"` to estimate it."
       )
     }
   }

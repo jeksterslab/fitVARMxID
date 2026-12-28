@@ -1,4 +1,4 @@
-## ---- test-fitVARMxID-mu0-fixed-false-values
+## ---- test-fitVARMxID-mu0-values-ct
 lapply(
   X = 1,
   FUN = function(i,
@@ -14,25 +14,12 @@ lapply(
     mu0 <- fitVARMxID:::.FitVARMxIDMu0(
       k = k,
       statenames = statenames,
-      mu0_fixed = FALSE,
       mu0_func = FALSE,
-      mu0_free = rep(
-        x = TRUE,
-        times = k
-      ),
       mu0_values = rep(
         x = 1,
         times = k
       ),
-      mu0_lbound = rep(
-        x = -1,
-        times = k
-      ),
-      mu0_ubound = rep(
-        x = +1,
-        times = k
-      ),
-      ct = FALSE
+      ct = TRUE
     )
     testthat::test_that(
       desc = paste(text, "list"),
@@ -49,7 +36,6 @@ lapply(
               x = mu0
             ) == c(
               "mu0",
-              "mu0_vec",
               "x0_mat"
             )
           )
@@ -79,67 +65,8 @@ lapply(
         )
         testthat::expect_true(
           object = all(
-            obj$labels == paste0(
-              "mu0_",
-              seq_len(length.out = k),
-              "_1"
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$free == rep(
-              x = TRUE,
-              times = k
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$lbound == rep(
-              x = -1,
-              times = k
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$ubound == rep(
-              x = 1,
-              times = k
-            )
-          )
-        )
-      }
-    )
-    testthat::test_that(
-      desc = paste(text, "mu0_vec"),
-      code = {
-        testthat::skip_on_cran()
-        obj <- mu0$mu0_vec
-        testthat::expect_true(
-          object = class(
-            x = obj
-          ) == "FullMatrix"
-        )
-        testthat::expect_true(
-          object = obj$name == "mu0_vec"
-        )
-        testthat::expect_true(
-          object = all(
-            obj$values == rep(
-              x = 0,
-              times = k
-            )
-          )
-        )
-        testthat::expect_true(
-          object = all(
-            obj$labels == paste0(
-              "mu0[",
-              seq_len(length.out = k),
-              ",",
-              "1]"
+            is.na(
+              x = obj$labels
             )
           )
         )
@@ -208,5 +135,5 @@ lapply(
       }
     )
   },
-  text = "test-fitVARMxID-mu0-fixed-false-values"
+  text = "test-fitVARMxID-mu0-values-ct"
 )

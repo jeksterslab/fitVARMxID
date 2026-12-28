@@ -28,6 +28,14 @@
       removed = .FitVARMxIDRemoved()
     )
   }
+  .CheckFitVARMxIDArgs(
+    data = data,
+    observed = observed,
+    id = id,
+    time = time,
+    ct = ct,
+    center = center
+  )
   data <- .FitVARMxIDData(
     data = data,
     id = id
@@ -67,12 +75,10 @@
         "leave `lbound` and `ubound` out, or use `method = \"ml\"`."
       )
     }
-    if (initial %in% c("values", "free")) {
+    if (identical(x = initial, y = "values")) {
       stop(
         "`method = \"ols\"` conditions on the first observation: ",
-        "`initial = \"",
-        initial,
-        "\"` needs `method = \"ml\"`."
+        "`initial = \"values\"` needs `method = \"ml\"`."
       )
     }
   }
@@ -81,6 +87,22 @@
       "Argument `time` cannot be `NULL` if `ct = TRUE`."
     )
   }
+  .CheckFitVARMxIDControl(
+    control = control
+  )
+  # the units of each id, once per call: the model is fitted in them
+  # (`scale`), and the default bounds of the variances follow them;
+  # the closed form of `method = "ols"` does not need them
+  scale <- .FitVARMxIDScale(
+    data = data,
+    observed = observed,
+    id = id,
+    time = time,
+    ct = ct,
+    equal = equal,
+    on = control$scale && !identical(x = method, y = "ols"),
+    bound = !identical(x = method, y = "ols")
+  )
   # translate once per call, before the per-id dispatch
   internal <- .FitVARMxIDBlocks(
     k = length(x = observed),
@@ -92,11 +114,13 @@
     values = values,
     lbound = lbound,
     ubound = ubound,
-    equal = equal
+    equal = equal,
+    scale = scale
   )
   .CheckFitVARMxIDPerID(
     internal = internal,
-    n = length(x = unique(x = data[[id]][!is.na(x = data[[id]])]))
+    n = length(x = unique(x = data[[id]][!is.na(x = data[[id]])])),
+    k = length(x = observed)
   )
   if (
     stable && isTRUE(x = internal$psi_fixed) &&
@@ -107,8 +131,9 @@
       "free it, or fix it with `values$noise`."
     )
   }
-  .CheckFitVARMxIDControl(
-    control = control
+  .CheckFitVARMxIDFixedEffects(
+    internal = internal,
+    k = length(x = observed)
   )
   flag <- is.logical(x = bias_correct) && length(x = bias_correct) == 1 &&
     !is.na(x = bias_correct)
@@ -169,7 +194,8 @@
       rescue = control$rescue,
       stable = stable,
       silent = control$silent,
-      ncores = control$ncores
+      ncores = control$ncores,
+      scale = scale
     )
   )
   list(
