@@ -159,8 +159,8 @@
 #'   \mathrm{d}
 #'   \boldsymbol{W}_{i, t}
 #' }
-#' note that \eqn{\mathrm{d}\boldsymbol{W}}
-#' is a Wiener process or Brownian motion,
+#' where \eqn{\boldsymbol{W}} is a Wiener process (Brownian motion)
+#' and \eqn{\mathrm{d}\boldsymbol{W}} its increment,
 #' which represents random fluctuations.
 #'
 #' If `center = TRUE`, the dynamic structure is parameterized as follows
@@ -244,13 +244,19 @@
 #'   and `init_cov`, \eqn{\boldsymbol{\Sigma}_{0}}).
 #'   `"stationary"` (the default): the mean and the covariance matrix
 #'   implied by the stationary process.
-#'   `"diffuse"`: a zero mean and an identity covariance matrix,
-#'   not implied by the process
+#'   `"diffuse"`: a zero mean and a diagonal covariance matrix
+#'   with 1000 times the variance of each observed variable
+#'   within the `id`: wide enough not to inform the fit,
+#'   in any units of the data, and not implied by the process
 #'   (estimates outside the stationary region are then possible).
 #'   `"values"`: fixed at `values$init_mean`
 #'   (zero if `NULL`) and `values$init_cov`.
-#'   `"free"`: estimated (weakly identified with a single series;
-#'   starting values from `values`).
+#'   The initial condition is an assumption, not an estimate:
+#'   an `id` has one series, hence one first observation,
+#'   which does not identify an initial mean and covariance matrix.
+#'   They cannot be estimated
+#'   (`initial = "free"` of earlier versions is an error),
+#'   and `init_mean` and `init_cov` are blocks of `values` only.
 #' @param free Named list by block.
 #'   Which elements of each block are estimated.
 #'   The blocks are
@@ -260,19 +266,20 @@
 #'   cross-lagged effects in DT, the drift matrix in CT),
 #'   `noise` (\eqn{\boldsymbol{\Psi}}),
 #'   `obs_intercept` (\eqn{\boldsymbol{\nu}}),
-#'   `error` (\eqn{\boldsymbol{\Theta}}),
-#'   `init_mean` (\eqn{\boldsymbol{\mu}_{0}}),
-#'   and `init_cov` (\eqn{\boldsymbol{\Sigma}_{0}});
+#'   and `error` (\eqn{\boldsymbol{\Theta}});
 #'   see the notation table in Details.
+#'   The initial condition
+#'   (`init_mean`, \eqn{\boldsymbol{\mu}_{0}},
+#'   and `init_cov`, \eqn{\boldsymbol{\Sigma}_{0}})
+#'   is never estimated: see `initial`.
 #'   Each element is `TRUE` or `FALSE` for the whole block,
 #'   or a logical vector or matrix of the block's shape.
 #'   `FALSE` fixes the block (or the element) at `values`.
 #'   A block left out keeps its default:
 #'   `setpoint`, `intercept`, `effects`, and `noise` are estimated,
 #'   `obs_intercept` is fixed at zero,
-#'   and `error`, `init_mean`, and `init_cov` follow
-#'   `error` and `initial`.
-#'   For the covariance blocks (`noise`, `error`, `init_cov`),
+#'   and `error` follows the argument `error`.
+#'   For the covariance blocks (`noise`, `error`),
 #'   `free` is a symmetric logical matrix:
 #'   the diagonal frees the variances
 #'   and the lower triangle the elements of the LDL factor.
@@ -284,6 +291,8 @@
 #'   Starting values of the free elements
 #'   and values of the fixed elements.
 #'   Mean blocks are vectors and `effects` is a matrix.
+#'   With `initial = "values"`, `init_mean` and `init_cov`
+#'   are the fixed initial mean and covariance matrix.
 #'   Covariance blocks are covariance matrices
 #'   (symmetric and positive definite).
 #'   Each element can also be a list with one value per `id`,
@@ -298,15 +307,35 @@
 #'   a diagonal `effects` matrix with 0.001 (DT) or -0.1 (CT),
 #'   and identity covariance matrices
 #'   (an `effects` block fixed as a whole without a value is zero;
-#'   to fix single elements, give their values here).
+#'   to fix single elements, give their values here:
+#'   an element of the diagonal of `effects` fixed without a value
+#'   is an error).
+#'   With `noise = "diag"` or `error = "diag"`,
+#'   covariances in a block with fixed variances are an error,
+#'   and those in starting values are ignored.
 #' @param lbound,ubound Named lists by block.
 #'   Lower and upper bounds of the free elements.
+#'   Bounds given here are in the units of the data.
 #'   For `effects`, the defaults are `-2.5` and `2.5` in DT;
 #'   in CT, no lower bound and an upper bound of `-1e-10`
 #'   on the diagonal.
+#'   These defaults apply in the units the `id` is fitted in
+#'   (see the section Units): by default,
+#'   to the effects between variables in standard deviation units
+#'   (in CT, per median time interval).
 #'   For the covariance blocks, the bounds apply to the variances only
-#'   (a vector, or a matrix with `NA` off the diagonal);
-#'   they must be positive.
+#'   (a vector, or a matrix with `NA` off the diagonal).
+#'   The default upper bound of a variance is about 100 times
+#'   the variance of its variable within the `id`
+#'   (the standard deviation is rounded to a power of 2;
+#'   for `noise` in CT, per median time interval),
+#'   with `scale = TRUE` and with `scale = FALSE`.
+#'   A bound of a variance must be greater than `1e-8`
+#'   in the units the `id` is fitted in,
+#'   since a free variance is always above it:
+#'   with `scale = TRUE`, a lower bound at or below it is dropped,
+#'   and an upper bound must be between `1e-8` and `700` there
+#'   (the message gives the limit in the units of the data).
 #'   They are exact for a diagonal block.
 #'   For a symmetric block they apply to the diagonal of
 #'   \eqn{\boldsymbol{D}} in \eqn{\boldsymbol{L} \boldsymbol{D}
@@ -319,7 +348,7 @@
 #'   except for a variance at its lower bound.
 #'   `method = "ols"` takes no bounds.
 #' @param equal Named list by block.
-#'   `equal$noise = TRUE` (or `error`, `init_cov`)
+#'   `equal$noise = TRUE` (or `error`)
 #'   constrains the free variances of the block
 #'   to be equal, estimated as a single shared parameter.
 #'   In a symmetric block, the elements of \eqn{\boldsymbol{D}}
@@ -361,7 +390,9 @@
 #'   and `effects` blocks from the least squares regression of
 #'   \eqn{\boldsymbol{y}_{t}} on \eqn{\boldsymbol{y}_{t - 1}}
 #'   (the delta method for the `setpoint`);
-#'   the other blocks use `"model"`.
+#'   the other blocks use `"model"`,
+#'   and the covariances between these estimates and those of `noise`,
+#'   close to zero in the model-based matrix, are set to zero.
 #'   For an `id` with fewer than \eqn{k + 2} pairs of complete rows,
 #'   or with a pair that alone determines an estimate (leverage 1),
 #'   these standard errors are `NA`, with one warning per call
@@ -388,6 +419,14 @@
 #'   (for one variable, by \eqn{3 / T}):
 #'   in a simulation (2026; \eqn{k} = 2 and 3, \eqn{T} from 20 to 150),
 #'   they brought the Wald coverage closer to .95.
+#'   This derivative holds `noise` fixed at its estimate:
+#'   an approximation for more than one variable,
+#'   since the correction also depends on `noise`,
+#'   which is estimated from the same data
+#'   (for one variable, `noise` cancels).
+#'   With `method = "ml"`, the correction is that of the least squares
+#'   estimate, applied to the maximum likelihood estimate.
+#'   The coverage above includes these approximations.
 #'   With `se = "model"`, they are those of the uncorrected estimate.
 #'   Default: `FALSE`.
 #' @param method Character string.
@@ -467,7 +506,7 @@
 #' @param control List.
 #'   Fitting options from [FitVARMxIDControl()]
 #'   (`seed`, `tries_explore`, `tries_local`, `max_attempts`,
-#'   `rescue`, `silent`, `ncores`).
+#'   `rescue`, `silent`, `ncores`, `scale`).
 #' @param ... Not used: any argument here is an error.
 #'   For an argument of fitVARMxID 1.0
 #'   (`beta_free`, `psi_diag`, `psi_d_values`, `robust`, `seed`, ...),
@@ -485,9 +524,18 @@
 #'         with the estimates (`coef`), the sampling covariance matrices
 #'         (`vcov`, `vcov_robust`), the conditional -2 log-likelihood
 #'         (`m2ll`), the number of pairs of complete rows (`n`),
-#'         and whether `effects` is stable (`stable`) (`method = "ols"`).}
+#'         whether `effects` is stable (`stable`),
+#'         whether the `id` converged (`converged`),
+#'         and the time in seconds (`seconds`) (`method = "ols"`).
+#'         With `method = "ml"`, the OpenMx models are in internal units
+#'         (see the section Units): use the methods.}
 #'     \item{converged}{A logical vector indicating converged cases.}
 #'     \item{se}{The `se` of the fit, the default of the methods.}
+#'     \item{bias_correct}{The `bias_correct` of the fit.}
+#'     \item{small}{With `se = "small"`, the list of small-sample
+#'         sampling covariance matrices of the converged ids.}
+#'     \item{bias}{With `bias_correct = TRUE`, the list of bias matrices
+#'         of `effects` of the converged ids.}
 #'     \item{fitting}{A data frame with one row per `id`:
 #'         `step`, the fitting pass that ended the fit
 #'         (`"run"`, `"tryhard"`, `"rescue1"`, `"rescue2"`,
@@ -510,6 +558,11 @@
 #'         that did not converge, the `reason`
 #'         (`"data"`, `"error"`, `"status"`, `"hessian"`, `"bounds"`,
 #'         or `"gradient"`) and a `message`.}
+#'     \item{scale}{The units each `id` was fitted in
+#'         (see the section Units):
+#'         `observed`, a matrix with one row per `id` and one column
+#'         per observed variable, and `time`, one value per `id`.
+#'         All are 1 with `scale = FALSE` and `method = "ols"`.}
 #'   }
 #'
 #' @section Convergence and failed ids:
@@ -542,9 +595,13 @@
 #'
 #' `var_near_zero` in [converged()] with `details = TRUE`
 #' names the variances of `noise` and `error`
-#' estimated at or below `1e-4`, in the units of the data,
-#' and a matrix whose smallest eigenvalue is at or below `1e-4`
+#' estimated at or below `1e-4` times the variance of their variable
+#' in the data (the flag does not depend on the units),
+#' and a matrix whose correlation matrix has a smallest eigenvalue
+#' at or below `1e-4`
 #' (`"theta (near singular)"`: correlations of about -1 or 1).
+#' `psi_eigen_min` and `theta_eigen_min` are the smallest eigenvalues
+#' of the covariance matrices, in the units of the data.
 #' If such a variance, or eigenvalue, is in fact zero,
 #' the standard errors of that `id`,
 #' also those of `effects` and of the other variances,
@@ -557,9 +614,24 @@
 #' runs once more from a positive variance (`step = "restart"`),
 #' since the optimizer can stop there when a better solution exists;
 #' the better fit is kept.
+#' The same holds for any free variance that stops near zero
+#' while the likelihood still improves as the variance grows:
+#' there the gradient of its parameter is close to zero,
+#' so the optimizer does not move it (for example,
+#' from a starting value of the `error` variance near zero).
 #' Such an `id` still counts as converged.
-#' If the variables have a small scale
+#' The restart looks for a variance at or below `1e-4`
+#' in the units of the data: if the variables have a small scale
 #' (variances near `1e-4`), rescale them first.
+#'
+#' The standard errors come from a numerical Hessian.
+#' Its step is chosen for each `id`, and the means (`center = TRUE`)
+#' have a step of their own.
+#' Those of `effects` can still be 1 to 3 percent off
+#' with `ct = TRUE` and extremely dense sampling
+#' (in a check, a few of the series
+#' with 640 observations per unit of time),
+#' less often with `center = TRUE`.
 #'
 #' By default, the methods return the converged ids only
 #' (`all = TRUE` returns every `id`, with `NA` for the others).
@@ -570,6 +642,45 @@
 #' ([converged()] with `details = TRUE`),
 #' and try [Refit()] with more tries or another `seed`
 #' before dropping an `id`.
+#'
+#' @section Units:
+#' By default, each `id` is fitted in internal units:
+#' its observed variables are divided by their standard deviation
+#' within the `id` and, with `ct = TRUE`, its `time` by its median
+#' time interval (both rounded to a power of 2).
+#' The model is the same model:
+#' only the optimizer works with parameters near 1,
+#' so that the fit does not depend on the units of the data or of time
+#' (minutes or hours, a 0 to 100 scale or a 1 to 7 scale).
+#'
+#' In the units of the data:
+#' everything given to the function (`values`, `lbound`, `ubound`)
+#' and everything the methods return
+#' (`coef()`, `vcov()`, `confint()`, `summary()`, `plot()`,
+#' and `-2LL`).
+#' In internal units: the OpenMx objects in `model` and `output`;
+#' `scale` in the fit holds the units of each `id`.
+#' The default bounds apply in the units the `id` is fitted in
+#' (see `lbound` and `ubound`).
+#'
+#' `scale = FALSE` in [FitVARMxIDControl()] fits each `id`
+#' in the units of the data, for example to read the OpenMx models
+#' in these units.
+#'
+#' Location is not rescaled: the data are not shifted.
+#' With `center = FALSE` and means far from zero
+#' relative to the standard deviations, use `center = TRUE`
+#' (in a check, a mean of 1000 standard deviations
+#' did not converge with `center = FALSE`).
+#'
+#' On scale equivariance in structural equation models,
+#' see Yuan et al. (2024);
+#' on optimizers that report convergence at different solutions
+#' when a variable is rescaled, Philipps et al. (2021);
+#' on the time scale in continuous-time models, Driver et al. (2017).
+#' The article "Units of the Data and of Time" on the package website
+#' (<https://jeksterslab.github.io/fitVARMxID/articles/units.html>)
+#' gives the conversions, an example, and a simulation.
 #'
 #' @examples
 #' \donttest{
@@ -646,6 +757,13 @@
 #' *24*(2), 99-106.
 #' \doi{10.1080/00949658608810893}
 #'
+#' Driver, C. C., Oud, J. H. L., & Voelkle, M. C. (2017).
+#' Continuous time structural equation modeling
+#' with R package ctsem.
+#' *Journal of Statistical Software*,
+#' *77*(5), 1-35.
+#' \doi{10.18637/jss.v077.i05}
+#'
 #' Hunter, M. D. (2018).
 #' State space modeling in an open source, modular,
 #' structural equation modeling environment.
@@ -674,11 +792,26 @@
 #' *30A*(1), 296-309.
 #' \doi{10.1111/j.1467-842x.1988.tb00484.x}
 #'
+#' Philipps, V., Hejblum, B. P., Prague, M., Commenges, D.,
+#' & Proust-Lima, C. (2021).
+#' Robust and efficient optimization using
+#' a Marquardt-Levenberg algorithm with R package marqLevAlg.
+#' *The R Journal*,
+#' *13*(2), 365-379.
+#' \doi{10.32614/rj-2021-089}
+#'
 #' Pope, A. L. (1990).
 #' Biases of estimators in multivariate non-Gaussian autoregressions.
 #' *Journal of Time Series Analysis*,
 #' *11*(3), 249-258.
 #' \doi{10.1111/j.1467-9892.1990.tb00056.x}
+#'
+#' Yuan, K.-H., Ling, L., & Zhang, Z. (2024).
+#' Scale-invariance, equivariance and dependency
+#' of structural equation models.
+#' *Structural Equation Modeling: A Multidisciplinary Journal*,
+#' *31*(6), 1027-1042.
+#' \doi{10.1080/10705511.2024.2353168}
 #'
 #' @family VAR Functions
 #' @keywords fitVARMxID fit
@@ -693,7 +826,7 @@ FitVARMxID <- function(data,
                        center = TRUE,
                        noise = c("full", "diag"),
                        error = c("none", "diag", "full"),
-                       initial = c("stationary", "diffuse", "values", "free"),
+                       initial = c("stationary", "diffuse", "values"),
                        free = list(),
                        values = list(),
                        lbound = list(),
@@ -709,6 +842,9 @@ FitVARMxID <- function(data,
   .CheckOpenMx()
   noise <- match.arg(arg = noise)
   error <- match.arg(arg = error)
+  .CheckFitVARMxIDInitial(
+    initial = initial
+  )
   initial <- match.arg(arg = initial)
   method <- match.arg(arg = method)
   start <- match.arg(arg = start)
@@ -750,7 +886,8 @@ FitVARMxID <- function(data,
     converged = output$converged,
     se = se,
     fitting = output$fitting,
-    diagnostics = output$diagnostics
+    diagnostics = output$diagnostics,
+    scale = args$scale[c("observed", "time")]
   )
   class(x = out) <- c(
     "varmxid",

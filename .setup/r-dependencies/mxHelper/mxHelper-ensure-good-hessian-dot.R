@@ -5,6 +5,8 @@
 #' an actionable bound (`.MxHelperAtBounds()`), for at most `max_attempts`
 #' attempts.
 #' A model without output starts with a wide and a local search.
+#' So does a model changed after it was fitted (for example, new starting
+#' values or bounds): its old output is dropped.
 #' Each attempt runs the model, nudges estimates off actionable
 #' bounds (`.MxHelperNudgeOffBounds()`), relaxes bounds that are hit
 #' repeatedly or on the last attempt (`.MxHelperRelaxBoundsAtBounds()`),
@@ -136,6 +138,10 @@
 
   out <- model
   if (isTRUE(x = obj)) {
+    # the output of a model changed after its fit is not about this model
+    if (isTRUE(x = model@.modifiedSinceRun)) {
+      model@output <- list()
+    }
     model <- .MxHelperForceHessianOptions(
       model = model
     )
@@ -148,6 +154,20 @@
           default
         }
       )
+    }
+
+    .Fit <- function(expr,
+                     default) {
+      # a run; `default` when it stops, or when every try fails
+      # (mxTryHard() then returns a "try-error")
+      x <- .Safe(
+        expr,
+        default
+      )
+      if (!inherits(x = x, what = "MxModel")) {
+        x <- default
+      }
+      x
     }
 
     .Quiet <- function(expr) {
@@ -170,10 +190,15 @@
     }
 
     .GetFitValue <- function(x) {
-      .Safe(
+      value <- .Safe(
         x$output$fit,
         Inf
       )
+      # nor a fit value
+      if (length(x = value) != 1L) {
+        value <- Inf
+      }
+      value
     }
 
     .EmptyBd <- function() {
@@ -334,7 +359,7 @@
           )
         }
 
-        fit <- .Safe(
+        fit <- .Fit(
           .Quiet(
             OpenMx::mxTryHardWideSearch(
               model = fit,
@@ -346,7 +371,7 @@
           fit
         )
 
-        fit <- .Safe(
+        fit <- .Fit(
           .Quiet(
             OpenMx::mxTryHard(
               model = fit,
@@ -422,7 +447,7 @@
 
       repeat {
         # On error, continue from the best model so far.
-        final <- .Safe(
+        final <- .Fit(
           OpenMx::mxRun(
             model = fit,
             silent = silent
@@ -442,7 +467,7 @@
             ) &&
               !(6L %in% ok_codes)
           ) {
-            final <- .Safe(
+            final <- .Fit(
               OpenMx::mxRun(
                 model = final,
                 silent = silent
@@ -569,7 +594,7 @@
             fit
           )
 
-          fit <- .Safe(
+          fit <- .Fit(
             .Quiet(
               OpenMx::mxTryHardWideSearch(
                 model = fit,
@@ -623,7 +648,7 @@
         if (
           no_improve_streak >= no_improve_max
         ) {
-          fit <- .Safe(
+          fit <- .Fit(
             .Quiet(
               OpenMx::mxTryHardWideSearch(
                 model = fit,
@@ -651,7 +676,7 @@
           attempt + 1
         )
 
-        fit <- .Safe(
+        fit <- .Fit(
           .Quiet(
             OpenMx::mxTryHard(
               model = fit,

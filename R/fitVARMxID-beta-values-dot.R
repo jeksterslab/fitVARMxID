@@ -74,12 +74,21 @@
       }
     }
     if (!done && isTRUE(x = stationary)) {
+      # with free elements, the search (shrinking them) can miss
+      # a stationary matrix that exists
       stop(
-        "The fixed elements of `effects` are not stationary ",
-        if (isTRUE(x = ct)) {
-          "(an eigenvalue with a real part of 0 or more)"
+        if (any(open)) {
+          paste0(
+            "`effects` is not stationary, and no stationary start found ",
+            "by shrinking its free elements"
+          )
         } else {
-          "(an eigenvalue of modulus 1 or more)"
+          "The fixed elements of `effects` are not stationary"
+        },
+        if (isTRUE(x = ct)) {
+          " (an eigenvalue with a real part of 0 or more)"
+        } else {
+          " (an eigenvalue of modulus 1 or more)"
         },
         ": change `values$effects`, or use an `initial` other than ",
         "`\"stationary\"` and `stable = FALSE`.",

@@ -12,13 +12,17 @@ Kalman <- function(par,
   } else {
     diag(x = k * k) - par$beta %x% par$beta
   }
-  v <- matrix(data = solve(a = lhs, b = c(par$psi)), nrow = k)
+  # `tol = 0`: variables in very different units are not a singular matrix
+  v <- matrix(
+    data = solve(a = lhs, b = c(par$psi), tol = 0),
+    nrow = k
+  )
   v <- 0.5 * (v + t(x = v))
   each <- unique(x = gaps)
   step <- match(x = gaps, table = each)
   if (ct) {
     eig <- eigen(x = par$beta)
-    inv <- solve(a = eig$vectors)
+    inv <- solve(a = eig$vectors, tol = 0)
   }
   phi <- lapply(
     X = each,

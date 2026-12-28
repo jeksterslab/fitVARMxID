@@ -236,7 +236,8 @@ lapply(
             fit <- fits[[type]]
             center <- type != "intercept"
             est <- stats::coef(object = fit)[[id]]
-            se <- sqrt(x = diag(x = stats::vcov(object = fit)[[id]]))
+            cov_fit <- stats::vcov(object = fit)[[id]]
+            se <- sqrt(x = diag(x = cov_fit))
             m2ll <- fit$diagnostics$minus2ll[id]
             at_bound <- !is.na(x = fit$diagnostics$at_bounds[id]) ||
               !is.na(x = fit$diagnostics$var_near_zero[id])
@@ -253,7 +254,8 @@ lapply(
               fn = Minus2LL,
               center = center
             )
-            se_ref <- sqrt(x = diag(x = solve(a = 0.5 * hessian)))
+            cov_ref <- solve(a = 0.5 * hessian)
+            se_ref <- sqrt(x = diag(x = cov_ref))
             wrong <- est
             wrong["beta[2,1]"] <- wrong["beta[2,1]"] + 0.03
             data.frame(
@@ -266,6 +268,12 @@ lapply(
               value = abs(x = value - m2ll),
               optimum = m2ll - best,
               se = max(abs(x = se / se_ref - 1)),
+              # the covariances too, on the scale of the correlations
+              cov = max(
+                abs(
+                  x = (cov_fit - cov_ref) / outer(X = se_ref, Y = se_ref)
+                )
+              ),
               negative = abs(x = Minus2LL(x = wrong, center = center) - m2ll)
             )
           }
@@ -309,6 +317,9 @@ lapply(
             testthat::expect_true(object = all(rows$optimum < 1e-4))
             testthat::expect_true(
               object = all(rows$at_bound | rows$se < 0.01)
+            )
+            testthat::expect_true(
+              object = all(rows$at_bound | rows$cov < 0.02)
             )
             testthat::expect_true(object = all(rows$same_m2ll < 1e-4))
             testthat::expect_true(object = all(rows$same_est < 1e-2))

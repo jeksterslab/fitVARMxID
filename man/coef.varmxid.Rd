@@ -49,11 +49,15 @@ if estimated.}
 If \code{all = FALSE} (the default), return the converged ids only.
 If \code{all = TRUE}, return every id, in sorted order,
 with \code{NA} (the same names and dimensions) for the ids
-that did not converge.}
+that did not converge
+(also when no id converged, which is an error with \code{all = FALSE}).}
 
 \item{ncores}{Positive integer.
 Number of cores to use,
-capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
+Used only for the model-based standard errors of a fit with
+\code{stable = TRUE}, which are computed numerically;
+everything else takes less time than starting the cores.}
 
 \item{...}{Not used: any argument here is an error.
 For a block switch of fitVARMxID 1.0

@@ -4,7 +4,8 @@
                                   psi,
                                   theta,
                                   mu0,
-                                  sigma0) {
+                                  sigma0,
+                                  scale = NULL) {
   if (is.null(x = mu0[["mu0_vec"]])) {
     mu0_vec <- NA
     mu0_vec_labels <- NA
@@ -113,12 +114,18 @@
       parameter_vec_labels
     )
   ]
-  list(
+  scaled <- .FitVARMxIDScaleIsOn(
+    scale = scale
+  ) && length(x = parameter_vec_labels) > 0
+  out <- list(
     parameter_vec = OpenMx::mxAlgebraFromString(
       algString = paste0(
         "rbind(",
         parameter_vec,
-        ")"
+        ")",
+        if (scaled) {
+          " * parameter_scale"
+        }
       ),
       name = "parameter_vec",
       dimnames = list(
@@ -127,4 +134,23 @@
       )
     )
   )
+  if (scaled) {
+    # from internal units to the units of the data
+    out$parameter_scale <- OpenMx::mxMatrix(
+      type = "Full",
+      nrow = length(x = parameter_vec_labels),
+      ncol = 1,
+      free = FALSE,
+      values = .FitVARMxIDScaleNames(
+        parnames = parameter_vec_labels,
+        scale = scale
+      ),
+      dimnames = list(
+        parameter_vec_labels,
+        "parameter_scale"
+      ),
+      name = "parameter_scale"
+    )
+  }
+  out
 }

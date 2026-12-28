@@ -12,8 +12,12 @@ version: 1.1.0
 identifiers:
 - type: doi
   value: 10.32614/CRAN.package.fitVARMxID
-abstract: Fit the vector autoregressive model for multiple individuals using the 'OpenMx'
-  package (Hunter, 2018 <https://doi.org/10.1080/10705511.2017.1369354>).
+abstract: Fit the first-order vector autoregressive model for multiple individuals,
+  one model for each individual, in discrete time or in continuous time. The models
+  are state space models, with or without measurement error, estimated by maximum
+  likelihood with the Kalman filter using the 'OpenMx' package (Hunter, 2018 <https://doi.org/10.1080/10705511.2017.1369354>).
+  The estimates and their sampling covariance matrices are returned by individual,
+  for example as the input of a meta-analysis.
 authors:
 - family-names: Pesigan
   given-names: Ivan Jacob Agaloos
@@ -25,7 +29,7 @@ preferred-citation:
   authors:
   - family-names: Pesigan
     given-names: Ivan Jacob Agaloos
-    email: jeksterslab@gmail.com
+    email: r.jeksterslab@gmail.com
     orcid: https://orcid.org/0000-0003-4818-8420
   year: '2026'
   notes: R package version 1.1.0

@@ -14,7 +14,7 @@ result <- if (length(x = argv) > 2) {
   "results/layer2-summary.Rds"
 }
 data <- Collect(dir = cells)
-old <- "output/layer2-1.1.1"
+old <- "output/layer2-singular-covariance"
 out <- list(
   parameters = SumParameters(data = data),
   fits = SumFits(data = data),
@@ -22,7 +22,7 @@ out <- list(
     SumAgreement(dir = "output/agreement")
   },
   panel = SumPanel(data = data),
-  # the cells of 1.1.1 (2026-12-16), with the same seeds
+  # the cells of the run before (2026-12-20), with the same seeds
   change = if (dir.exists(old)) {
     SumChange(old = Collect(dir = old), new = data)
   },

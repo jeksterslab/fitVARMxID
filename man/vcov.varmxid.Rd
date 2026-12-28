@@ -49,7 +49,8 @@ if estimated.}
 
 \item{se}{Character string.
 The sampling covariance matrix:
-\code{"model"}, the inverse of the information matrix,
+\code{"model"}, the inverse of the information matrix
+(for the variances and covariances, by the delta method),
 or \code{"small"}, the small-sample sandwich
 (see the argument \code{se} of \code{\link[=FitVARMxID]{FitVARMxID()}};
 available when the fit has \code{se = "small"}).
@@ -63,11 +64,15 @@ If \code{sqrt = TRUE}, return the standard errors
 If \code{all = FALSE} (the default), return the converged ids only.
 If \code{all = TRUE}, return every id, in sorted order,
 with \code{NA} (the same names and dimensions) for the ids
-that did not converge.}
+that did not converge
+(also when no id converged, which is an error with \code{all = FALSE}).}
 
 \item{ncores}{Positive integer.
 Number of cores to use,
-capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
+Used only for the model-based standard errors of a fit with
+\code{stable = TRUE}, which are computed numerically;
+everything else takes less time than starting the cores.}
 
 \item{...}{Not used: any argument here is an error.
 For a block switch of fitVARMxID 1.0

@@ -18,11 +18,15 @@ Starting values, as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
 \code{NULL} (the default) keeps the choice of \code{object}.}
 
 \item{control}{Fitting options from \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}},
-for example more tries or another \code{seed}.}
+for example more tries or another \code{seed}.
+Each \code{id} keeps the units it was fitted in:
+\code{scale} in \code{control} is not used.}
 }
 \value{
 \code{object} with the new fits of \code{id}
-in \code{model}, \code{output}, \code{converged}, \code{fitting}, and \code{diagnostics}.
+in \code{model}, \code{output}, \code{converged}, \code{fitting}, and \code{diagnostics}
+(and, for a fit with \code{se = "small"} or \code{bias_correct = TRUE},
+in \code{small} and \code{bias}).
 A refit replaces the old fit whether or not it converges.
 The rescue from the estimates of other ids
 (\code{rescue} in \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}) uses the refitted ids only.

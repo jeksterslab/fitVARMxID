@@ -13,7 +13,8 @@
                                sigma0,
                                covariate,
                                sigma,
-                               algebras) {
+                               algebras,
+                               scale = NULL) {
   parameter_vec <- .FitVARMxParameterVec(
     mean_str = mean_str,
     beta = beta,
@@ -21,15 +22,14 @@
     psi = psi,
     theta = theta,
     mu0 = mu0,
-    sigma0 = sigma0
+    sigma0 = sigma0,
+    scale = scale
+  )
+  model <- .FitVARMxIDModelName(
+    id = id,
+    ct = ct
   )
   if (isTRUE(x = ct)) {
-    model <- paste0(
-      "CTVAR",
-      "_",
-      "ID",
-      id
-    )
     time <- OpenMx::mxMatrix(
       type = "Full",
       nrow = 1,
@@ -55,12 +55,6 @@
       dimnames = observed
     )
   } else {
-    model <- paste0(
-      "DTVAR",
-      "_",
-      "ID",
-      id
-    )
     time <- OpenMx::mxMatrix(
       type = "Full",
       nrow = 1,

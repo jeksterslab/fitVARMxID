@@ -17,9 +17,13 @@
 #'   `NULL` (the default) keeps the choice of `object`.
 #' @param control Fitting options from [FitVARMxIDControl()],
 #'   for example more tries or another `seed`.
+#'   Each `id` keeps the units it was fitted in:
+#'   `scale` in `control` is not used.
 #'
 #' @return `object` with the new fits of `id`
-#'   in `model`, `output`, `converged`, `fitting`, and `diagnostics`.
+#'   in `model`, `output`, `converged`, `fitting`, and `diagnostics`
+#'   (and, for a fit with `se = "small"` or `bias_correct = TRUE`,
+#'   in `small` and `bias`).
 #'   A refit replaces the old fit whether or not it converges.
 #'   The rescue from the estimates of other ids
 #'   (`rescue` in [FitVARMxIDControl()]) uses the refitted ids only.
@@ -93,16 +97,23 @@ Refit <- function(object,
     message("Every id converged: nothing to refit.")
   } else {
     args <- object$args[names(x = formals(fun = .FitVARMxID))]
+    # per-id lists of values follow the refitted ids: one element per id
+    # of the data (sorted ids), selected by id, not by position
+    # in `object` (which can lack ids)
+    ids_data <- as.character(
+      x = sort(
+        x = unique(x = args$data[[args$id]])
+      )
+    )
+    args <- .FitVARMxIDPerID(
+      args = args,
+      keep = ids_data %in% id,
+      n = length(x = ids_data)
+    )
     args$data <- args$data[
       as.character(x = args$data[[args$id]]) %in% id, ,
       drop = FALSE
     ]
-    # per-id lists of values follow the refitted ids
-    args <- .FitVARMxIDPerID(
-      args = args,
-      keep = ids_all %in% id,
-      n = length(x = ids_all)
-    )
     if (!is.null(x = start)) {
       args$start <- match.arg(
         arg = start,

@@ -16,14 +16,21 @@ submitted to CRAN).
   models with a drift matrix that is not symmetric.
 - Requires simStateSpace (>= 1.3.0; same maintainer) and, as simStateSpace does,
   R (>= 4.3.0).
+- The fit no longer depends on the units of the data or of time: each id is
+  fitted in internal units and reported in the units of the data
+  (`FitVARMxIDControl(scale = TRUE)`, the default). The default upper bound of
+  a variance is relative to the variance of its variable within the id.
+- The initial condition is no longer estimated: `initial = "free"` is an error
+  that names the alternatives, and `initial = "diffuse"` is a zero mean and
+  1000 times the variance of each observed variable within the id, so fits
+  with `initial = "diffuse"` change.
 - No exported function was removed.
 
 ## Test environments
 
-(TODO: drop Remotes from DESCRIPTION once simStateSpace 1.3.0 is on CRAN.)
-
-(TODO: the R-hub and GitHub Actions checks below are of the same code before its
-version number was changed; run them again for the final tarball.)
+(TODO: the R-hub and GitHub Actions checks below are of the code of 2026-12-19,
+before `scale` and the changes to `initial`; run them again for the final
+tarball.)
 
 - win-builder: TODO for 1.1.0 (R-devel, R-release, R-oldrelease).
 - R-hub (GitHub Actions, `--as-cran`, 2026-12-19): ubuntu-release, ubuntu-next,
@@ -43,9 +50,10 @@ version number was changed; run them again for the final tarball.)
 metaDyn is the only reverse dependency on CRAN.
 
 - metaDyn 1.0.4 (same maintainer) uses the removed argument names, so its
-  examples and tests fail with fitVARMxID 1.1.0. The fix is ready: metaDyn 1.2.0,
+  example for `Meta()` (in `\donttest{}`) stops with an error that names the new
+  arguments. The fix is ready: metaDyn 1.1.0,
   on GitHub (https://github.com/jeksterslab/metaDyn), uses the new names and
   requires fitVARMxID (>= 1.1.0), so it can be submitted only after fitVARMxID
   1.1.0 is on CRAN. We will submit it as soon as fitVARMxID 1.1.0 is accepted.
-  (TODO: metaDyn 1.2.0 must be public; R CMD check --as-cran of metaDyn 1.0.4
-  and 1.2.0 with 1.1.0.)
+  (TODO: metaDyn 1.1.0 must be public; R CMD check --as-cran of metaDyn 1.0.4
+  and 1.1.0 with 1.1.0.)

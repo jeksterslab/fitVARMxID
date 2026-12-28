@@ -1,8 +1,15 @@
 # Rscript sim.R <taskid> <from> <to> <output dir> <commit>
-# run from .sim/
+# run from .sim/; LIB: a library to use before the project's
 argv <- commandArgs(trailingOnly = TRUE)
-.libPaths(new = c("../.library", .libPaths()))
+lib <- Sys.getenv(x = "LIB")
+if (nzchar(x = lib) && !dir.exists(paths = lib)) {
+  stop("LIB is not a folder: ", lib)
+}
+.libPaths(new = c(lib[nzchar(x = lib)], "../.library", .libPaths()))
 suppressPackageStartupMessages(expr = library(package = "fitVARMxID"))
+if ("free" %in% eval(expr = formals(fun = FitVARMxID)$initial)) {
+  stop("fitVARMxID has `initial = \"free\"`: update .library or set LIB")
+}
 for (file in list.files(path = "fun", pattern = "\\.R$", full.names = TRUE)) {
   source(file = file)
 }

@@ -1,0 +1,124 @@
+## ---- test-fitVARMxID-mu0-func-ct
+lapply(
+  X = 1,
+  FUN = function(i,
+                 text) {
+    message(text)
+    testthat::skip_on_cran()
+    k <- 3
+    idx <- seq_len(length.out = k)
+    statenames <- paste0(
+      "eta",
+      idx
+    )
+    mu0 <- fitVARMxID:::.FitVARMxIDMu0(
+      k = k,
+      statenames = statenames,
+      mu0_func = TRUE,
+      mu0_values = NULL,
+      ct = TRUE
+    )
+    testthat::test_that(
+      desc = paste(text, "list"),
+      code = {
+        testthat::skip_on_cran()
+        testthat::expect_true(
+          object = is.list(
+            x = mu0
+          )
+        )
+        testthat::expect_true(
+          object = all(
+            names(
+              x = mu0
+            ) == c(
+              "mu0",
+              "x0_mat"
+            )
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "mu0"),
+      code = {
+        testthat::skip_on_cran()
+        obj <- mu0$mu0
+        testthat::expect_true(
+          object = class(
+            x = obj
+          ) == "MxAlgebra"
+        )
+        testthat::expect_true(
+          object = obj$name == "mu0"
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$values
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$labels
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$free
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$lbound
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$ubound
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "x0_mat"),
+      code = {
+        testthat::skip_on_cran()
+        obj <- mu0$x0_mat
+        testthat::expect_true(
+          object = class(
+            x = obj
+          ) == "MxAlgebra"
+        )
+        testthat::expect_true(
+          object = obj$name == "x0"
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$values
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$labels
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$free
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$lbound
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$ubound
+          )
+        )
+      }
+    )
+  },
+  text = "test-fitVARMxID-mu0-func-ct"
+)

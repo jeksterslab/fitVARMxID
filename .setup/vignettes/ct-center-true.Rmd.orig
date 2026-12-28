@@ -89,17 +89,17 @@ sigma0_l <- t(chol(sigma0))
 ## Model
 
 The measurement model is given by
-\begin{equation}
+$$
   \mathbf{y}_{i, t}
   =
   \boldsymbol{\eta}_{i, t}
-\end{equation}
+$$
 where
 $\mathbf{y}_{i, t}$, and
 $\boldsymbol{\eta}_{i, t}$ are random variables.
 
 The dynamic structure is given by
-\begin{equation}
+$$
   \mathrm{d}
   \boldsymbol{\eta}_{i, t}
   =
@@ -114,10 +114,13 @@ The dynamic structure is given by
   \boldsymbol{\Psi}^{\frac{1}{2}}
   \mathrm{d}
   \mathbf{W}_{i, t}
-\end{equation}
+$$
 where
-$\mathrm{d}\boldsymbol{W}$
-is a Wiener process or Brownian motion,
+$\mathbf{W}_{i, t}$
+is a Wiener process or Brownian motion
+and
+$\mathrm{d}\mathbf{W}_{i, t}$
+is its increment,
 which represents random fluctuations,
 $\boldsymbol{\eta}_{i, t}$
 is a random variable,
@@ -139,6 +142,8 @@ and cross effect coefficients,
 and
 $\boldsymbol{\Psi}$
 the diffusion matrix, the covariance matrix of the random fluctuations per unit of time.
+The estimates are in the units of the data and of `time`, and the fit does not depend on these units:
+each `id` is fitted in internal units (see `scale` in `FitVARMxIDControl()`).
 
 ## Data Generation
 
@@ -150,11 +155,11 @@ Let the initial condition
 $\boldsymbol{\eta}_{0}$
 be given by
 
-\begin{equation}
+$$
 \boldsymbol{\eta}_{0} \sim \mathcal{N} \left( \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}, \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0} \right)
-\end{equation}
+$$
 
-\begin{equation}
+$$
 \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -164,9 +169,9 @@ be given by
   `r mu0[3]` \\
 \end{array}
 \right)
-\end{equation}
+$$
 
-\begin{equation}
+$$
 \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -176,11 +181,11 @@ be given by
   `r sigma0[3, 1]` & `r sigma0[3, 2]` & `r sigma0[3, 3]` \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 Let the set-point vector $\boldsymbol{\mu}$ be given by
 
-\begin{equation}
+$$
 \boldsymbol{\mu}
 =
 \left(
@@ -190,11 +195,11 @@ Let the set-point vector $\boldsymbol{\mu}$ be given by
   `r mu[3]` \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 Let the drift matrix $\boldsymbol{\beta}$ be given by
 
-\begin{equation}
+$$
 \boldsymbol{\beta}
 =
 \left(
@@ -204,11 +209,11 @@ Let the drift matrix $\boldsymbol{\beta}$ be given by
   `r beta[3, 1]` & `r beta[3, 2]` & `r beta[3, 3]` \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 Let the dynamic process noise $\boldsymbol{\Psi}$ be given by
 
-\begin{equation}
+$$
 \boldsymbol{\Psi}
 =
 \left(
@@ -218,7 +223,7 @@ Let the dynamic process noise $\boldsymbol{\Psi}$ be given by
   `r psi[3, 1]` & `r psi[3, 2]` & `r psi[3, 3]` \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 ### R Function Arguments
 

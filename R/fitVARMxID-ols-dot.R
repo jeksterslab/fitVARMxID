@@ -137,7 +137,12 @@
     psi_inv <- solve(a = psi)
     e <- Resid(coefs)
     normal <- kronecker(X = psi_inv, Y = xtx)[free_vec, free_vec, drop = FALSE]
-    bread <- solve(a = normal)
+    # no free regression coefficient: an empty block
+    bread <- if (any(free_vec)) {
+      solve(a = normal)
+    } else {
+      normal
+    }
     # parameter vector theta = (intercept, vec beta, vech psi)
     # as a linear function of (vec coefs, vech psi), up to mu
     beta <- t(coefs[off + seq_len(length.out = k), , drop = FALSE])

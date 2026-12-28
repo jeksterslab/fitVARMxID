@@ -320,7 +320,7 @@ lapply(
           )
           testthat::expect_equal(
             object = fit_ols$output[["2"]]$m2ll,
-            expected = fit_ml$output[["2"]]$output$minimum,
+            expected = fit_ml$diagnostics$minus2ll,
             tolerance = 1e-6
           )
         }

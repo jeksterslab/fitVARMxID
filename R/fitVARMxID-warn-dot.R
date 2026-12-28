@@ -23,20 +23,82 @@
       paste0(
         sum(bound),
         " converged ids have a variance at its lower bound ",
-        "(about zero; its standard error is not usable); ",
+        "(its standard error is not usable); ",
         "see `converged(fit, details = TRUE)`."
       ),
       call. = FALSE
     )
   }
-  near <- diagnostics$converged & !bound &
-    !is.na(x = diagnostics$var_near_zero)
-  if (any(near)) {
+  # `var_near_zero`, by condition and block: a variance near zero
+  # (not counted again for an id with a variance at its bound),
+  # or a near singular matrix (an eigenvalue, not a variance)
+  roles <- c(psi = "noise", theta = "error")
+  flags <- strsplit(
+    x = ifelse(
+      test = diagnostics$converged & !is.na(x = diagnostics$var_near_zero),
+      yes = diagnostics$var_near_zero,
+      no = ""
+    ),
+    split = ", ",
+    fixed = TRUE
+  )
+  Blocks <- function(pattern,
+                     keep) {
+    # the blocks of each id with a flag that matches `pattern`
+    lapply(
+      X = seq_along(along.with = flags),
+      FUN = function(j) {
+        x <- grep(pattern = pattern, x = flags[[j]], value = TRUE)
+        if (keep[j]) {
+          unique(x = sub(pattern = "[[ ].*$", replacement = "", x = x))
+        } else {
+          character(length = 0)
+        }
+      }
+    )
+  }
+  Text <- function(blocks,
+                   what) {
+    # one part of the warning: the number of ids and the count by block
+    hit <- lengths(x = blocks) > 0
+    if (any(hit)) {
+      counts <- table(unlist(x = blocks))
+      paste0(
+        sum(hit),
+        " converged ids have ",
+        what,
+        " (",
+        paste0(
+          roles[names(x = counts)],
+          ": ",
+          counts,
+          collapse = ", "
+        ),
+        ")"
+      )
+    }
+  }
+  near <- c(
+    Text(
+      blocks = Blocks(pattern = "\\[", keep = !bound),
+      what = "a variance estimated near zero"
+    ),
+    Text(
+      blocks = Blocks(
+        pattern = "near singular",
+        keep = rep(x = TRUE, times = length(x = flags))
+      ),
+      what = paste0(
+        "a near singular covariance matrix ",
+        "(an eigenvalue of its correlation matrix near zero)"
+      )
+    )
+  )
+  if (length(x = near) > 0) {
     warning(
       paste0(
-        sum(near),
-        " converged ids have a variance estimated near zero: ",
-        "if it is zero, their standard errors are too small; ",
+        paste0(near, collapse = "; "),
+        ": if it is zero, their standard errors are too small; ",
         "see `converged(fit, details = TRUE)$var_near_zero`."
       ),
       call. = FALSE

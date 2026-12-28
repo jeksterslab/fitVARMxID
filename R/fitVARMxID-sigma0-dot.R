@@ -1,88 +1,42 @@
 .FitVARMxIDSigma0 <- function(k,
                               statenames,
-                              sigma0_diag,
-                              sigma0_fixed,
                               sigma0_func,
-                              sigma0_d_free,
                               sigma0_d_values,
-                              sigma0_d_lbound,
-                              sigma0_d_ubound,
-                              sigma0_d_equal,
-                              sigma0_l_free,
                               sigma0_l_values,
-                              sigma0_l_lbound,
-                              sigma0_l_ubound,
                               ct) {
   # P0
-  # Initial condition covariance matrix
-  if (isTRUE(x = sigma0_fixed)) {
-    sigma0_d_free <- FALSE
-    sigma0_l_free <- FALSE
-  }
-  type <- NULL
-  if (isTRUE(x = sigma0_fixed)) {
-    if (isTRUE(x = sigma0_func)) {
-      sigma0 <- .FitVARMxIDSigma0Func(
-        k = k,
-        statenames = statenames,
-        ct = ct
-      )
-      run <- FALSE
-    } else {
-      if (is.null(x = sigma0_d_values)) {
-        # fix to an identity matrix
-        type <- "identity"
-      } else {
-        type <- NULL
-      }
-      run <- TRUE
-    }
-  } else {
-    run <- TRUE
-    bounds <- .FitVARMxIDVarBounds(
-      lbound = sigma0_d_lbound,
-      ubound = sigma0_d_ubound,
-      name = "sigma0"
+  # Initial condition covariance matrix: never estimated; a function of
+  # the parameters (the stationary covariance matrix), or fixed at the
+  # LDL form of its values
+  if (isTRUE(x = sigma0_func)) {
+    sigma0 <- .FitVARMxIDSigma0Func(
+      k = k,
+      statenames = statenames,
+      ct = ct
     )
-    sigma0_d_lbound <- bounds$lbound
-    sigma0_d_ubound <- bounds$ubound
-  }
-  if (isTRUE(x = run)) {
+  } else {
+    if (is.null(x = sigma0_d_values)) {
+      stop(
+        "Internal error: a fixed initial covariance matrix needs values."
+      )
+    }
     sigma0 <- .FitVARMxIDCov(
       k = k,
       row = statenames,
       name = "sigma0",
-      type = type,
-      diag = sigma0_diag,
-      fixed = sigma0_fixed,
-      d_free = sigma0_d_free,
+      type = NULL,
+      diag = FALSE,
+      fixed = TRUE,
+      d_free = FALSE,
       d_values = sigma0_d_values,
-      d_lbound = sigma0_d_lbound,
-      d_ubound = sigma0_d_ubound,
-      d_equal = sigma0_d_equal,
-      l_free = sigma0_l_free,
+      d_lbound = NULL,
+      d_ubound = NULL,
+      d_equal = FALSE,
+      l_free = FALSE,
       l_values = sigma0_l_values,
-      l_lbound = sigma0_l_lbound,
-      l_ubound = sigma0_l_ubound
+      l_lbound = NULL,
+      l_ubound = NULL
     )
-  }
-  if (isTRUE(x = sigma0_fixed)) {
-    if (!is.null(x = type)) {
-      if (type == "identity") {
-        sigma0$sigma0 <- .MxHelperFullMxMatrix(
-          m = k,
-          n = k,
-          free_val = FALSE,
-          values = diag(x = k),
-          lbound_val = NA,
-          ubound_val = NA,
-          vec = FALSE,
-          row = statenames,
-          col = statenames,
-          name = "sigma0"
-        )[["sigma0"]]
-      }
-    }
   }
   p0_mat <- list(
     p0_mat = OpenMx::mxAlgebraFromString(

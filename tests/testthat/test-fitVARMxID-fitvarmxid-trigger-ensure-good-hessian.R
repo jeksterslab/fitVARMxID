@@ -15,14 +15,12 @@ lapply(
       ci <- FALSE
       n <- 2
       time <- 100
-      tol <- 1.00
+      tol <- 0.20
     }
     k <- 2
     alpha <- rep(x = 0, times = k)
-    beta <- diag(
-      x = c(-0.50, 0.50),
-      nrow = k
-    )
+    # not symmetric: a transposed `effects` is off by more than 2 * tol
+    beta <- matrix(data = c(-0.50, 0.45, 0, 0.50), nrow = k)
     mu <- c(solve(a = diag(x = k) - beta) %*% alpha)
     psi <- 0.10 * diag(x = k)
     psi_l <- t(x = chol(x = psi))
@@ -76,58 +74,76 @@ lapply(
       ),
       control = FitVARMxIDControl(seed = 42)
     )
-    sav <- FitVARMxIDSave(
-      data = data,
-      observed = paste0("y", seq_len(length.out = k)),
-      id = "id",
-      path = tempdir(),
-      center = TRUE,
+    # the bound decision: bounds far inside the estimates of id 1
+    # (true effects -0.5 and 0.5), so the hit does not depend on the
+    # sample; the saved fits in a folder of their own
+    path <- tempfile(pattern = "bounds")
+    dir.create(path = path)
+    on.exit(expr = unlink(x = path, recursive = TRUE), add = TRUE)
+    tight <- list(
       lbound = list(
-        effects = matrix(
-          data = c(
-            -0.50, NA,
-            NA, -0.50
-          ),
-          nrow = 2,
-          ncol = 2
-        )
+        effects = matrix(data = c(-0.2, NA, NA, NA), nrow = 2, ncol = 2)
       ),
       ubound = list(
-        effects = matrix(
-          data = c(
-            0.50, NA,
-            NA, 0.50
-          ),
-          nrow = 2,
-          ncol = 2
+        effects = matrix(data = c(NA, NA, NA, 0.2), nrow = 2, ncol = 2)
+      )
+    )
+    Bound <- function(what,
+                      ...) {
+      suppressWarnings(
+        expr = do.call(
+          what = what,
+          args = c(
+            list(
+              data = data[data$id == 1, ],
+              observed = paste0("y", seq_len(length.out = k)),
+              id = "id",
+              center = TRUE,
+              lbound = tight$lbound,
+              ubound = tight$ubound
+            ),
+            list(...)
+          )
         )
-      ),
+      )
+    }
+    bound_fit <- Bound(
+      what = FitVARMxID,
+      control = FitVARMxIDControl(seed = 42, silent = TRUE)
+    )
+    bound_sav <- Bound(
+      what = FitVARMxIDSave,
+      path = path,
       control = FitVARMxIDControl(seed = 42, silent = TRUE)
     )
     testthat::test_that(
       desc = paste(text, "converged"),
       code = {
         testthat::skip_on_cran()
-        # the true effects are at the bounds: an id at a bound of the
-        # user did not converge, and its bounds are unchanged
-        for (x in list(fit, sav)) {
-          at <- !is.na(x = x$diagnostics$at_bounds)
+        # an id at a bound of the user on `effects` did not converge,
+        # and its bounds are unchanged
+        for (x in list(bound_fit, bound_sav)) {
+          m <- x$output[[1]]
+          at <- strsplit(x = x$diagnostics$at_bounds, split = ", ")[[1]]
           testthat::expect_true(
-            object = any(at)
+            object = all(
+              c(m$beta$labels[1, 1], m$beta$labels[2, 2]) %in% at
+            )
+          )
+          testthat::expect_equal(
+            object = c(m$beta$values[1, 1], m$beta$values[2, 2]),
+            expected = c(-0.2, 0.2),
+            tolerance = 1e-4
+          )
+          testthat::expect_false(object = x$converged[[1]])
+          testthat::expect_identical(
+            object = x$diagnostics$reason,
+            expected = "bounds"
           )
           testthat::expect_identical(
-            object = unname(obj = converged(object = x)),
-            expected = !at
+            object = c(m$beta$lbound[1, 1], m$beta$ubound[2, 2]),
+            expected = c(-0.2, 0.2)
           )
-          testthat::expect_true(
-            object = all(x$diagnostics$reason[at] == "bounds")
-          )
-          for (m in x$output) {
-            testthat::expect_identical(
-              object = unname(obj = diag(x = m$beta$ubound)),
-              expected = c(0.5, 0.5)
-            )
-          }
         }
       }
     )
@@ -137,11 +153,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "mu0",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "mu0",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -153,11 +168,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "sigma0",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "sigma0",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -169,11 +183,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "mu",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "mu",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -185,11 +198,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "alpha",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "alpha",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -201,11 +213,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "beta",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "beta",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -217,11 +228,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "psi",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "psi",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -233,11 +243,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "nu",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "nu",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -249,11 +258,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "lambda",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "lambda",
+              fit = fit,
+              i = i
             )
           }
         )
@@ -265,11 +273,10 @@ lapply(
         args = lapply(
           X = seq_len(length.out = n),
           FUN = function(i) {
-            c(
-              OpenMx::mxEvalByName(
-                name = "theta",
-                model = fit$output[[i]]
-              )
+            .EvalUnits(
+              name = "theta",
+              fit = fit,
+              i = i
             )
           }
         )

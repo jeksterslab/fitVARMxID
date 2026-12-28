@@ -133,53 +133,63 @@
       }
       x
     }
-    Each <- function(fun) {
+    At <- function(x,
+                   i) {
+      # the bound of id i: a list holds one element per id
+      if (is.list(x = x)) {
+        x[[i]]
+      } else {
+        x
+      }
+    }
+    Each <- function(fun,
+                     x = natural) {
       lapply(
-        X = natural,
-        FUN = function(x) {
-          if (is.null(x = x)) {
+        X = seq_along(along.with = x),
+        FUN = function(i) {
+          if (is.null(x = x[[i]])) {
             NULL
           } else {
-            fun(x)
+            fun(x[[i]], i)
           }
         }
       )
     }
     if (fill[["beta_values"]]) {
       out$beta_values <- Each(
-        function(x) {
+        function(x, i) {
           .FitVARMxIDStartsMask(
             x = x$beta,
             default = beta_default,
             free = beta_free,
-            lbound = beta_lbound,
-            ubound = beta_ubound
+            lbound = At(x = beta_lbound, i = i),
+            ubound = At(x = beta_ubound, i = i)
           )
         }
       )
     }
     if (fill[["mu_values"]]) {
       out$mu_values <- Each(
-        function(x) {
+        function(x, i) {
           .FitVARMxIDStartsMask(
             x = x$mu,
             default = rep(x = 0, times = k),
             free = mu_free,
-            lbound = mu_lbound,
-            ubound = mu_ubound
+            lbound = At(x = mu_lbound, i = i),
+            ubound = At(x = mu_ubound, i = i)
           )
         }
       )
     }
     if (fill[["alpha_values"]]) {
       out$alpha_values <- Each(
-        function(x) {
+        function(x, i) {
           .FitVARMxIDStartsMask(
             x = x$alpha,
             default = rep(x = 0, times = k),
             free = alpha_free,
-            lbound = alpha_lbound,
-            ubound = alpha_ubound
+            lbound = At(x = alpha_lbound, i = i),
+            ubound = At(x = alpha_ubound, i = i)
           )
         }
       )
@@ -188,11 +198,11 @@
       psi_d_lbound <- -30
     }
     if (is.null(x = psi_d_ubound)) {
-      psi_d_ubound <- 650
+      psi_d_ubound <- 100
     }
     if (fill[["psi_d_values"]] || fill[["psi_l_values"]]) {
       psi_ldl <- Each(
-        function(x) {
+        function(x, i) {
           if (isTRUE(x = psi_diag)) {
             ldl <- list(
               d = diag(x = x$psi),
@@ -211,25 +221,21 @@
         }
       )
       if (fill[["psi_d_values"]]) {
-        out$psi_d_values <- lapply(
-          X = psi_ldl,
-          FUN = function(x) {
-            if (is.null(x = x)) {
-              NULL
-            } else {
-              Equal(
-                x = .FitVARMxIDStartsMask(
-                  x = .MxHelperInvSoftplus(x = x$d),
-                  default = d_default,
-                  free = psi_d_free,
-                  lbound = psi_d_lbound,
-                  ubound = psi_d_ubound
-                ),
+        out$psi_d_values <- Each(
+          fun = function(x, i) {
+            Equal(
+              x = .FitVARMxIDStartsMask(
+                x = .MxHelperInvSoftplus(x = x$d),
+                default = d_default,
                 free = psi_d_free,
-                equal = psi_d_equal
-              )
-            }
-          }
+                lbound = At(x = psi_d_lbound, i = i),
+                ubound = At(x = psi_d_ubound, i = i)
+              ),
+              free = psi_d_free,
+              equal = psi_d_equal
+            )
+          },
+          x = psi_ldl
         )
       }
       if (fill[["psi_l_values"]]) {
@@ -256,17 +262,17 @@
         theta_d_lbound <- -30
       }
       if (is.null(x = theta_d_ubound)) {
-        theta_d_ubound <- 650
+        theta_d_ubound <- 100
       }
       out$theta_d_values <- Each(
-        function(x) {
+        function(x, i) {
           Equal(
             x = .FitVARMxIDStartsMask(
               x = .MxHelperInvSoftplus(x = x$theta),
               default = d_default,
               free = theta_d_free,
-              lbound = theta_d_lbound,
-              ubound = theta_d_ubound
+              lbound = At(x = theta_d_lbound, i = i),
+              ubound = At(x = theta_d_ubound, i = i)
             ),
             free = theta_d_free,
             equal = theta_d_equal

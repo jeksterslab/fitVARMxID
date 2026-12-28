@@ -153,22 +153,27 @@
       }
     } else {
       # closed form: the free and fixed elements off the diagonal
-      # as given, the diagonal through tanh (DT) or -softplus (CT)
+      # as given, the free diagonal through tanh (DT) or -softplus (CT),
+      # the fixed diagonal as given (no round trip through the map,
+      # which rounds a small fixed value to zero)
       raw <- values
       d <- diag(x = values)
       # starting values away from the limit; fixed values as given
       # (stable: see .FitVARMxIDBetaValues())
       open <- diag(x = free)
+      d_fixed <- ifelse(test = open, yes = 0, no = d)
+      # the unused (masked) raw diagonal of a fixed element: zero
+      diag(x = raw) <- 0
       if (isTRUE(x = ct)) {
         d[open] <- pmin(d[open], -1e-3)
-        diag(x = raw) <- .MxHelperInvSoftplus(x = -d)
+        diag(x = raw)[open] <- .MxHelperInvSoftplus(x = -d[open])
         fun <- paste0(
           "-1 * vec2diag((diag2vec(beta_r) + abs(diag2vec(beta_r))) / 2 + ",
           "log(1 + exp(-abs(diag2vec(beta_r)))))"
         )
       } else {
         d[open] <- pmin(pmax(d[open], -0.99), 0.99)
-        diag(x = raw) <- atanh(x = d)
+        diag(x = raw)[open] <- atanh(x = d[open])
         fun <- "vec2diag(tanh(diag2vec(beta_r)))"
       }
       extra <- list(
@@ -191,9 +196,27 @@
           ncol = k,
           values = 1 - diag(x = k),
           name = "beta_offmask"
+        ),
+        OpenMx::mxMatrix(
+          type = "Full",
+          nrow = k,
+          ncol = k,
+          values = diag(x = as.numeric(x = open), nrow = k),
+          name = "beta_dmask"
+        ),
+        OpenMx::mxMatrix(
+          type = "Full",
+          nrow = k,
+          ncol = k,
+          values = diag(x = d_fixed, nrow = k),
+          name = "beta_dfixed"
         )
       )
-      alg <- paste0("beta_r * beta_offmask + ", fun)
+      alg <- paste0(
+        "beta_r * beta_offmask + beta_dmask * ",
+        fun,
+        " + beta_dfixed"
+      )
     }
     # the reported elements: the free elements of `free$effects`,
     # named beta[i,j] as with `stable = FALSE`

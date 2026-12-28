@@ -11,6 +11,7 @@
 # submit from .sim/ (see README.md)
 #   TIMING=1: array 1-14, one condition each, replications 1 and 2, with
 #   the Kalman filter checks
+#   LIB=<folder>: a library with fitVARMxID, used before .library
 
 set -Eeuo pipefail
 

@@ -1,7 +1,7 @@
 ---
 title: "Discrete-Time Vector Autoregressive Model (center = TRUE)"
 author: "Ivan Jacob Agaloos Pesigan"
-date: "2026-12-20"
+date: "2026-12-28"
 bibliography: "vignettes.bib"
 csl: https://raw.githubusercontent.com/citation-style-language/styles/master/apa.csl
 nocite: |
@@ -26,17 +26,17 @@ vignette: >
 ## Model
 
 The measurement model is given by
-\begin{equation}
+$$
   \mathbf{y}_{i, t}
   =
   \boldsymbol{\eta}_{i, t}
-\end{equation}
+$$
 where
 $\mathbf{y}_{i, t}$, and
 $\boldsymbol{\eta}_{i, t}$ are random variables.
 
 The dynamic structure is given by
-\begin{equation}
+$$
   \boldsymbol{\eta}_{i, t}
   =
   \boldsymbol{\mu}
@@ -59,7 +59,7 @@ The dynamic structure is given by
   \mathbf{0},
   \boldsymbol{\Psi}
   \right)
-\end{equation}
+$$
 where
 $\boldsymbol{\eta}_{i, t}$,
 $\boldsymbol{\eta}_{i, t - 1}$,
@@ -95,7 +95,7 @@ $\boldsymbol{\zeta}_{i, t}$.
 
 An alternative representation of the dynamic noise
 is given by
-\begin{equation}
+$$
   \boldsymbol{\zeta}_{i, t}
   =
   \boldsymbol{\Psi}^{\frac{1}{2}}
@@ -110,7 +110,7 @@ is given by
   \mathbf{0},
   \mathbf{I}
   \right)
-\end{equation}
+$$
 where
 $\left( \boldsymbol{\Psi}^{\frac{1}{2}} \right) \left( \boldsymbol{\Psi}^{\frac{1}{2}} \right)^{\prime} = \boldsymbol{\Psi}$ .
 
@@ -124,11 +124,11 @@ Let the initial condition
 $\boldsymbol{\eta}_{0}$
 be given by
 
-\begin{equation}
+$$
 \boldsymbol{\eta}_{0} \sim \mathcal{N} \left( \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}, \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0} \right)
-\end{equation}
+$$
 
-\begin{equation}
+$$
 \boldsymbol{\mu}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -138,9 +138,9 @@ be given by
   4.8859127 \\
 \end{array}
 \right)
-\end{equation}
+$$
 
-\begin{equation}
+$$
 \boldsymbol{\Sigma}_{\boldsymbol{\eta} \mid 0}
 =
 \left(
@@ -150,11 +150,11 @@ be given by
   0.0298539 & 0.1381855 & 0.2663828 \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 Let the set-point vector $\boldsymbol{\mu}$ be given by
 
-\begin{equation}
+$$
 \boldsymbol{\mu}
 =
 \left(
@@ -164,11 +164,11 @@ Let the set-point vector $\boldsymbol{\mu}$ be given by
   4.8859127 \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 Let the transition matrix $\boldsymbol{\beta}$ be given by
 
-\begin{equation}
+$$
 \boldsymbol{\beta}
 =
 \left(
@@ -178,11 +178,11 @@ Let the transition matrix $\boldsymbol{\beta}$ be given by
   -0.1 & 0.4 & 0.5 \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 Let the dynamic process noise $\boldsymbol{\Psi}$ be given by
 
-\begin{equation}
+$$
 \boldsymbol{\Psi}
 =
 \left(
@@ -192,7 +192,7 @@ Let the dynamic process noise $\boldsymbol{\Psi}$ be given by
   0 & 0 & 0.1 \\
 \end{array}
 \right) .
-\end{equation}
+$$
 
 ### R Function Arguments
 

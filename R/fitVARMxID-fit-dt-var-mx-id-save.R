@@ -26,7 +26,10 @@
 #'   If `TRUE`, existing saved fitted model objects from a previous run are
 #'   overwritten. If `FALSE`, existing files are left unchanged and are read
 #'   from disk instead; the call stops when a file is from other data or
-#'   arguments (other than `ncores` and `silent`) or from an earlier version.
+#'   arguments (other than `ncores` and `silent`), from another version of
+#'   fitVARMxID or OpenMx, with another optimizer, or from an earlier version
+#'   of the file. The standard errors (`se`) and the bias correction
+#'   (`bias_correct`) are computed again from the saved fit.
 #'
 #' @return Returns an object of class `varmxid`, with the same general
 #'   structure as [FitVARMxID()]. The object collates the individual saved
@@ -37,9 +40,15 @@
 #'       and `overwrite`.}
 #'     \item{fun}{Function used (`"FitVARMxIDSave"`).}
 #'     \item{model}{A list of generated OpenMx models.}
-#'     \item{output}{A list of fitted OpenMx models.}
+#'     \item{output}{A list of fitted OpenMx models
+#'       (with `method = "ols"`, lists with the estimates).}
 #'     \item{converged}{A named logical vector indicating converged cases.}
 #'     \item{se}{The `se` of the fit, the default of the methods.}
+#'     \item{bias_correct}{The `bias_correct` of the fit.}
+#'     \item{small}{With `se = "small"`, the list of small-sample
+#'       sampling covariance matrices of the converged ids.}
+#'     \item{bias}{With `bias_correct = TRUE`, the list of bias matrices
+#'       of `effects` of the converged ids.}
 #'     \item{fitting}{A data frame with one row per `id`:
 #'       the fitting pass that ended the fit (`step`),
 #'       the test that accepted it (`criterion`),
@@ -47,11 +56,15 @@
 #'       and the time in seconds (`seconds`); see [FitVARMxID()].}
 #'     \item{diagnostics}{A data frame with one row per `id`;
 #'       see [FitVARMxID()] and [converged()].}
+#'     \item{scale}{The units each `id` was fitted in;
+#'       see the section Units of [FitVARMxID()].}
 #'   }
 #'   In addition, each individual fit is saved to disk as an \file{.Rds} file.
-#'   If a model fails for a given ID, an error object is saved as
-#'   `prefix_id_error.Rds`, and that ID is omitted from the returned collated
-#'   `varmxid` object.
+#'   If the fit of an ID stops with an error, the error is saved as
+#'   `id.Rds` in the folder `prefix_error` of `path`,
+#'   and that ID stays in the returned object as not converged
+#'   (`reason` `"error"` in [converged()] with `details = TRUE`),
+#'   as in [FitVARMxID()].
 #'
 #' @examples
 #' \donttest{
@@ -87,7 +100,7 @@
 #' # Save results to a temporary directory ------------------------------
 #' path <- tempdir()
 #'
-#' # Fit the model with person-mean centering ---------------------------
+#' # Fit the model with the set point of each person --------------------
 #' fit <- FitVARMxIDSave(
 #'   data = data,
 #'   observed = paste0("y", seq_len(p)),
@@ -136,7 +149,7 @@ FitVARMxIDSave <- function(data,
                            noise = c("full", "diag"),
                            error = c("none", "diag", "full"),
                            initial = c(
-                             "stationary", "diffuse", "values", "free"
+                             "stationary", "diffuse", "values"
                            ),
                            free = list(),
                            values = list(),
@@ -173,6 +186,9 @@ FitVARMxIDSave <- function(data,
   }
   noise <- match.arg(arg = noise)
   error <- match.arg(arg = error)
+  .CheckFitVARMxIDInitial(
+    initial = initial
+  )
   initial <- match.arg(arg = initial)
   method <- match.arg(arg = method)
   start <- match.arg(arg = start)
@@ -228,6 +244,21 @@ FitVARMxIDSave <- function(data,
   args_id <- prepared$args
   args_id["data"] <- list(NULL)
   args_id["ncores"] <- list(NULL)
+  # the errors in a folder of their own: no error file of one id
+  # is the fit of another
+  errordir <- file.path(
+    path,
+    paste0(
+      prefix,
+      "_error"
+    )
+  )
+  # the versions and the optimizer the saved fits depend on
+  signature <- list(
+    fitVARMxID = as.character(x = utils::packageVersion(pkg = "fitVARMxID")),
+    OpenMx = as.character(x = utils::packageVersion(pkg = "OpenMx")),
+    optimizer = OpenMx::mxOption(key = "Default optimizer")
+  )
   foo <- function(pos) {
     i <- ids[pos]
     outfile <- file.path(
@@ -240,12 +271,10 @@ FitVARMxIDSave <- function(data,
       )
     )
     errorfile <- file.path(
-      path,
+      errordir,
       paste0(
-        prefix,
-        "_",
         i,
-        "_error.Rds"
+        ".Rds"
       )
     )
     tryCatch(
@@ -266,6 +295,7 @@ FitVARMxIDSave <- function(data,
         settings$data <- as.list(
           x = args_id$data[, c(id, time, observed), drop = FALSE]
         )
+        settings$signature <- signature
         if (overwrite || !file.exists(outfile)) {
           out <- do.call(
             what = .FitVARMxID,
@@ -276,7 +306,7 @@ FitVARMxIDSave <- function(data,
             file = outfile
           )
           # the error of an earlier run
-          unlink(x = errorfile)
+          unlink(x = errorfile, expand = FALSE)
         } else {
           out <- readRDS(
             file = outfile
@@ -297,6 +327,7 @@ FitVARMxIDSave <- function(data,
         out
       },
       error = function(e) {
+        dir.create(path = errordir, showWarnings = FALSE)
         saveRDS(
           object = list(
             id = i,
@@ -314,7 +345,26 @@ FitVARMxIDSave <- function(data,
             "."
           )
         }
-        NULL
+        # the id stays, not converged, with the error (as FitVARMxID())
+        rows <- which(x = data[[id]] == i)
+        checks <- .CheckFitVARMxIDData(
+          data = data[rows, , drop = FALSE],
+          observed = observed,
+          id = id,
+          time = time,
+          ct = ct
+        )
+        checks$message <- NA_character_
+        .FitVARMxIDExpand(
+          out = NULL,
+          model = stats::setNames(
+            object = list(e),
+            nm = as.character(x = i)
+          ),
+          checks = checks,
+          k = length(x = observed),
+          ct = ct
+        )
       }
     )
   }
@@ -336,18 +386,6 @@ FitVARMxIDSave <- function(data,
       "are from other data or arguments: ",
       paste0(ids[differs], collapse = ", "),
       ". Use `overwrite = TRUE`, or another `path` or `prefix`."
-    )
-  }
-  fit <- fit[
-    !sapply(
-      X = fit,
-      FUN = is.null
-    )
-  ]
-  if (length(x = fit) == 0L) {
-    stop(
-      "No individual fits completed successfully. ",
-      "See error files in `path`."
     )
   }
   get_model <- function(x) {
@@ -440,7 +478,8 @@ FitVARMxIDSave <- function(data,
     converged = converged,
     se = se,
     fitting = fitting,
-    diagnostics = diagnostics
+    diagnostics = diagnostics,
+    scale = args$scale[c("observed", "time")]
   )
   class(x = out) <- c(
     "varmxid",

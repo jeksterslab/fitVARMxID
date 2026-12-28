@@ -91,7 +91,8 @@
   )
   out <- do.call(
     what = "rbind",
-    args = checks
+    # without the ids: a name such as `deparse.level` is an argument
+    args = unname(obj = checks)
   )
   out <- cbind(
     data.frame(id = ids, stringsAsFactors = FALSE),

@@ -30,10 +30,27 @@
     "silent",
     "ncores"
   )
-  greek <- grep(
-    pattern = pattern,
-    x = names(x = formals(fun = .FitVARMxID)),
-    value = TRUE
+  # the internal arguments, and the arguments of fitVARMxID 1.0 for an
+  # estimated initial condition, which are no longer internal arguments
+  greek <- unique(
+    x = c(
+      grep(
+        pattern = pattern,
+        x = names(x = formals(fun = .FitVARMxID)),
+        value = TRUE
+      ),
+      paste0(
+        "mu0_",
+        c("fixed", "free", "lbound", "ubound")
+      ),
+      paste0(
+        "sigma0_",
+        c(
+          "fixed", "diag", "d_free", "d_lbound", "d_ubound", "d_equal",
+          "l_free", "l_lbound", "l_ubound"
+        )
+      )
+    )
   )
   role <- roles[sub(pattern = pattern, replacement = "\\1", x = greek)]
   suffix <- sub(pattern = pattern, replacement = "\\2", x = greek)
@@ -43,6 +60,9 @@
   }
   blocks <- paste0("`", block, "$", role, "`")
   names(x = blocks) <- greek
+  # the initial condition is set by `initial` and `values` only
+  init <- role %in% c("init_mean", "init_cov") & block != "values"
+  blocks[init] <- "`initial`"
   blocks[names(x = structure)] <- structure
   options <- paste0("`control = FitVARMxIDControl(", tuning, ")`")
   names(x = options) <- tuning

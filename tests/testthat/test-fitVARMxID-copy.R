@@ -135,7 +135,63 @@ lapply(
       }
     )
     testthat::test_that(
-      desc = paste(text, "an id that OpenMx does not accept"),
+      desc = paste(text, "one full build for each set of units"),
+      code = {
+        testthat::skip_on_cran()
+        # a counter of the full builds
+        builds <- 0L
+        build <- fitVARMxID:::.FitVARMxIDModelID
+        testthat::local_mocked_bindings(
+          .FitVARMxIDModelID = function(...) {
+            builds <<- builds + 1L
+            build(...)
+          },
+          .package = "fitVARMxID"
+        )
+        # the time factor of id 3: 0.9 keeps its unit of time (a power
+        # of 2), 0.5 gives it its own
+        cases <- list(
+          list(ct = FALSE, factor = 1, expected = 1L),
+          list(ct = TRUE, factor = 0.9, expected = 1L),
+          list(ct = TRUE, factor = 0.5, expected = 2L)
+        )
+        for (case in cases) {
+          ct <- case$ct
+          data <- Data(ct = ct)
+          # id 2 with missing values, id 3 with its own times
+          data$y1[data$id == 2][c(3, 7, 8)] <- NA
+          if (ct) {
+            data$time[data$id == 3] <- case$factor *
+              data$time[data$id == 3]
+          }
+          builds <- 0L
+          joint <- do.call(
+            what = Models,
+            args = c(list(data = data, ct = ct), defaults)
+          )
+          testthat::expect_identical(
+            object = builds,
+            expected = case$expected
+          )
+          for (id in seq_len(length.out = n)) {
+            alone <- do.call(
+              what = Models,
+              args = c(
+                list(data = data[data$id == id, ], ct = ct),
+                defaults
+              )
+            )
+            testthat::expect_identical(
+              object = joint[[id]],
+              expected = alone[[1]],
+              info = paste(ct, case$factor, id)
+            )
+          }
+        }
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "an id with a character that OpenMx refuses"),
       code = {
         testthat::skip_on_cran()
         data <- Data(ct = FALSE)
@@ -145,7 +201,11 @@ lapply(
           args = c(list(data = data, ct = FALSE), defaults)
         )
         testthat::expect_s4_class(object = out[["a"]], class = "MxModel")
-        testthat::expect_s3_class(object = out[["b.1"]], class = "error")
+        testthat::expect_s4_class(object = out[["b.1"]], class = "MxModel")
+        testthat::expect_identical(
+          object = out[["b.1"]]@name,
+          expected = "DTVAR_IDb_1"
+        )
         testthat::expect_s4_class(object = out[["c"]], class = "MxModel")
       }
     )

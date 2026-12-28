@@ -40,7 +40,7 @@
       est <- do.call(
         what = "rbind",
         args = lapply(
-          X = est,
+          X = unname(obj = est),
           FUN = function(x) {
             x[labels]
           }

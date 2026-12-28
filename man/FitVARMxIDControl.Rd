@@ -11,7 +11,8 @@ FitVARMxIDControl(
   max_attempts = 10,
   rescue = TRUE,
   silent = FALSE,
-  ncores = NULL
+  ncores = NULL,
+  scale = TRUE
 )
 }
 \arguments{
@@ -52,6 +53,7 @@ If \code{TRUE}, suppresses messages during the model fitting stage.}
 \item{ncores}{Positive integer.
 Number of cores to use.
 Ids are fitted in parallel, one id per worker.
+\code{method = "ols"} runs in one process, which is faster.
 \code{ncores} is capped at the number of ids
 and at the number of cores this R process may use
 (its CPU affinity, for example a SLURM or cgroup allocation,
@@ -62,7 +64,38 @@ To avoid nested threading on a cluster,
 also set \code{OMP_NUM_THREADS=1} and \code{OPENBLAS_NUM_THREADS=1}
 (or the variable of your BLAS) before starting R.
 Parallel fitting uses forking on Linux and macOS
-and a socket cluster on Windows.}
+and a socket cluster on Windows.
+Forked workers inherit every setting of the session.
+Socket workers are new R sessions: they get the OpenMx optimizer
+of the session and one thread, but not the kind of random number
+generator (\code{RNGkind()}) or other OpenMx options
+(\code{OpenMx::mxOption()}).
+With the default generator and options, the fits are the same
+as with \code{ncores = 1}; otherwise, on Windows,
+set them in the workers' defaults or use \code{ncores = 1}.}
+
+\item{scale}{Logical.
+If \code{TRUE} (the default), each \code{id} is fitted in internal units:
+its observed variables are divided by their standard deviation
+within the \code{id} and, with \code{ct = TRUE}, its \code{time} by its median
+time interval (both rounded to a power of 2).
+The model is the same model, and the estimates, the standard errors,
+and \verb{-2LL} are reported in the units of the data:
+only the optimizer works with parameters near 1, so that the fit
+does not depend on the units of the data or of time.
+The units of an \code{id} do not depend on the other ids,
+so an \code{id} is fitted the same way alone or with others.
+\code{values}, \code{lbound}, and \code{ubound} are given in the units of the data.
+The OpenMx models in \code{model} and \code{output} of the fit are in
+internal units: use \code{coef()} and \code{vcov()}
+(\code{scale} in the fit holds the units of each \code{id}).
+The data are not shifted: with \code{center = FALSE} and means far from
+zero relative to the standard deviations, the fit is harder
+than with \code{center = TRUE}.
+If \code{FALSE}, each \code{id} is fitted in the units of the data,
+for example to read the OpenMx models in these units.
+\code{method = "ols"} does not use it.
+See the section Units of \code{\link[=FitVARMxID]{FitVARMxID()}}.}
 }
 \value{
 A list of class \code{fitvarmxidcontrol}

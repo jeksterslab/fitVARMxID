@@ -28,7 +28,7 @@ Names (as in \code{coef()}) or positions of the parameters.
 \code{NULL} (the default) gives every parameter
 of the blocks selected below.}
 
-\item{level}{the confidence level required.}
+\item{level}{The confidence level, a number between 0 and 1.}
 
 \item{setpoint}{Logical.
 Include the \code{setpoint} vector (\eqn{\boldsymbol{\mu}}),
@@ -57,7 +57,8 @@ if estimated.}
 
 \item{se}{Character string.
 The sampling covariance matrix:
-\code{"model"}, the inverse of the information matrix,
+\code{"model"}, the inverse of the information matrix
+(for the variances and covariances, by the delta method),
 or \code{"small"}, the small-sample sandwich
 (see the argument \code{se} of \code{\link[=FitVARMxID]{FitVARMxID()}};
 available when the fit has \code{se = "small"}).
@@ -67,11 +68,15 @@ available when the fit has \code{se = "small"}).
 If \code{all = FALSE} (the default), return the converged ids only.
 If \code{all = TRUE}, return every id, in sorted order,
 with \code{NA} (the same names and dimensions) for the ids
-that did not converge.}
+that did not converge
+(also when no id converged, which is an error with \code{all = FALSE}).}
 
 \item{ncores}{Positive integer.
 Number of cores to use,
-capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.}
+capped as in \code{\link[=FitVARMxID]{FitVARMxID()}}.
+Used only for the model-based standard errors of a fit with
+\code{stable = TRUE}, which are computed numerically;
+everything else takes less time than starting the cores.}
 
 \item{...}{Not used: any argument here is an error.
 For a block switch of fitVARMxID 1.0
@@ -79,7 +84,17 @@ For a block switch of fitVARMxID 1.0
 removed in 1.1.0, the error names its replacement.}
 }
 \value{
-Returns list of matrices of confidence intervals, named by id.
+Returns a list of matrices, named by id,
+with one row per parameter and the columns
+\code{est} (the estimate), \code{se} (its standard error),
+\code{z} (the test statistic \code{est / se}),
+\code{p} (its two-sided p-value for a parameter of zero),
+and the limits of the Wald interval,
+named by their percentages (\verb{2.5\%} and \verb{97.5\%} for \code{level = 0.95}).
+For a variance, zero is on the boundary of the parameter space:
+\code{z} and \code{p} are not a valid test of a zero variance.
+Everything is in the units of the data
+(see the section Units of \code{\link[=FitVARMxID]{FitVARMxID()}}).
 }
 \description{
 Confidence Intervals for the Parameter Estimates

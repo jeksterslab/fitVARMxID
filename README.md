@@ -1,7 +1,7 @@
 fitVARMxID
 ================
 Ivan Jacob Agaloos Pesigan
-2026-12-20
+2026-12-28
 
 <!-- README.md is generated from .setup/readme/README.Rmd. Please edit that file -->
 
@@ -77,12 +77,32 @@ converged(fit, details = TRUE)
 summary(fit, means = TRUE)
 ```
 
+The estimates and their sampling covariance matrices, by id, are what a
+second-stage model (such as a meta-analysis) needs. `Parameters()` says
+which variables each parameter refers to.
+
+``` r
+ok <- converged(fit)
+y <- coef(fit, noise = FALSE)
+v <- vcov(fit, noise = FALSE)
+identical(names(y), names(ok)[ok])
+Parameters(fit)
+```
+
 With `ct = TRUE` and `time`, the model is in continuous time.
+
+The fit does not depend on the units of the data or of time (minutes or
+hours, a 0 to 100 scale or a 1 to 7 scale): each person is fitted in
+internal units, and the estimates, the standard errors, and `-2LL` are
+reported in the units of the data. An id that does not converge does not
+stop the call: `converged(fit, details = TRUE)` gives the reason, and
+`Refit()` fits chosen ids again.
 
 ## More Information
 
 See [GitHub Pages](https://jeksterslab.github.io/fitVARMxID) for package
-documentation.
+documentation, and its articles for worked examples in discrete and
+continuous time and for the units of the data and of time.
 
 ## References
 

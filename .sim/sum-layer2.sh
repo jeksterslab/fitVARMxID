@@ -15,5 +15,7 @@ set -Eeuo pipefail
 cd "${SLURM_SUBMIT_DIR:-${PWD}}"
 SIF=${SIF:-${HOME}/work/sif/docs.sif}
 BINDS=(-B "${HOME}/work:$(readlink -f "${HOME}/work")" -B /scratch/ibp5092)
+# the commit of the code; set COMMIT for code that is not sent yet
+COMMIT=${COMMIT:-$(git -C ../.verify log -1 --format=%h)}
 apptainer exec "${BINDS[@]}" "${SIF}" \
-  Rscript sum-layer2.R "$(git -C ../.verify log -1 --format=%h)"
+  Rscript sum-layer2.R "${COMMIT}"

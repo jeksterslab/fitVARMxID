@@ -13,7 +13,7 @@ FitVARMxID(
   center = TRUE,
   noise = c("full", "diag"),
   error = c("none", "diag", "full"),
-  initial = c("stationary", "diffuse", "values", "free"),
+  initial = c("stationary", "diffuse", "values"),
   free = list(),
   values = list(),
   lbound = list(),
@@ -81,13 +81,19 @@ The initial condition
 and \code{init_cov}, \eqn{\boldsymbol{\Sigma}_{0}}).
 \code{"stationary"} (the default): the mean and the covariance matrix
 implied by the stationary process.
-\code{"diffuse"}: a zero mean and an identity covariance matrix,
-not implied by the process
+\code{"diffuse"}: a zero mean and a diagonal covariance matrix
+with 1000 times the variance of each observed variable
+within the \code{id}: wide enough not to inform the fit,
+in any units of the data, and not implied by the process
 (estimates outside the stationary region are then possible).
 \code{"values"}: fixed at \code{values$init_mean}
 (zero if \code{NULL}) and \code{values$init_cov}.
-\code{"free"}: estimated (weakly identified with a single series;
-starting values from \code{values}).}
+The initial condition is an assumption, not an estimate:
+an \code{id} has one series, hence one first observation,
+which does not identify an initial mean and covariance matrix.
+They cannot be estimated
+(\code{initial = "free"} of earlier versions is an error),
+and \code{init_mean} and \code{init_cov} are blocks of \code{values} only.}
 
 \item{free}{Named list by block.
 Which elements of each block are estimated.
@@ -98,19 +104,20 @@ The blocks are
 cross-lagged effects in DT, the drift matrix in CT),
 \code{noise} (\eqn{\boldsymbol{\Psi}}),
 \code{obs_intercept} (\eqn{\boldsymbol{\nu}}),
-\code{error} (\eqn{\boldsymbol{\Theta}}),
-\code{init_mean} (\eqn{\boldsymbol{\mu}_{0}}),
-and \code{init_cov} (\eqn{\boldsymbol{\Sigma}_{0}});
+and \code{error} (\eqn{\boldsymbol{\Theta}});
 see the notation table in Details.
+The initial condition
+(\code{init_mean}, \eqn{\boldsymbol{\mu}_{0}},
+and \code{init_cov}, \eqn{\boldsymbol{\Sigma}_{0}})
+is never estimated: see \code{initial}.
 Each element is \code{TRUE} or \code{FALSE} for the whole block,
 or a logical vector or matrix of the block's shape.
 \code{FALSE} fixes the block (or the element) at \code{values}.
 A block left out keeps its default:
 \code{setpoint}, \code{intercept}, \code{effects}, and \code{noise} are estimated,
 \code{obs_intercept} is fixed at zero,
-and \code{error}, \code{init_mean}, and \code{init_cov} follow
-\code{error} and \code{initial}.
-For the covariance blocks (\code{noise}, \code{error}, \code{init_cov}),
+and \code{error} follows the argument \code{error}.
+For the covariance blocks (\code{noise}, \code{error}),
 \code{free} is a symmetric logical matrix:
 the diagonal frees the variances
 and the lower triangle the elements of the LDL factor.
@@ -123,6 +130,8 @@ unless the earlier variables are uncorrelated.}
 Starting values of the free elements
 and values of the fixed elements.
 Mean blocks are vectors and \code{effects} is a matrix.
+With \code{initial = "values"}, \code{init_mean} and \code{init_cov}
+are the fixed initial mean and covariance matrix.
 Covariance blocks are covariance matrices
 (symmetric and positive definite).
 Each element can also be a list with one value per \code{id},
@@ -137,16 +146,36 @@ zero for the mean blocks,
 a diagonal \code{effects} matrix with 0.001 (DT) or -0.1 (CT),
 and identity covariance matrices
 (an \code{effects} block fixed as a whole without a value is zero;
-to fix single elements, give their values here).}
+to fix single elements, give their values here:
+an element of the diagonal of \code{effects} fixed without a value
+is an error).
+With \code{noise = "diag"} or \code{error = "diag"},
+covariances in a block with fixed variances are an error,
+and those in starting values are ignored.}
 
 \item{lbound, ubound}{Named lists by block.
 Lower and upper bounds of the free elements.
+Bounds given here are in the units of the data.
 For \code{effects}, the defaults are \code{-2.5} and \code{2.5} in DT;
 in CT, no lower bound and an upper bound of \code{-1e-10}
 on the diagonal.
+These defaults apply in the units the \code{id} is fitted in
+(see the section Units): by default,
+to the effects between variables in standard deviation units
+(in CT, per median time interval).
 For the covariance blocks, the bounds apply to the variances only
-(a vector, or a matrix with \code{NA} off the diagonal);
-they must be positive.
+(a vector, or a matrix with \code{NA} off the diagonal).
+The default upper bound of a variance is about 100 times
+the variance of its variable within the \code{id}
+(the standard deviation is rounded to a power of 2;
+for \code{noise} in CT, per median time interval),
+with \code{scale = TRUE} and with \code{scale = FALSE}.
+A bound of a variance must be greater than \code{1e-8}
+in the units the \code{id} is fitted in,
+since a free variance is always above it:
+with \code{scale = TRUE}, a lower bound at or below it is dropped,
+and an upper bound must be between \code{1e-8} and \code{700} there
+(the message gives the limit in the units of the data).
 They are exact for a diagonal block.
 For a symmetric block they apply to the diagonal of
 \eqn{\boldsymbol{D}} in \eqn{\boldsymbol{L} \boldsymbol{D}
@@ -160,7 +189,7 @@ except for a variance at its lower bound.
 \code{method = "ols"} takes no bounds.}
 
 \item{equal}{Named list by block.
-\code{equal$noise = TRUE} (or \code{error}, \code{init_cov})
+\code{equal$noise = TRUE} (or \code{error})
 constrains the free variances of the block
 to be equal, estimated as a single shared parameter.
 In a symmetric block, the elements of \eqn{\boldsymbol{D}}
@@ -280,7 +309,9 @@ sandwich of the \code{intercept}/\code{setpoint}
 and \code{effects} blocks from the least squares regression of
 \eqn{\boldsymbol{y}_{t}} on \eqn{\boldsymbol{y}_{t - 1}}
 (the delta method for the \code{setpoint});
-the other blocks use \code{"model"}.
+the other blocks use \code{"model"},
+and the covariances between these estimates and those of \code{noise},
+close to zero in the model-based matrix, are set to zero.
 For an \code{id} with fewer than \eqn{k + 2} pairs of complete rows,
 or with a pair that alone determines an estimate (leverage 1),
 these standard errors are \code{NA}, with one warning per call
@@ -308,13 +339,21 @@ are those of the corrected estimate, slightly larger
 (for one variable, by \eqn{3 / T}):
 in a simulation (2026; \eqn{k} = 2 and 3, \eqn{T} from 20 to 150),
 they brought the Wald coverage closer to .95.
+This derivative holds \code{noise} fixed at its estimate:
+an approximation for more than one variable,
+since the correction also depends on \code{noise},
+which is estimated from the same data
+(for one variable, \code{noise} cancels).
+With \code{method = "ml"}, the correction is that of the least squares
+estimate, applied to the maximum likelihood estimate.
+The coverage above includes these approximations.
 With \code{se = "model"}, they are those of the uncorrected estimate.
 Default: \code{FALSE}.}
 
 \item{control}{List.
 Fitting options from \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}}
 (\code{seed}, \code{tries_explore}, \code{tries_local}, \code{max_attempts},
-\code{rescue}, \code{silent}, \code{ncores}).}
+\code{rescue}, \code{silent}, \code{ncores}, \code{scale}).}
 
 \item{...}{Not used: any argument here is an error.
 For an argument of fitVARMxID 1.0
@@ -334,9 +373,18 @@ a list with the following elements:
 with the estimates (\code{coef}), the sampling covariance matrices
 (\code{vcov}, \code{vcov_robust}), the conditional -2 log-likelihood
 (\code{m2ll}), the number of pairs of complete rows (\code{n}),
-and whether \code{effects} is stable (\code{stable}) (\code{method = "ols"}).}
+whether \code{effects} is stable (\code{stable}),
+whether the \code{id} converged (\code{converged}),
+and the time in seconds (\code{seconds}) (\code{method = "ols"}).
+With \code{method = "ml"}, the OpenMx models are in internal units
+(see the section Units): use the methods.}
 \item{converged}{A logical vector indicating converged cases.}
 \item{se}{The \code{se} of the fit, the default of the methods.}
+\item{bias_correct}{The \code{bias_correct} of the fit.}
+\item{small}{With \code{se = "small"}, the list of small-sample
+sampling covariance matrices of the converged ids.}
+\item{bias}{With \code{bias_correct = TRUE}, the list of bias matrices
+of \code{effects} of the converged ids.}
 \item{fitting}{A data frame with one row per \code{id}:
 \code{step}, the fitting pass that ended the fit
 (\code{"run"}, \code{"tryhard"}, \code{"rescue1"}, \code{"rescue2"},
@@ -359,6 +407,11 @@ the data, the fit, the estimates, and, for an \code{id}
 that did not converge, the \code{reason}
 (\code{"data"}, \code{"error"}, \code{"status"}, \code{"hessian"}, \code{"bounds"},
 or \code{"gradient"}) and a \code{message}.}
+\item{scale}{The units each \code{id} was fitted in
+(see the section Units):
+\code{observed}, a matrix with one row per \code{id} and one column
+per observed variable, and \code{time}, one value per \code{id}.
+All are 1 with \code{scale = FALSE} and \code{method = "ols"}.}
 }
 }
 \description{
@@ -526,8 +579,8 @@ for the dynamic structure is given by
   \mathrm{d}
   \boldsymbol{W}_{i, t}
 }
-note that \eqn{\mathrm{d}\boldsymbol{W}}
-is a Wiener process or Brownian motion,
+where \eqn{\boldsymbol{W}} is a Wiener process (Brownian motion)
+and \eqn{\mathrm{d}\boldsymbol{W}} its increment,
 which represents random fluctuations.
 
 If \code{center = TRUE}, the dynamic structure is parameterized as follows
@@ -599,9 +652,13 @@ with a variance estimated near zero (\code{var_near_zero}).
 
 \code{var_near_zero} in \code{\link[=converged]{converged()}} with \code{details = TRUE}
 names the variances of \code{noise} and \code{error}
-estimated at or below \code{1e-4}, in the units of the data,
-and a matrix whose smallest eigenvalue is at or below \code{1e-4}
+estimated at or below \code{1e-4} times the variance of their variable
+in the data (the flag does not depend on the units),
+and a matrix whose correlation matrix has a smallest eigenvalue
+at or below \code{1e-4}
 (\code{"theta (near singular)"}: correlations of about -1 or 1).
+\code{psi_eigen_min} and \code{theta_eigen_min} are the smallest eigenvalues
+of the covariance matrices, in the units of the data.
 If such a variance, or eigenvalue, is in fact zero,
 the standard errors of that \code{id},
 also those of \code{effects} and of the other variances,
@@ -614,9 +671,24 @@ A fit with a variance near zero that has free covariances
 runs once more from a positive variance (\code{step = "restart"}),
 since the optimizer can stop there when a better solution exists;
 the better fit is kept.
+The same holds for any free variance that stops near zero
+while the likelihood still improves as the variance grows:
+there the gradient of its parameter is close to zero,
+so the optimizer does not move it (for example,
+from a starting value of the \code{error} variance near zero).
 Such an \code{id} still counts as converged.
-If the variables have a small scale
+The restart looks for a variance at or below \code{1e-4}
+in the units of the data: if the variables have a small scale
 (variances near \code{1e-4}), rescale them first.
+
+The standard errors come from a numerical Hessian.
+Its step is chosen for each \code{id}, and the means (\code{center = TRUE})
+have a step of their own.
+Those of \code{effects} can still be 1 to 3 percent off
+with \code{ct = TRUE} and extremely dense sampling
+(in a check, a few of the series
+with 640 observations per unit of time),
+less often with \code{center = TRUE}.
 
 By default, the methods return the converged ids only
 (\code{all = TRUE} returns every \code{id}, with \code{NA} for the others).
@@ -627,6 +699,47 @@ Report the proportion of ids that converged and the reasons
 (\code{\link[=converged]{converged()}} with \code{details = TRUE}),
 and try \code{\link[=Refit]{Refit()}} with more tries or another \code{seed}
 before dropping an \code{id}.
+}
+
+\section{Units}{
+
+By default, each \code{id} is fitted in internal units:
+its observed variables are divided by their standard deviation
+within the \code{id} and, with \code{ct = TRUE}, its \code{time} by its median
+time interval (both rounded to a power of 2).
+The model is the same model:
+only the optimizer works with parameters near 1,
+so that the fit does not depend on the units of the data or of time
+(minutes or hours, a 0 to 100 scale or a 1 to 7 scale).
+
+In the units of the data:
+everything given to the function (\code{values}, \code{lbound}, \code{ubound})
+and everything the methods return
+(\code{coef()}, \code{vcov()}, \code{confint()}, \code{summary()}, \code{plot()},
+and \verb{-2LL}).
+In internal units: the OpenMx objects in \code{model} and \code{output};
+\code{scale} in the fit holds the units of each \code{id}.
+The default bounds apply in the units the \code{id} is fitted in
+(see \code{lbound} and \code{ubound}).
+
+\code{scale = FALSE} in \code{\link[=FitVARMxIDControl]{FitVARMxIDControl()}} fits each \code{id}
+in the units of the data, for example to read the OpenMx models
+in these units.
+
+Location is not rescaled: the data are not shifted.
+With \code{center = FALSE} and means far from zero
+relative to the standard deviations, use \code{center = TRUE}
+(in a check, a mean of 1000 standard deviations
+did not converge with \code{center = FALSE}).
+
+On scale equivariance in structural equation models,
+see Yuan et al. (2024);
+on optimizers that report convergence at different solutions
+when a variable is rescaled, Philipps et al. (2021);
+on the time scale in continuous-time models, Driver et al. (2017).
+The article "Units of the Data and of Time" on the package website
+(\url{https://jeksterslab.github.io/fitVARMxID/articles/units.html})
+gives the conversions, an example, and a simulation.
 }
 
 \examples{
@@ -705,6 +818,13 @@ to enforce stationarity.
 \emph{24}(2), 99-106.
 \doi{10.1080/00949658608810893}
 
+Driver, C. C., Oud, J. H. L., & Voelkle, M. C. (2017).
+Continuous time structural equation modeling
+with R package ctsem.
+\emph{Journal of Statistical Software},
+\emph{77}(5), 1-35.
+\doi{10.18637/jss.v077.i05}
+
 Hunter, M. D. (2018).
 State space modeling in an open source, modular,
 structural equation modeling environment.
@@ -733,11 +853,26 @@ Bias in the estimation of multivariate autoregressions.
 \emph{30A}(1), 296-309.
 \doi{10.1111/j.1467-842x.1988.tb00484.x}
 
+Philipps, V., Hejblum, B. P., Prague, M., Commenges, D.,
+& Proust-Lima, C. (2021).
+Robust and efficient optimization using
+a Marquardt-Levenberg algorithm with R package marqLevAlg.
+\emph{The R Journal},
+\emph{13}(2), 365-379.
+\doi{10.32614/rj-2021-089}
+
 Pope, A. L. (1990).
 Biases of estimators in multivariate non-Gaussian autoregressions.
 \emph{Journal of Time Series Analysis},
 \emph{11}(3), 249-258.
 \doi{10.1111/j.1467-9892.1990.tb00056.x}
+
+Yuan, K.-H., Ling, L., & Zhang, Z. (2024).
+Scale-invariance, equivariance and dependency
+of structural equation models.
+\emph{Structural Equation Modeling: A Multidisciplinary Journal},
+\emph{31}(6), 1027-1042.
+\doi{10.1080/10705511.2024.2353168}
 }
 \seealso{
 Other VAR Functions:

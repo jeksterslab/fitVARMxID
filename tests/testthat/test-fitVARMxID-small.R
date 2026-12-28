@@ -75,11 +75,22 @@ lapply(
           object = stats::vcov(object = model, se = "small"),
           regexp = "needs a fit"
         )
+        # the ids with a corrected `effects` in both fits; the others
+        # have NA standard errors of `effects` (bias_corrected FALSE)
+        both <- ols$diagnostics$bias_corrected &
+          small$diagnostics$bias_corrected
         testthat::expect_equal(
-          object = stats::vcov(object = ols, noise = FALSE),
-          expected = stats::vcov(object = small, noise = FALSE),
+          object = stats::vcov(object = ols, noise = FALSE)[both],
+          expected = stats::vcov(object = small, noise = FALSE)[both],
           tolerance = 1e-8
         )
+        for (v in stats::vcov(object = ols, noise = FALSE)[!both]) {
+          testthat::expect_true(
+            object = all(
+              is.na(x = v[grepl(pattern = "^beta", x = rownames(x = v)), ])
+            )
+          )
+        }
       }
     )
     testthat::test_that(

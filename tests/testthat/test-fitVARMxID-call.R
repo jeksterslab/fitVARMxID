@@ -5,37 +5,54 @@ lapply(
                  text) {
     message(text)
     testthat::test_that(
-      desc = paste(text, "error keeps the input"),
+      desc = paste(text, "NULL when the pass fails"),
       code = {
-        testthat::expect_identical(
-          object = fitVARMxID:::.FitVARMxIDCall(
-            x = "input",
+        model <- OpenMx::mxModel(model = "input")
+        Call <- function(what) {
+          fitVARMxID:::.FitVARMxIDCall(
+            x = model,
+            what = what,
+            seed = NULL
+          )
+        }
+        testthat::expect_null(
+          object = Call(
             what = function(x) {
               stop("fail")
-            },
-            seed = NULL
-          ),
-          expected = "input"
+            }
+          )
+        )
+        # mxTryHard() returns a "try-error" when every try fails
+        testthat::expect_null(
+          object = Call(
+            what = function(x) {
+              try(expr = stop("fail"), silent = TRUE)
+            }
+          )
+        )
+        testthat::expect_identical(
+          object = Call(what = identity),
+          expected = model
         )
       }
     )
     testthat::test_that(
       desc = paste(text, "same seed, same draw"),
       code = {
-        draw <- function(x) {
-          stats::rnorm(n = 1)
-        }
-        testthat::expect_identical(
-          object = fitVARMxID:::.FitVARMxIDCall(
-            x = 1,
-            what = draw,
-            seed = 42
-          ),
-          expected = fitVARMxID:::.FitVARMxIDCall(
-            x = 2,
-            what = draw,
+        draws <- numeric(length = 0)
+        for (i in 1:2) {
+          fitVARMxID:::.FitVARMxIDCall(
+            x = i,
+            what = function(x) {
+              draws[x] <<- stats::rnorm(n = 1)
+            },
             seed = 42
           )
+        }
+        testthat::expect_length(object = draws, n = 2)
+        testthat::expect_identical(
+          object = draws[1],
+          expected = draws[2]
         )
       }
     )

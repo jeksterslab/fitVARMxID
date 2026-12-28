@@ -1,0 +1,135 @@
+## ---- test-fitVARMxID-sigma0-func
+lapply(
+  X = 1,
+  FUN = function(i,
+                 text) {
+    message(text)
+    testthat::skip_on_cran()
+    k <- 3
+    idx <- seq_len(length.out = k)
+    statenames <- paste0(
+      "eta",
+      idx
+    )
+    sigma0 <- fitVARMxID:::.FitVARMxIDSigma0(
+      k = k,
+      statenames = statenames,
+      sigma0_func = TRUE,
+      sigma0_d_values = NULL,
+      sigma0_l_values = NULL,
+      ct = FALSE
+    )
+    testthat::test_that(
+      desc = paste(text, "list"),
+      code = {
+        testthat::skip_on_cran()
+        testthat::expect_true(
+          object = is.list(
+            x = sigma0
+          )
+        )
+        testthat::expect_true(
+          object = all(
+            names(
+              x = sigma0
+            ) == c(
+              "sigma0",
+              "sigma0_column",
+              "sigma0_mat",
+              "p0_mat"
+            )
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "sigma0"),
+      code = {
+        testthat::skip_on_cran()
+        obj <- sigma0$sigma0
+        testthat::expect_true(
+          object = class(
+            x = obj
+          ) == "MxAlgebra"
+        )
+        testthat::expect_true(
+          object = obj$name == "sigma0"
+        )
+        testthat::expect_true(
+          object = all(
+            obj$values == matrix(
+              data = c(
+                1, 0, 0,
+                0, 1, 0,
+                0, 0, 1
+              ),
+              nrow = k,
+              ncol = k
+            )
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$labels
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$free
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$lbound
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$ubound
+          )
+        )
+      }
+    )
+    testthat::test_that(
+      desc = paste(text, "p0_mat"),
+      code = {
+        testthat::skip_on_cran()
+        obj <- sigma0$p0_mat
+        testthat::expect_true(
+          object = class(
+            x = obj
+          ) == "MxAlgebra"
+        )
+        testthat::expect_true(
+          object = obj$name == "P0"
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$values
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$labels
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$free
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$lbound
+          )
+        )
+        testthat::expect_true(
+          object = is.null(
+            x = obj$ubound
+          )
+        )
+      }
+    )
+  },
+  text = "test-fitVARMxID-sigma0-func"
+)

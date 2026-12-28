@@ -20,3 +20,35 @@
     message = paste0(program, " is not installed")
   )
 }
+
+# A matrix of the fitted model of id `i` in the units of the data.
+# The models in `fit$output` are in internal units: y = s * y*, t = u * t*.
+# Written out here, not taken from the package, so that it checks it.
+.EvalUnits <- function(name,
+                       fit,
+                       i) {
+  s <- unname(obj = fit$scale$observed[i, ])
+  u <- fit$scale$time[[i]]
+  k <- length(x = s)
+  rows <- matrix(data = s, nrow = k, ncol = k)
+  columns <- t(x = rows)
+  factor <- switch(
+    EXPR = name,
+    mu = s,
+    nu = s,
+    mu0 = s,
+    alpha = s / u,
+    beta = rows / columns / u,
+    psi = rows * columns / u,
+    theta = rows * columns,
+    sigma0 = rows * columns,
+    lambda = 1,
+    stop("Unknown matrix: ", name)
+  )
+  c(
+    OpenMx::mxEvalByName(
+      name = name,
+      model = fit$output[[i]]
+    )
+  ) * c(factor)
+}

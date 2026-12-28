@@ -29,6 +29,7 @@ If \code{prop = FALSE}, a named logical vector indicating,
 for each individual fit, whether the convergence criteria are met.
 If \code{prop = TRUE}, the proportion of cases that converged.
 If \code{details = TRUE}, a data frame with one row per id:
+the \code{id} and the number of observed variables (\code{k}),
 the data (\code{n_time}, \code{n_complete}),
 the fit (\code{status_code}, \code{minus2ll}, \code{max_abs_grad}, \code{hessian_pd},
 \code{vcov_eigen_ratio}, \code{admissible}),

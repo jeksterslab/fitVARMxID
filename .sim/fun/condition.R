@@ -19,6 +19,9 @@ Condition <- function(name) {
     "dt-persistent" = 100L,
     "dt-panel" = 100L,
     "dt-error-long" = 4000L,
+    # Layer 3 (the units); dt-error-units has the 1000 of dt-error
+    "dt-units" = 200L,
+    "ct-units" = 200L,
     1000L
   )
   k <- if (big) {
@@ -83,7 +86,7 @@ Condition <- function(name) {
       "ct-long" = 0.4,
       0.5
     ),
-    irregular = name %in% c("ct-irregular", "ct-short"),
+    irregular = name %in% c("ct-irregular", "ct-short", "ct-units"),
     # the proportion of missing values
     missing = if (name == "dt-missing") {
       0.2

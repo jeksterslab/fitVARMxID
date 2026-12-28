@@ -7,8 +7,9 @@
 # (one row per call: a hash and summaries of the numbers it returns).
 # A fitted `varmxid` object is reduced to the numbers that do not depend
 # on the clock: `converged`, the pass that ended each fit, the -2
-# log-likelihood, the estimates and standard errors of each id
-# (OpenMx), or each id's output without `seconds` (`method = "ols"`),
+# log-likelihood, the estimates and standard errors of each id in the
+# units of the data (OpenMx; the models in `output` are in internal
+# units), or each id's output without `seconds` (`method = "ols"`),
 # and the robust output.
 # The first run, without the CSV, writes it.
 lapply(
@@ -40,14 +41,23 @@ lapply(
       if (!inherits(x = object, what = "varmxid")) {
         object
       } else {
+        estimate <- stats::coef(object = object)
+        variance <- stats::vcov(object = object)
         output <- lapply(
-          X = object$output,
-          FUN = function(x) {
+          X = stats::setNames(
+            object = names(x = object$output),
+            nm = names(x = object$output)
+          ),
+          FUN = function(id) {
+            x <- object$output[[id]]
             if (methods::is(object = x, class2 = "MxModel")) {
+              diagnostics <- object$diagnostics
               list(
-                minimum = x$output$minimum,
-                estimate = x$output$estimate,
-                standard_errors = x$output$standardErrors
+                minimum = diagnostics$minus2ll[
+                  as.character(x = diagnostics$id) == id
+                ],
+                estimate = estimate[[id]],
+                standard_errors = sqrt(x = diag(x = variance[[id]]))
               )
             } else if (is.list(x = x)) {
               x[setdiff(x = names(x = x), y = "seconds")]

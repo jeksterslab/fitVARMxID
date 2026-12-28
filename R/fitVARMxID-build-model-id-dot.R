@@ -46,31 +46,35 @@
                                     theta_l_values,
                                     theta_l_lbound,
                                     theta_l_ubound,
-                                    mu0_fixed,
                                     mu0_func,
-                                    mu0_free,
                                     mu0_values,
-                                    mu0_lbound,
-                                    mu0_ubound,
-                                    sigma0_fixed,
                                     sigma0_func,
-                                    sigma0_diag,
-                                    sigma0_d_free,
                                     sigma0_d_values,
-                                    sigma0_d_lbound,
-                                    sigma0_d_ubound,
-                                    sigma0_d_equal,
-                                    sigma0_l_free,
                                     sigma0_l_values,
-                                    sigma0_l_lbound,
-                                    sigma0_l_ubound,
-                                    stable = FALSE) {
-  # serial: one model is built in full; the model of every other id is
-  # a copy with its own name, data, and starting values
+                                    stable = FALSE,
+                                    method = "ml",
+                                    scale = NULL) {
+  # serial: one model is built in full for each set of units
+  # (`scale$key`: the bounds and the factors of `parameter_vec` depend
+  # on them); the model of every other id is a copy with its own name,
+  # data, and starting values;
+  # method = "ols" conditions on the first observation,
+  # so the initial condition needs no stationary `effects`
   rows <- .FitVARMxIDRows(
     data = data,
     id = id
   )
+  # the models carry the columns they use only (a character column
+  # first in the data crashes mxRun())
+  columns <- c(
+    observed,
+    if (isTRUE(x = ct)) {
+      time
+    }
+  )
+  Data <- function(i) {
+    data[rows[[i]], columns, drop = FALSE]
+  }
   ids <- sort(
     x = unique(x = data[[id]])
   )
@@ -117,8 +121,20 @@
     FUN = rep,
     length.out = n
   )
-  stationary <- isTRUE(x = sigma0_func) || isTRUE(x = mu0_func) ||
-    isTRUE(x = stable)
+  stationary <- !identical(x = method, y = "ols") && (
+    isTRUE(x = sigma0_func) || isTRUE(x = mu0_func) || isTRUE(x = stable)
+  )
+  if (!("beta" %in% own)) {
+    # values of `effects` common to every id: an error stops the call
+    .FitVARMxIDBetaValues(
+      k = k,
+      fixed = beta_fixed,
+      free = beta_free,
+      values = values$beta[[1L]],
+      ct = ct,
+      stationary = stationary
+    )
+  }
   # the blocks whose values can be put in a copy:
   # one matrix holds them as they are
   direct <- c(
@@ -148,9 +164,49 @@
       )
     }
   )
-  Values <- function(i) {
-    # the values of id i for a copy, or NULL when it needs a full build
+  At <- function(x,
+                 i) {
+    # the bound of id i: a list holds one element per id
+    if (is.list(x = x)) {
+      x[[i]]
+    } else {
+      x
+    }
+  }
+  # the set of units of each id: one template for each
+  if (is.null(x = scale)) {
+    units <- rep(x = 1L, times = n)
+  } else {
+    units <- scale$key[
+      match(
+        x = as.character(x = ids),
+        table = rownames(x = scale$observed)
+      )
+    ]
+  }
+  Values <- function(i,
+                     t = NULL) {
+    # the values of id i for a copy, or NULL when it needs a full build;
+    # `t`: the id of the template. Only the blocks whose values differ
+    # from those of the template are set (NULL: those that can be put
+    # in a copy, to see if id i can be a template)
     out <- NULL
+    if (is.null(x = t)) {
+      own <- intersect(x = own, y = direct)
+    } else {
+      own <- own[
+        !vapply(
+          X = own,
+          FUN = function(block) {
+            identical(
+              x = values[[block]][[i]],
+              y = values[[block]][[t]]
+            )
+          },
+          FUN.VALUE = logical(length = 1)
+        )
+      ]
+    }
     if (all(own %in% direct)) {
       out <- lapply(
         X = stats::setNames(object = own, nm = own),
@@ -187,7 +243,7 @@
     }
     out
   }
-  Build <- function(i) {
+  BuildFull <- function(i) {
     # the full model of id i
     beta <- .FitVARMxIDBeta(
       k = k,
@@ -195,8 +251,8 @@
       beta_fixed = beta_fixed,
       beta_free = beta_free,
       beta_values = values$beta[[i]],
-      beta_lbound = beta_lbound,
-      beta_ubound = beta_ubound,
+      beta_lbound = At(x = beta_lbound, i = i),
+      beta_ubound = At(x = beta_ubound, i = i),
       ct = ct,
       stationary = stationary
     )
@@ -226,8 +282,8 @@
         mu_fixed = mu_fixed,
         mu_free = mu_free,
         mu_values = values$mu[[i]],
-        mu_lbound = mu_lbound,
-        mu_ubound = mu_ubound,
+        mu_lbound = At(x = mu_lbound, i = i),
+        mu_ubound = At(x = mu_ubound, i = i),
         ct = ct
       )
     } else {
@@ -237,8 +293,8 @@
         alpha_fixed = alpha_fixed,
         alpha_free = alpha_free,
         alpha_values = values$alpha[[i]],
-        alpha_lbound = alpha_lbound,
-        alpha_ubound = alpha_ubound,
+        alpha_lbound = At(x = alpha_lbound, i = i),
+        alpha_ubound = At(x = alpha_ubound, i = i),
         ct = ct
       )
     }
@@ -254,8 +310,8 @@
         nu_fixed = nu_fixed,
         nu_free = nu_free,
         nu_values = values$nu[[i]],
-        nu_lbound = nu_lbound,
-        nu_ubound = nu_ubound
+        nu_lbound = At(x = nu_lbound, i = i),
+        nu_ubound = At(x = nu_ubound, i = i)
       ),
       psi = .FitVARMxIDPsi(
         k = k,
@@ -264,8 +320,8 @@
         psi_fixed = psi_fixed,
         psi_d_free = psi_d_free,
         psi_d_values = values$psi_d[[i]],
-        psi_d_lbound = psi_d_lbound,
-        psi_d_ubound = psi_d_ubound,
+        psi_d_lbound = At(x = psi_d_lbound, i = i),
+        psi_d_ubound = At(x = psi_d_ubound, i = i),
         psi_d_equal = psi_d_equal,
         psi_l_free = psi_l_free,
         psi_l_values = values$psi_l[[i]],
@@ -279,8 +335,8 @@
         theta_fixed = theta_fixed,
         theta_d_free = theta_d_free,
         theta_d_values = values$theta_d[[i]],
-        theta_d_lbound = theta_d_lbound,
-        theta_d_ubound = theta_d_ubound,
+        theta_d_lbound = At(x = theta_d_lbound, i = i),
+        theta_d_ubound = At(x = theta_d_ubound, i = i),
         theta_d_equal = theta_d_equal,
         theta_l_free = theta_l_free,
         theta_l_values = values$theta_l[[i]],
@@ -290,29 +346,16 @@
       mu0 = .FitVARMxIDMu0(
         k = k,
         statenames = statenames,
-        mu0_fixed = mu0_fixed,
         mu0_func = mu0_func,
-        mu0_free = mu0_free,
         mu0_values = values$mu0[[i]],
-        mu0_lbound = mu0_lbound,
-        mu0_ubound = mu0_ubound,
         ct = ct
       ),
       sigma0 = .FitVARMxIDSigma0(
         k = k,
         statenames = statenames,
-        sigma0_diag = sigma0_diag,
-        sigma0_fixed = sigma0_fixed,
         sigma0_func = sigma0_func,
-        sigma0_d_free = sigma0_d_free,
         sigma0_d_values = values$sigma0_d[[i]],
-        sigma0_d_lbound = sigma0_d_lbound,
-        sigma0_d_ubound = sigma0_d_ubound,
-        sigma0_d_equal = sigma0_d_equal,
-        sigma0_l_free = sigma0_l_free,
         sigma0_l_values = values$sigma0_l[[i]],
-        sigma0_l_lbound = sigma0_l_lbound,
-        sigma0_l_ubound = sigma0_l_ubound,
         ct = ct
       ),
       covariate = .FitVARMxIDX(),
@@ -325,51 +368,80 @@
         k = k
       )
     )
-    # an error while building one id marks that id only
-    tryCatch(
-      expr = do.call(
-        what = .FitVARMxIDModelID,
-        args = c(
-          list(
-            id = ids[i],
-            data = data[rows[[i]], , drop = FALSE],
-            observed = observed,
-            ct = ct,
-            time = time,
-            beta = beta,
-            mean_str = mean_str
-          ),
-          blocks
-        )
-      ),
-      error = function(e) {
-        e
-      }
+    do.call(
+      what = .FitVARMxIDModelID,
+      args = c(
+        list(
+          id = ids[i],
+          data = Data(i = i),
+          observed = observed,
+          ct = ct,
+          time = time,
+          beta = beta,
+          mean_str = mean_str,
+          scale = .FitVARMxIDScaleID(
+            scale = scale,
+            i = ids[i]
+          )
+        ),
+        blocks
+      )
     )
   }
   model <- vector(mode = "list", length = n)
-  template <- NULL
+  # the template of each set of units, and the id it was built for
+  template <- list()
+  template_id <- integer(length = 0)
+  # the message of the error that stopped the build of each id
+  stopped <- rep(x = NA_character_, times = n)
   for (i in seq_len(length.out = n)) {
-    own_values <- Values(i = i)
-    if (!is.null(x = template) && !is.null(x = own_values)) {
-      # NULL when the copy fails: the full build gives the error
-      model[[i]] <- .FitVARMxIDCopy(
-        model = template,
-        id = ids[i],
-        data = data[rows[[i]], , drop = FALSE],
-        values = own_values,
-        ct = ct
+    # the model of id i: a copy of the template of its units, or a
+    # full build when there is no template or the copy fails (NULL);
+    # an error while preparing or building one id marks that id only
+    model[i] <- list(
+      tryCatch(
+        expr = {
+          unit <- as.character(x = units[i])
+          out <- NULL
+          if (!is.null(x = template[[unit]])) {
+            own_values <- Values(
+              i = i,
+              t = template_id[[unit]]
+            )
+            if (!is.null(x = own_values)) {
+              out <- .FitVARMxIDCopy(
+                model = template[[unit]],
+                id = ids[i],
+                data = Data(i = i),
+                values = own_values,
+                ct = ct
+              )
+            }
+          }
+          if (is.null(x = out)) {
+            out <- BuildFull(i = i)
+            if (
+              is.null(x = template[[unit]]) && !is.null(x = Values(i = i))
+            ) {
+              template[[unit]] <- out
+              template_id[[unit]] <- i
+            }
+          }
+          out
+        },
+        error = function(e) {
+          stopped[i] <<- conditionMessage(c = e)
+          e
+        }
       )
-    }
-    if (is.null(x = model[[i]])) {
-      model[[i]] <- Build(i = i)
-      if (
-        is.null(x = template) && !is.null(x = own_values) &&
-          inherits(x = model[[i]], what = "MxModel")
-      ) {
-        template <- model[[i]]
-      }
-    }
+    )
+  }
+  if (!anyNA(x = stopped) && length(x = unique(x = stopped)) == 1L) {
+    # the same error for every id: the arguments, not the ids
+    stop(
+      stopped[1],
+      call. = FALSE
+    )
   }
   names(x = model) <- ids
   model
